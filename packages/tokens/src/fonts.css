@@ -4,12 +4,12 @@
 
   Paper Mono ships inside this package as a variable WOFF2 (wght 100–800) and
   is declared in fonts-base.css. Inter comes from Google Fonts via @fontsource
-  as a variable font (wght 100–900), so every weight a component asks for is a
+  as a variable font (wght 100–900, opsz 14–32), so every weight a component asks for is a
   real face — nothing is faux-bolded.
 */
 
 /* Paper Mono — all themes mono */
 @import "./fonts-base.css";
 
-/* Inter Variable — minimal heading + body */
-@import "@fontsource-variable/inter/wght.css";
+/* Inter Variable — eluan heading + body */
+@import "@fontsource-variable/inter/opsz.css";

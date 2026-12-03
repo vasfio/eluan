@@ -147,3 +147,111 @@
   --font-size-step-neg2: 0.72rem; /* 11.52px */
   --font-size-step-neg3: 0.57625rem; /* 9.22px */
 }
+
+/* ============================================
+ * App typeset
+ * <html data-typeset="app"> pins the scale for app screens: dashboards,
+ * tables, settings, anything dense that people work in. The fluid scale above
+ * is built for reading and grows by a ratio, so its steps land between pixels
+ * (11.52px, 14.4px, 28.13px). App UI wants the sizes interfaces are drawn at.
+ *
+ *   - Whole-pixel sizes: 11, 12, 13, 14, 16, 20, 24, 28, 32, 40.
+ *   - Line heights on a 4px grid, as lengths rather than ratios, so every row
+ *     of text is a whole number of pixels tall.
+ *   - Tracking per size: a touch open at 11px, tightening as the size grows.
+ *
+ * rem units, so the scale still follows the user's browser font size. The
+ * size aliases at the end of this file (--font-size-sm and friends) read
+ * these steps.
+ * ============================================ */
+
+:root {
+  /* Weight of title, heading and subheading text. */
+  --font-weight-heading: 500;
+}
+
+[data-typeset="app"] {
+  --font-size-step-6: 2.5rem; /* 40px */
+  --font-size-step-5: 2rem; /* 32px */
+  --font-size-step-4: 1.75rem; /* 28px */
+  --font-size-step-3: 1.5rem; /* 24px */
+  --font-size-step-2: 1.25rem; /* 20px */
+  --font-size-step-1: 1rem; /* 16px */
+  --font-size-step-0: 0.875rem; /* 14px */
+  --font-size-step-neg1: 0.8125rem; /* 13px */
+  --font-size-step-neg2: 0.75rem; /* 12px */
+  --font-size-step-neg3: 0.6875rem; /* 11px */
+
+  --line-height-step-6: 3rem; /* 48px */
+  --line-height-step-5: 2.5rem; /* 40px */
+  --line-height-step-4: 2.25rem; /* 36px */
+  --line-height-step-3: 2rem; /* 32px */
+  --line-height-step-2: 1.75rem; /* 28px */
+  --line-height-step-1: 1.5rem; /* 24px */
+  --line-height-step-0: 1.25rem; /* 20px */
+  --line-height-step-neg1: 1.25rem; /* 20px */
+  --line-height-step-neg2: 1rem; /* 16px */
+  --line-height-step-neg3: 1rem; /* 16px */
+
+  --letter-spacing-step-6: -0.022em;
+  --letter-spacing-step-5: -0.022em;
+  --letter-spacing-step-4: -0.021em;
+  --letter-spacing-step-3: -0.019em;
+  --letter-spacing-step-2: -0.017em;
+  --letter-spacing-step-1: -0.011em;
+  --letter-spacing-step-0: 0em;
+  --letter-spacing-step-neg1: 0em;
+  --letter-spacing-step-neg2: 0em;
+  --letter-spacing-step-neg3: 0.005em;
+
+  --font-weight-heading: 500;
+}
+
+/* ============================================
+ * Size aliases
+ * --font-size-xs … --font-size-5xl are the names components use. Each points
+ * at one step of the scale above and brings that step's line height and
+ * tracking with it, so a component that takes all three stays in proportion.
+ * `base` sits on step-0.
+ *
+ * The mapping is the same in every density: data-spacing changes the room
+ * around text, never the text (see spacing.css). To change text size, pin a
+ * typeset.
+ *
+ * Declared on :root and on every [data-typeset] element, so a subtree that
+ * pins its own typeset gets aliases that follow it. Must stay last in this
+ * file.
+ * ============================================ */
+
+:root,
+[data-typeset] {
+  --font-size-xs: var(--font-size-step-neg2);
+  --font-size-sm: var(--font-size-step-neg1);
+  --font-size-base: var(--font-size-step-0);
+  --font-size-lg: var(--font-size-step-1);
+  --font-size-xl: var(--font-size-step-2);
+  --font-size-2xl: var(--font-size-step-3);
+  --font-size-3xl: var(--font-size-step-4);
+  --font-size-4xl: var(--font-size-step-5);
+  --font-size-5xl: var(--font-size-step-6);
+
+  --line-height-xs: var(--line-height-step-neg2);
+  --line-height-sm: var(--line-height-step-neg1);
+  --line-height-base: var(--line-height-step-0);
+  --line-height-lg: var(--line-height-step-1);
+  --line-height-xl: var(--line-height-step-2);
+  --line-height-2xl: var(--line-height-step-3);
+  --line-height-3xl: var(--line-height-step-4);
+  --line-height-4xl: var(--line-height-step-5);
+  --line-height-5xl: var(--line-height-step-6);
+
+  --letter-spacing-xs: var(--letter-spacing-step-neg2);
+  --letter-spacing-sm: var(--letter-spacing-step-neg1);
+  --letter-spacing-base: var(--letter-spacing-step-0);
+  --letter-spacing-lg: var(--letter-spacing-step-1);
+  --letter-spacing-xl: var(--letter-spacing-step-2);
+  --letter-spacing-2xl: var(--letter-spacing-step-3);
+  --letter-spacing-3xl: var(--letter-spacing-step-4);
+  --letter-spacing-4xl: var(--letter-spacing-step-5);
+  --letter-spacing-5xl: var(--letter-spacing-step-6);
+}

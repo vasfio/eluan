@@ -2,6 +2,28 @@
  * LAYER 2: Modes
  * Semantic color tokens that adapt to Light, Dim, and Dark modes
  * These reference primitive tokens from Layer 1
+ *
+ * Each mode places the same five surfaces and five text levels on the
+ * theme's grey ramp (--color-neutral-*, set in themes.css):
+ *
+ *   backgrounds  primary     the surface: cards, fields, raised controls
+ *                secondary   the ground the page is made of
+ *                tertiary    hairline fills: wells, hover, the selected nav
+ *                            item (in dark: the raised control)
+ *                quaternary  a stronger fill
+ *                quinary     the strongest fill
+ *   foregrounds  primary     ink
+ *                secondary   secondary text
+ *                tertiary    muted text; still meets 4.5:1 on the surface
+ *                quaternary  captions and icons; 3:1, not for body text
+ *                quinary     disabled
+ *   borders      primary     the hairline around flat surfaces
+ *                secondary   the border of a field
+ *
+ * In light the surface is white and the ground is paper, a step darker. In
+ * dark the ground is the darkest step and surfaces rise from it. Dim is
+ * light, a step down: it mixes neighbouring steps of the same ramp, so it
+ * keeps the theme's own tint instead of bringing a colour of its own.
  * ============================================ */
 
 /* ----------------------------------------
@@ -12,15 +34,22 @@
 [data-mode="Light"],
 [data-mode="light"] {
   --backgrounds-primary: var(--color-neutral-0);
-  --backgrounds-secondary: var(--color-neutral-100);
-  --backgrounds-tertiary: var(--color-neutral-200);
-  --backgrounds-quaternary: var(--color-neutral-300);
-  --backgrounds-quinary: var(--color-neutral-400);
-  --foregrounds-primary: var(--color-neutral-950);
-  --foregrounds-secondary: var(--color-neutral-800);
-  --foregrounds-tertiary: var(--color-neutral-600);
-  --foregrounds-quaternary: var(--color-neutral-500);
+  --backgrounds-secondary: var(--color-neutral-50);
+  --backgrounds-tertiary: var(--color-neutral-100);
+  --backgrounds-quaternary: var(--color-neutral-200);
+  --backgrounds-quinary: var(--color-neutral-300);
+  --foregrounds-primary: var(--color-neutral-800);
+  --foregrounds-secondary: var(--color-neutral-700);
+  /* Muted text and captions sit between steps, a third of the way to the next
+   * one down. Muted text then clears 4.5:1, and captions 3:1, on the white
+   * surface and on the paper ground, with room to spare whatever hue a theme
+   * tints its greys. @eluan/theme-generator checks contrast against these
+   * same mixes (semanticMap.ts), so keep the two in step. */
+  --foregrounds-tertiary: color-mix(in oklch, var(--color-neutral-600) 65%, var(--color-neutral-700));
+  --foregrounds-quaternary: color-mix(in oklch, var(--color-neutral-500) 65%, var(--color-neutral-600));
   --foregrounds-quinary: var(--color-neutral-400);
+  --borders-primary: var(--color-neutral-100);
+  --borders-secondary: var(--color-neutral-200);
   /* Tooltip surface — mode-aware because the tooltip loses its border in dark
    * mode, where the background and --container-border are the same value.
    * Declared here rather than in themes.css: theme tokens are mode-agnostic
@@ -31,7 +60,24 @@
    * the same reason as --tooltip-bg. It must stay dark in every mode: the
    * --container-fg it used to borrow is near-white in dark mode, which washed
    * the page out behind a dark dialog. */
-  --overlay-bg: var(--foregrounds-primary);
+  --overlay-bg: var(--color-neutral-950);
+  /* Elevation. Shadows are cast in the theme's own darkest neutral, so a
+   * generated theme's tint carries into them; nothing here names a hue. */
+  --elevation-shade: var(--foregrounds-primary);
+  --elevation-ring: color-mix(in oklch, var(--elevation-shade) 8%, transparent);
+  --elevation-ring-strong: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
+  --elevation-key: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
+  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 5%, transparent);
+  --elevation-highlight: transparent;
+  /* Controls sit closer to the eye than panels, so their shadows are a touch
+   * stronger: a contact shadow, a soft drop, and the inset shade of a well. */
+  --elevation-control-key: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-control-ambient: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
+  --elevation-thumb-key: color-mix(in oklch, var(--elevation-shade) 24%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
+  --elevation-well-shade: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-well-ring: transparent;
+  --elevation-field-shade: color-mix(in oklch, var(--elevation-shade) 6%, transparent);
   /* Keyboard focus outline — mode-aware for the same reason as --tooltip-bg.
    * The mid-ramp step that clears 3:1 (WCAG 1.4.11) on every page and panel
    * ground while staying distinct from the near-black pressed fill
@@ -40,8 +86,8 @@
   /* Outline and Ghost button text (and Toast cancel) — mode-aware for the
    * same reason as --tooltip-bg: dim needs a deeper step than
    * --mono-background gives it. */
-  --action-secondary-fg: var(--mono-background);
-  --action-tertiary-fg: var(--mono-background);
+  --action-secondary-fg: var(--foregrounds-primary);
+  --action-tertiary-fg: var(--foregrounds-primary);
   --maitai-main: var(--color-maitai-500);
   --maitai-background: var(--color-maitai-50);
   --maitai-tint: var(--color-maitai-100);
@@ -139,24 +185,40 @@
 }
 
 [data-mode="Dim"], [data-mode="dim"] {
-  --backgrounds-primary: var(--color-teak-100);
-  --backgrounds-secondary: var(--color-teak-200);
-  --backgrounds-tertiary: var(--color-teak-300);
-  --backgrounds-quaternary: var(--color-teak-400);
-  --backgrounds-quinary: var(--color-teak-500);
-  --foregrounds-primary: var(--color-teak-950);
-  --foregrounds-secondary: var(--color-teak-900);
-  --foregrounds-tertiary: var(--color-teak-800);
-  --foregrounds-quaternary: var(--color-teak-700);
-  --foregrounds-quinary: var(--color-teak-600);
+  /* Light, a step down, on the theme's own ramp. */
+  --backgrounds-primary: color-mix(in oklch, var(--color-neutral-50), var(--color-neutral-100));
+  --backgrounds-secondary: color-mix(in oklch, var(--color-neutral-100) 60%, var(--color-neutral-200));
+  --backgrounds-tertiary: color-mix(in oklch, var(--color-neutral-100) 25%, var(--color-neutral-200));
+  --backgrounds-quaternary: color-mix(in oklch, var(--color-neutral-200), var(--color-neutral-300));
+  --backgrounds-quinary: var(--color-neutral-400);
+  --foregrounds-primary: var(--color-neutral-900);
+  --foregrounds-secondary: var(--color-neutral-800);
+  --foregrounds-tertiary: var(--color-neutral-700);
+  --foregrounds-quaternary: var(--color-neutral-600);
+  --borders-primary: var(--backgrounds-tertiary);
+  --borders-secondary: var(--backgrounds-quaternary);
+  /* Elevation: as in light mode. */
+  --elevation-shade: var(--foregrounds-primary);
+  --elevation-ring: color-mix(in oklch, var(--elevation-shade) 8%, transparent);
+  --elevation-ring-strong: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
+  --elevation-key: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
+  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 5%, transparent);
+  --elevation-highlight: transparent;
+  /* Controls sit closer to the eye than panels, so their shadows are a touch
+   * stronger: a contact shadow, a soft drop, and the inset shade of a well. */
+  --elevation-control-key: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-control-ambient: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
+  --elevation-thumb-key: color-mix(in oklch, var(--elevation-shade) 24%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
+  --elevation-well-shade: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-well-ring: transparent;
+  --elevation-field-shade: color-mix(in oklch, var(--elevation-shade) 6%, transparent);
+  --foregrounds-quinary: var(--color-neutral-500);
   --tooltip-bg: var(--backgrounds-primary);
-  --overlay-bg: var(--foregrounds-primary);
+  --overlay-bg: var(--color-neutral-950);
   --focus-ring: var(--foregrounds-quaternary);
-  /* teak-700 (--mono-background) is 4.36:1 on the dim panel ground, below AA
-   * for Outline and Ghost button text; teak-800 clears 6:1 on the page and
-   * panel. */
-  --action-secondary-fg: var(--foregrounds-tertiary);
-  --action-tertiary-fg: var(--foregrounds-tertiary);
+  --action-secondary-fg: var(--foregrounds-primary);
+  --action-tertiary-fg: var(--foregrounds-primary);
   --maitai-main: var(--color-maitai-600);
   --maitai-background: var(--color-maitai-100);
   --maitai-tint: var(--color-maitai-200);
@@ -237,10 +299,10 @@
   --electriclime-tint: var(--color-electriclime-200);
   --electriclime-foreground: var(--color-electriclime-700);
   --electriclime-shade: var(--color-electriclime-900);
-  --mono-background: var(--color-teak-700);
-  --mono-tint: var(--color-teak-100);
-  --mono-foreground: var(--color-teak-50);
-  --mono-shade: var(--color-teak-800);
+  --mono-background: var(--color-mono-900);
+  --mono-tint: var(--color-mono-200);
+  --mono-foreground: var(--color-mono-50);
+  --mono-shade: var(--color-mono-700);
   --torchred-main: var(--color-torchred-700);
   --torchred-background: var(--color-torchred-100);
   --torchred-tint: var(--color-torchred-200);
@@ -254,105 +316,128 @@
 }
 
 [data-mode="Dark"], [data-mode="dark"] {
-  --backgrounds-primary: var(--color-neutral-800);
-  --backgrounds-secondary: var(--color-neutral-900);
-  --backgrounds-tertiary: var(--color-neutral-950);
+  /* The ground is the darkest step; cards rise one step from it and raised
+   * controls two. */
+  --backgrounds-primary: var(--color-neutral-900);
+  --backgrounds-secondary: var(--color-neutral-950);
+  --backgrounds-tertiary: var(--color-neutral-800);
   --backgrounds-quaternary: var(--color-neutral-700);
   --backgrounds-quinary: var(--color-neutral-600);
-  --foregrounds-primary: var(--color-neutral-0);
-  --foregrounds-secondary: var(--color-neutral-100);
-  --foregrounds-tertiary: var(--color-neutral-200);
-  --foregrounds-quaternary: var(--color-neutral-300);
-  --foregrounds-quinary: var(--color-neutral-400);
-  /* Same value as --container-border, so the tooltip border disappears. */
+  --foregrounds-primary: var(--color-neutral-100);
+  --foregrounds-secondary: var(--color-neutral-300);
+  --foregrounds-tertiary: var(--color-neutral-400);
+  --foregrounds-quaternary: var(--color-neutral-500);
+  --foregrounds-quinary: var(--color-neutral-600);
+  /* Hairlines sit between the card and the raised control, so they hold on
+   * both; a field's border is a step stronger again. */
+  --borders-primary: color-mix(in oklch, var(--color-neutral-900), var(--color-neutral-800));
+  --borders-secondary: color-mix(in oklch, var(--color-neutral-800), var(--color-neutral-700));
+  /* A tooltip is a raised surface. */
   --tooltip-bg: var(--backgrounds-tertiary);
-  /* The darkest step of the ramp, so the scrim dims the page rather than
-   * lifting it. */
-  --overlay-bg: var(--backgrounds-tertiary);
+  /* Near black, so the scrim dims the page rather than lifting it. */
+  --overlay-bg: color-mix(in oklch, var(--color-neutral-950) 40%, black);
+  /* Elevation. A shadow barely reads on a dark page, so depth comes from a
+   * hairline in the foreground colour and a faint light on the top edge, over
+   * a deeper shadow in the ramp's darkest step. */
+  --elevation-shade: color-mix(in oklch, var(--color-neutral-950) 30%, black);
+  --elevation-ring: color-mix(in oklch, var(--foregrounds-primary) 9%, transparent);
+  --elevation-ring-strong: color-mix(in oklch, var(--foregrounds-primary) 14%, transparent);
+  --elevation-key: color-mix(in oklch, var(--elevation-shade) 45%, transparent);
+  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 30%, transparent);
+  --elevation-highlight: color-mix(in oklch, var(--foregrounds-primary) 8%, transparent);
+  /* On a dark ground a shadow only reads if it is near black, and a well has
+   * to be clearly darker than the page it is cut into. */
+  --elevation-control-key: color-mix(in oklch, black 40%, transparent);
+  --elevation-control-ambient: color-mix(in oklch, black 25%, transparent);
+  --elevation-thumb-key: color-mix(in oklch, black 50%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklch, black 30%, transparent);
+  --elevation-well-shade: color-mix(in oklch, black 45%, transparent);
+  --elevation-well-ring: var(--elevation-ring);
+  --elevation-field-shade: color-mix(in oklch, black 45%, transparent);
   /* One step lighter than in light mode: --foregrounds-quaternary is too
    * close to the white pressed fill here, quinary still clears 3:1. */
   --focus-ring: var(--foregrounds-quinary);
-  --action-secondary-fg: var(--mono-background);
-  --action-tertiary-fg: var(--mono-background);
+  --action-secondary-fg: var(--foregrounds-primary);
+  --action-tertiary-fg: var(--foregrounds-primary);
   --maitai-main: var(--color-maitai-500);
   --maitai-background: var(--color-maitai-950);
   --maitai-tint: var(--color-maitai-900);
-  --maitai-foreground: var(--color-maitai-50);
+  --maitai-foreground: var(--color-maitai-200);
   --maitai-shade: var(--color-maitai-300);
   --rockspray-main: var(--color-rockspray-500);
   --rockspray-background: var(--color-rockspray-950);
   --rockspray-tint: var(--color-rockspray-900);
-  --rockspray-foreground: var(--color-rockspray-50);
+  --rockspray-foreground: var(--color-rockspray-200);
   --rockspray-shade: var(--color-rockspray-100);
   --crimson-main: var(--color-crimson-500);
   --crimson-background: var(--color-crimson-950);
   --crimson-tint: var(--color-crimson-900);
-  --crimson-foreground: var(--color-crimson-50);
+  --crimson-foreground: var(--color-crimson-200);
   --crimson-shade: var(--color-crimson-100);
   --cerise-main: var(--color-cerise-500);
   --cerise-background: var(--color-cerise-950);
   --cerise-tint: var(--color-cerise-900);
-  --cerise-foreground: var(--color-cerise-50);
+  --cerise-foreground: var(--color-cerise-200);
   --cerise-shade: var(--color-cerise-100);
   --redviolet-main: var(--color-redviolet-500);
   --redviolet-background: var(--color-redviolet-950);
   --redviolet-tint: var(--color-redviolet-900);
-  --redviolet-foreground: var(--color-redviolet-50);
+  --redviolet-foreground: var(--color-redviolet-200);
   --redviolet-shade: var(--color-redviolet-100);
   --violeteggplant-main: var(--color-violeteggplant-500);
   --violeteggplant-background: var(--color-violeteggplant-950);
   --violeteggplant-tint: var(--color-violeteggplant-900);
-  --violeteggplant-foreground: var(--color-violeteggplant-50);
+  --violeteggplant-foreground: var(--color-violeteggplant-200);
   --violeteggplant-shade: var(--color-violeteggplant-100);
   --electricviolet-main: var(--color-electricviolet-400);
   --electricviolet-background: var(--color-electricviolet-950);
   --electricviolet-tint: var(--color-electricviolet-900);
-  --electricviolet-foreground: var(--color-electricviolet-50);
+  --electricviolet-foreground: var(--color-electricviolet-200);
   --electricviolet-shade: var(--color-electricviolet-100);
   --purpleheart-main: var(--color-purpleheart-500);
   --purpleheart-background: var(--color-purpleheart-950);
   --purpleheart-tint: var(--color-purpleheart-900);
-  --purpleheart-foreground: var(--color-purpleheart-50);
+  --purpleheart-foreground: var(--color-purpleheart-200);
   --purpleheart-shade: var(--color-purpleheart-100);
   --blueribbon-main: var(--color-blueribbon-500);
   --blueribbon-background: var(--color-blueribbon-950);
   --blueribbon-tint: var(--color-blueribbon-900);
-  --blueribbon-foreground: var(--color-blueribbon-50);
+  --blueribbon-foreground: var(--color-blueribbon-200);
   --blueribbon-shade: var(--color-blueribbon-100);
   --lochmara-main: var(--color-lochmara-500);
   --lochmara-background: var(--color-lochmara-950);
   --lochmara-tint: var(--color-lochmara-900);
-  --lochmara-foreground: var(--color-lochmara-50);
+  --lochmara-foreground: var(--color-lochmara-200);
   --lochmara-shade: var(--color-lochmara-100);
   --bostonblue-main: var(--color-bostonblue-500);
   --bostonblue-background: var(--color-bostonblue-950);
   --bostonblue-tint: var(--color-bostonblue-900);
-  --bostonblue-foreground: var(--color-bostonblue-50);
+  --bostonblue-foreground: var(--color-bostonblue-200);
   --bostonblue-shade: var(--color-bostonblue-100);
   --bluechill-main: var(--color-bluechill-400);
   --bluechill-background: var(--color-bluechill-950);
   --bluechill-tint: var(--color-bluechill-900);
-  --bluechill-foreground: var(--color-bluechill-50);
+  --bluechill-foreground: var(--color-bluechill-200);
   --bluechill-shade: var(--color-bluechill-100);
   --gossamer-main: var(--color-gossamer-400);
   --gossamer-background: var(--color-gossamer-950);
   --gossamer-tint: var(--color-gossamer-900);
-  --gossamer-foreground: var(--color-gossamer-50);
+  --gossamer-foreground: var(--color-gossamer-200);
   --gossamer-shade: var(--color-gossamer-100);
   --seagreen-main: var(--color-seagreen-400);
   --seagreen-background: var(--color-seagreen-950);
   --seagreen-tint: var(--color-seagreen-900);
-  --seagreen-foreground: var(--color-seagreen-50);
+  --seagreen-foreground: var(--color-seagreen-200);
   --seagreen-shade: var(--color-seagreen-100);
   --forestgreen-main: var(--color-seagreen-400);
   --forestgreen-background: var(--color-seagreen-950);
   --forestgreen-tint: var(--color-seagreen-900);
-  --forestgreen-foreground: var(--color-seagreen-50);
+  --forestgreen-foreground: var(--color-seagreen-200);
   --forestgreen-shade: var(--color-seagreen-100);
   --electriclime-main: var(--color-electriclime-400);
   --electriclime-background: var(--color-electriclime-950);
   --electriclime-tint: var(--color-electriclime-900);
-  --electriclime-foreground: var(--color-electriclime-50);
+  --electriclime-foreground: var(--color-electriclime-200);
   --electriclime-shade: var(--color-electriclime-100);
   --mono-background: var(--color-mono-50);
   --mono-tint: var(--color-mono-700);
@@ -361,11 +446,77 @@
   --torchred-main: var(--color-torchred-400);
   --torchred-background: var(--color-torchred-950);
   --torchred-tint: var(--color-torchred-900);
-  --torchred-foreground: var(--color-torchred-50);
+  --torchred-foreground: var(--color-torchred-200);
   --torchred-shade: var(--color-torchred-200);
   --blazeorange-main: var(--color-blazeorange-500);
   --blazeorange-background: var(--color-blazeorange-950);
   --blazeorange-tint: var(--color-blazeorange-900);
-  --blazeorange-foreground: var(--color-blazeorange-50);
+  --blazeorange-foreground: var(--color-blazeorange-200);
   --blazeorange-shade: var(--color-blazeorange-100);
+}
+
+/* ============================================
+ * Elevation levels
+ * One light, from above. Each level is a hairline ring (the edge), a tight
+ * shadow under the surface (contact) and wider, softer ones as it lifts.
+ * Blur grows faster than offset and every layer pulls in with a negative
+ * spread, so the shadows stay soft at the edges instead of drawing a line.
+ *
+ *   1  a panel or card on the page
+ *   2  a card inside a panel
+ *   3  a card inside a card; menus and popovers
+ *   4  dialogs, sheets and anything over a scrim
+ *
+ *   control        a raised control: buttons, select triggers, the selected
+ *                  segment. A ring, a contact shadow and a soft drop.
+ *   control-solid  the same on a filled control, with a light on its top edge
+ *   thumb          the knob of a switch or slider: small, so a tighter drop
+ *   well           a sunken track: segmented control, slider, switch
+ *   field          a sunken field you type into: lighter than a well, because
+ *                  the field keeps its border
+ *
+ * Declared on [data-mode] so each level resolves against that scope's own
+ * mode and theme, including a theme scoped to part of the page.
+ * ============================================ */
+[data-mode] {
+  --elevation-1:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 1px 2px -1px var(--elevation-key),
+    0 2px 6px -2px var(--elevation-ambient);
+  --elevation-2:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 1px 2px -1px var(--elevation-key),
+    0 4px 8px -3px var(--elevation-key),
+    0 12px 24px -8px var(--elevation-ambient);
+  --elevation-3:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 2px 4px -2px var(--elevation-key),
+    0 8px 16px -6px var(--elevation-key),
+    0 24px 40px -12px var(--elevation-key);
+  --elevation-4:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 4px 8px -4px var(--elevation-key),
+    0 16px 32px -10px var(--elevation-key),
+    0 40px 72px -20px color-mix(in oklch, var(--elevation-shade) 14%, transparent);
+  --elevation-control:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 1px 2px var(--elevation-control-key),
+    0 4px 10px var(--elevation-control-ambient);
+  --elevation-control-solid:
+    inset 0 1px 0 color-mix(in oklch, white 22%, transparent),
+    0 1px 2px var(--elevation-control-key),
+    0 4px 10px var(--elevation-control-ambient);
+  --elevation-thumb:
+    0 0 0 1px var(--elevation-ring),
+    0 1px 2px var(--elevation-thumb-key),
+    0 3px 6px var(--elevation-thumb-ambient);
+  --elevation-well:
+    inset 0 0 0 1px var(--elevation-well-ring),
+    inset 0 1px 2px var(--elevation-well-shade);
+  --elevation-field: inset 0 1px 2px var(--elevation-field-shade);
 }

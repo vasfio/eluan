@@ -1,122 +1,119 @@
 /* ============================================
  * LAYER 3: Themes
  * Component-level tokens that define the visual identity.
- * `minimal` is the only built-in theme; define your own with
- * createTheme() from @eluan/core (or @eluan/theme-generator) — a custom
- * theme inherits this token set and overrides only what it names.
-
+ *
+ * `eluan` is the built-in theme: concrete greys, a warm tinted ramp, with
+ * blaze orange as the accent. It is declared on :root as well, so a page with
+ * no data-theme, or an unknown one, still gets a complete theme.
+ *
+ * Define your own with createTheme() from @eluan/core, or generate one with
+ * @eluan/theme-generator: a custom theme inherits this token set and
+ * overrides only what it names.
+ *
  * Categories: action, container, interactive, destructive,
  *             cautionary, important, informative, positive, dataviz
  * ============================================ */
 @import "./modes.css";
-/* ----------------------------------------
- * Neutral ramp — theme-selected alias
- * Each theme points --color-neutral-* at the raw scale that carries its
- * monochrome identity; modes.css derives backgrounds/foregrounds from it,
- * so mode step logic stays shared while the ramp swaps per brand.
- * Custom themes can remap the ramp via createTheme token overrides.
- * The :root default mirrors `minimal` (the sole built-in theme) so unthemed
- * scopes still resolve, and must precede the theme blocks so the attribute
- * selectors win the cascade.
- * ---------------------------------------- */
-:root {
-  --color-neutral-0: var(--color-mono-0);
-  --color-neutral-50: var(--color-mono-50);
-  --color-neutral-100: var(--color-mono-100);
-  --color-neutral-200: var(--color-mono-200);
-  --color-neutral-300: var(--color-mono-300);
-  --color-neutral-400: var(--color-mono-400);
-  --color-neutral-500: var(--color-mono-500);
-  --color-neutral-600: var(--color-mono-600);
-  --color-neutral-700: var(--color-mono-700);
-  --color-neutral-800: var(--color-mono-800);
-  --color-neutral-900: var(--color-mono-900);
-  --color-neutral-950: var(--color-mono-950);
-}
 
-[data-theme="minimal"] {
-  /* Neutral ramp — mono (pure achromatic grey) */
-  --color-neutral-0: var(--color-mono-0);
-  --color-neutral-50: var(--color-mono-50);
-  --color-neutral-100: var(--color-mono-100);
-  --color-neutral-200: var(--color-mono-200);
-  --color-neutral-300: var(--color-mono-300);
-  --color-neutral-400: var(--color-mono-400);
-  --color-neutral-500: var(--color-mono-500);
-  --color-neutral-600: var(--color-mono-600);
-  --color-neutral-700: var(--color-mono-700);
-  --color-neutral-800: var(--color-mono-800);
-  --color-neutral-900: var(--color-mono-900);
-  --color-neutral-950: var(--color-mono-950);
+:root,
+[data-theme="eluan"] {
+  /* ----------------------------------------
+   * Neutral ramp
+   * --color-neutral-* is the grey every mode builds its surfaces, text and
+   * borders from (modes.css). A theme chooses the ramp; the mode logic stays
+   * shared. Eluan's is concrete: paper at 50, the hairline at 100, a field
+   * border at 200, ink at 800, the dark ground at 950.
+   * ---------------------------------------- */
+  --color-neutral-0: var(--color-concrete-0);
+  --color-neutral-50: var(--color-concrete-50);
+  --color-neutral-100: var(--color-concrete-100);
+  --color-neutral-200: var(--color-concrete-200);
+  --color-neutral-300: var(--color-concrete-300);
+  --color-neutral-400: var(--color-concrete-400);
+  --color-neutral-500: var(--color-concrete-500);
+  --color-neutral-600: var(--color-concrete-600);
+  --color-neutral-700: var(--color-concrete-700);
+  --color-neutral-800: var(--color-concrete-800);
+  --color-neutral-900: var(--color-concrete-900);
+  --color-neutral-950: var(--color-concrete-950);
   --font-heading: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Paper Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --container-bg: var(--backgrounds-primary);
-  --container-bg-alt: var(--backgrounds-secondary);
+  /* A quiet fill inside a surface: a table foot, an avatar, a skeleton, a
+   * neutral chip. The hairline's shade used as a fill, so it reads on the card
+   * and on the ground in every mode without rising to a control's step. */
+  --container-bg-alt: var(--borders-primary);
   --container-bg-inverse: var(--foregrounds-secondary);
-  --container-border: var(--backgrounds-tertiary);
-  --container-border-alt: var(--backgrounds-quaternary);
+  --container-border: var(--borders-primary);
+  --container-border-alt: var(--borders-secondary);
   --container-border-inverse: var(--foregrounds-tertiary);
   --container-fg: var(--foregrounds-primary);
   --container-fg-alt: var(--foregrounds-secondary);
   --container-fg-inverse: var(--backgrounds-primary);
   --interactive-bg: var(--backgrounds-primary);
   --interactive-bg-alt: var(--backgrounds-secondary);
-  --interactive-bg-alt2: var(--backgrounds-secondary);
+  --interactive-bg-alt2: var(--borders-primary);
   --interactive-bg-disabled: var(--backgrounds-tertiary);
   --interactive-bg-hover: var(--backgrounds-tertiary);
-  --interactive-bg-active: var(--foregrounds-primary);
-  --interactive-bg-selected: var(--foregrounds-primary);
+  /* Switches, sliders, checks, progress and the chosen day take the accent
+   * from the primary action, so a theme that changes one changes them all. A
+   * chosen row or item is quiet instead: --item-selected-* in styles.css. */
+  --interactive-bg-active: var(--action-primary-bg);
+  --interactive-bg-selected: var(--action-primary-bg);
   --interactive-bg-inverse: var(--foregrounds-primary);
-  --interactive-border: var(--backgrounds-tertiary);
-  --interactive-border-alt: var(--backgrounds-quaternary);
-  --interactive-border-disabled: var(--backgrounds-quaternary);
+  --interactive-border: var(--borders-primary);
+  --interactive-border-alt: var(--borders-secondary);
+  --interactive-border-disabled: var(--borders-primary);
   --interactive-fg: var(--foregrounds-primary);
   --interactive-fg-alt: var(--foregrounds-tertiary);
   --interactive-fg-readonly: var(--foregrounds-secondary);
   --interactive-fg-disabled: var(--foregrounds-quinary);
-  --interactive-fg-active: var(--backgrounds-primary);
-  --interactive-fg-selected: var(--backgrounds-primary);
+  --interactive-fg-active: var(--action-primary-fg);
+  --interactive-fg-selected: var(--action-primary-fg);
   --interactive-fg-inverse: var(--backgrounds-primary);
-  --action-primary-bg: var(--foregrounds-primary);
-  --action-primary-bg-hover: var(--foregrounds-tertiary);
-  --action-primary-bg-active: var(--foregrounds-secondary);
-  --action-primary-bg-selected: var(--foregrounds-secondary);
-  --action-primary-bg-disabled: var(--foregrounds-quinary);
+  /* The accent as picked, with white on it, in every mode. That is about 3.3:1:
+   * below the 4.5:1 text floor, kept on purpose for the look. A theme whose
+   * accent is light should set a dark --action-primary-fg. */
+  --action-primary-bg: var(--color-blazeorange-500);
+  --action-primary-bg-hover: var(--color-blazeorange-600);
+  --action-primary-bg-active: var(--color-blazeorange-600);
+  --action-primary-bg-selected: var(--color-blazeorange-600);
+  --action-primary-bg-disabled: var(--blazeorange-tint);
   --action-primary-bg-inverse: var(--backgrounds-primary);
-  --action-primary-fg: var(--backgrounds-primary);
-  --action-primary-fg-disabled: var(--backgrounds-quaternary);
-  --action-primary-fg-active: var(--backgrounds-primary);
-  --action-primary-fg-selected: var(--backgrounds-primary);
-  --action-primary-fg-inverse: var(--foregrounds-primary);
+  --action-primary-fg: var(--color-neutral-0);
+  --action-primary-fg-disabled: var(--foregrounds-quinary);
+  --action-primary-fg-active: var(--color-neutral-0);
+  --action-primary-fg-selected: var(--color-neutral-0);
+  --action-primary-fg-inverse: var(--blazeorange-foreground);
   --action-secondary-bg-hover: var(--backgrounds-tertiary);
-  --action-secondary-bg-active: var(--mono-background);
-  --action-secondary-bg-selected: var(--mono-background);
+  --action-secondary-bg-active: var(--backgrounds-quaternary);
+  --action-secondary-bg-selected: var(--backgrounds-quaternary);
   --action-secondary-bg-disabled: var(--backgrounds-tertiary);
-  --action-secondary-border: var(--mono-background);
-  --action-secondary-border-alt: var(--mono-shade);
-  --action-secondary-border-disabled: var(--mono-tint);
+  --action-secondary-border: var(--borders-secondary);
+  --action-secondary-border-alt: var(--foregrounds-quaternary);
+  --action-secondary-border-disabled: var(--borders-primary);
   --action-secondary-border-inverse: var(--backgrounds-secondary);
   --action-secondary-fg-alt: var(--foregrounds-primary);
   --action-secondary-fg-disabled: var(--foregrounds-quinary);
-  --action-secondary-fg-active: var(--backgrounds-primary);
-  --action-secondary-fg-selected: var(--backgrounds-primary);
+  --action-secondary-fg-active: var(--foregrounds-primary);
+  --action-secondary-fg-selected: var(--foregrounds-primary);
   --action-secondary-fg-inverse: var(--foregrounds-primary);
   --action-tertiary-bg: var(--backgrounds-primary);
   --action-tertiary-bg-alt: var(--backgrounds-secondary);
   --action-tertiary-bg-hover: var(--backgrounds-secondary);
-  --action-tertiary-bg-active: var(--mono-tint);
-  --action-tertiary-bg-selected: var(--mono-tint);
+  --action-tertiary-bg-active: var(--backgrounds-tertiary);
+  --action-tertiary-bg-selected: var(--backgrounds-tertiary);
   --action-tertiary-bg-disabled: var(--backgrounds-primary);
   --action-tertiary-bg-inverse: var(--backgrounds-primary);
-  --action-tertiary-border: var(--backgrounds-quaternary);
-  --action-tertiary-border-alt: var(--mono-tint);
-  --action-tertiary-border-disabled: var(--backgrounds-quaternary);
+  --action-tertiary-border: var(--borders-secondary);
+  --action-tertiary-border-alt: var(--borders-primary);
+  --action-tertiary-border-disabled: var(--borders-primary);
   --action-tertiary-border-inverse: var(--backgrounds-secondary);
   --action-tertiary-fg-alt: var(--foregrounds-primary);
   --action-tertiary-fg-disabled: var(--foregrounds-quinary);
-  --action-tertiary-fg-active: var(--mono-shade);
-  --action-tertiary-fg-selected: var(--mono-shade);
+  --action-tertiary-fg-active: var(--foregrounds-primary);
+  --action-tertiary-fg-selected: var(--foregrounds-primary);
   --action-tertiary-fg-inverse: var(--backgrounds-primary);
   --action-neutral-bg: var(--backgrounds-tertiary);
   --action-neutral-bg-hover: var(--backgrounds-quaternary);

@@ -1,81 +1,54 @@
 /* ============================================
- * Spacing Scales
- * Semantic spacing tokens that adapt to Compact, Standard, and Wide
+ * Density
+ * <html data-spacing="compact | standard | wide"> sets how much room an
+ * interface takes: the spacing ladder (--spacing-*) and the size ladder
+ * (--size-*: control heights, row heights, icon boxes).
  *
- * --spacing-* and --size-* reference primitive rungs from Layer 1, and each
- * density shifts the whole ladder by one rung. Standard sits on half-step
- * rungs (spacing 2/4/6/10/14/18/20/32/64, sizes 14/18/22/28/36/44/56/80/120)
- * so it lands visibly between compact and wide rather than hugging compact.
+ * Density does not change text. Font size, line height and tracking belong to
+ * the typeset axis (typeset.css), so 13px body text is 13px in every density
+ * and a dense table stays readable. Only the room around the text moves.
  *
- * --font-size-* works the same way, but the rungs it picks are typeset steps
- * (typeset.css), not static primitives: each density selects a step and the
- * step's value is itself viewport-fluid. So `--font-size-base` is one step
- * lower in compact and one step higher in wide, and whichever step is chosen
- * still interpolates between its small/medium/large anchors as the viewport
- * changes. Wide saturates at the top of the ladder (4xl and 5xl both land on
- * step-6), mirroring compact, where xs and sm have always shared a rung.
+ * What each density gives the common parts, in px (compact / standard / wide):
  *
- * Per-step line-height and letter-spacing live alongside the sizes as
- * --line-height-step-* / --letter-spacing-step-*; components that opt into a
- * step (see the Typography component) should take all three together. Each
- * --font-size-* alias has --line-height-* and --letter-spacing-* companions
- * on the same step, so a density-aware size can do the same.
+ *   control height        --size-lg       28 / 36 / 44
+ *   small control, row    --size-md       22 / 28 / 36
+ *   button inline padding --spacing-lg    10 / 14 / 20
+ *   card padding          --spacing-xl    14 / 18 / 24
+ *   gap between cards     --spacing-2xl   16 / 20 / 32
+ *   page padding          --spacing-3xl   24 / 32 / 40
+ *
+ * --density-step (-1, 0, 1) lets other axes react to density without knowing
+ * its name: curves.css uses it to step the surface radius down in compact and
+ * up in wide.
  * ============================================ */
 
 [data-spacing="compact"] {
+  --density-step: -1;
+
   --spacing-xxs: var(--spacing-space-0);
   --spacing-xs: var(--spacing-space-2);
   --spacing-sm: var(--spacing-space-4);
   --spacing-md: var(--spacing-space-8);
-  --spacing-lg: var(--spacing-space-12);
-  --spacing-xl: var(--spacing-space-16);
-  --spacing-2xl: var(--spacing-space-20);
+  --spacing-lg: var(--spacing-space-10);
+  --spacing-xl: var(--spacing-space-14);
+  --spacing-2xl: var(--spacing-space-16);
   --spacing-3xl: var(--spacing-space-24);
   --spacing-4xl: var(--spacing-space-32);
 
   --size-xxs: var(--sizing-size-12);
   --size-xs: var(--sizing-size-16);
-  --size-sm: var(--sizing-size-20);
-  --size-md: var(--sizing-size-24);
-  --size-lg: var(--sizing-size-32);
-  --size-xl: var(--sizing-size-40);
-  --size-2xl: var(--sizing-size-48);
+  --size-sm: var(--sizing-size-18);
+  --size-md: var(--sizing-size-22);
+  --size-lg: var(--sizing-size-28);
+  --size-xl: var(--sizing-size-36);
+  --size-2xl: var(--sizing-size-44);
   --size-3xl: var(--sizing-size-64);
   --size-4xl: var(--sizing-size-96);
-
-  /* One typeset step down from standard */
-  --font-size-xs: var(--font-size-step-neg3);
-  --font-size-sm: var(--font-size-step-neg2);
-  --font-size-base: var(--font-size-step-neg1);
-  --font-size-lg: var(--font-size-step-0);
-  --font-size-xl: var(--font-size-step-1);
-  --font-size-2xl: var(--font-size-step-2);
-  --font-size-3xl: var(--font-size-step-3);
-  --font-size-4xl: var(--font-size-step-4);
-  --font-size-5xl: var(--font-size-step-5);
-
-  /* Line height and tracking follow the same steps as the sizes */
-  --line-height-xs: var(--line-height-step-neg3);
-  --line-height-sm: var(--line-height-step-neg2);
-  --line-height-base: var(--line-height-step-neg1);
-  --line-height-lg: var(--line-height-step-0);
-  --line-height-xl: var(--line-height-step-1);
-  --line-height-2xl: var(--line-height-step-2);
-  --line-height-3xl: var(--line-height-step-3);
-  --line-height-4xl: var(--line-height-step-4);
-  --line-height-5xl: var(--line-height-step-5);
-  --letter-spacing-xs: var(--letter-spacing-step-neg3);
-  --letter-spacing-sm: var(--letter-spacing-step-neg2);
-  --letter-spacing-base: var(--letter-spacing-step-neg1);
-  --letter-spacing-lg: var(--letter-spacing-step-0);
-  --letter-spacing-xl: var(--letter-spacing-step-1);
-  --letter-spacing-2xl: var(--letter-spacing-step-2);
-  --letter-spacing-3xl: var(--letter-spacing-step-3);
-  --letter-spacing-4xl: var(--letter-spacing-step-4);
-  --letter-spacing-5xl: var(--letter-spacing-step-5);
 }
 
 [data-spacing="standard"] {
+  --density-step: 0;
+
   --spacing-xxs: var(--spacing-space-2);
   --spacing-xs: var(--spacing-space-4);
   --spacing-sm: var(--spacing-space-6);
@@ -95,40 +68,11 @@
   --size-2xl: var(--sizing-size-56);
   --size-3xl: var(--sizing-size-80);
   --size-4xl: var(--sizing-size-120);
-
-  /* The reference mapping — base sits on step-0 */
-  --font-size-xs: var(--font-size-step-neg2);
-  --font-size-sm: var(--font-size-step-neg1);
-  --font-size-base: var(--font-size-step-0);
-  --font-size-lg: var(--font-size-step-1);
-  --font-size-xl: var(--font-size-step-2);
-  --font-size-2xl: var(--font-size-step-3);
-  --font-size-3xl: var(--font-size-step-4);
-  --font-size-4xl: var(--font-size-step-5);
-  --font-size-5xl: var(--font-size-step-6);
-
-  /* Line height and tracking follow the same steps as the sizes */
-  --line-height-xs: var(--line-height-step-neg2);
-  --line-height-sm: var(--line-height-step-neg1);
-  --line-height-base: var(--line-height-step-0);
-  --line-height-lg: var(--line-height-step-1);
-  --line-height-xl: var(--line-height-step-2);
-  --line-height-2xl: var(--line-height-step-3);
-  --line-height-3xl: var(--line-height-step-4);
-  --line-height-4xl: var(--line-height-step-5);
-  --line-height-5xl: var(--line-height-step-6);
-  --letter-spacing-xs: var(--letter-spacing-step-neg2);
-  --letter-spacing-sm: var(--letter-spacing-step-neg1);
-  --letter-spacing-base: var(--letter-spacing-step-0);
-  --letter-spacing-lg: var(--letter-spacing-step-1);
-  --letter-spacing-xl: var(--letter-spacing-step-2);
-  --letter-spacing-2xl: var(--letter-spacing-step-3);
-  --letter-spacing-3xl: var(--letter-spacing-step-4);
-  --letter-spacing-4xl: var(--letter-spacing-step-5);
-  --letter-spacing-5xl: var(--letter-spacing-step-6);
 }
 
 [data-spacing="wide"] {
+  --density-step: 1;
+
   --spacing-xxs: var(--spacing-space-4);
   --spacing-xs: var(--spacing-space-8);
   --spacing-sm: var(--spacing-space-12);
@@ -136,47 +80,16 @@
   --spacing-lg: var(--spacing-space-20);
   --spacing-xl: var(--spacing-space-24);
   --spacing-2xl: var(--spacing-space-32);
-  --spacing-3xl: var(--spacing-space-80);
-  --spacing-4xl: var(--spacing-space-160);
+  --spacing-3xl: var(--spacing-space-40);
+  --spacing-4xl: var(--spacing-space-80);
 
-  --size-xxs: var(--sizing-size-20);
-  --size-xs: var(--sizing-size-24);
-  --size-sm: var(--sizing-size-32);
-  --size-md: var(--sizing-size-40);
-  --size-lg: var(--sizing-size-48);
+  --size-xxs: var(--sizing-size-16);
+  --size-xs: var(--sizing-size-20);
+  --size-sm: var(--sizing-size-28);
+  --size-md: var(--sizing-size-36);
+  --size-lg: var(--sizing-size-44);
   --size-xl: var(--sizing-size-56);
-  --size-2xl: var(--sizing-size-80);
-  --size-3xl: var(--sizing-size-120);
-  --size-4xl: var(--sizing-size-240);
-
-  /* One typeset step up from standard; 4xl/5xl saturate at the ladder top */
-  --font-size-xs: var(--font-size-step-neg1);
-  --font-size-sm: var(--font-size-step-0);
-  --font-size-base: var(--font-size-step-1);
-  --font-size-lg: var(--font-size-step-2);
-  --font-size-xl: var(--font-size-step-3);
-  --font-size-2xl: var(--font-size-step-4);
-  --font-size-3xl: var(--font-size-step-5);
-  --font-size-4xl: var(--font-size-step-6);
-  --font-size-5xl: var(--font-size-step-6);
-
-  /* Line height and tracking follow the same steps as the sizes */
-  --line-height-xs: var(--line-height-step-neg1);
-  --line-height-sm: var(--line-height-step-0);
-  --line-height-base: var(--line-height-step-1);
-  --line-height-lg: var(--line-height-step-2);
-  --line-height-xl: var(--line-height-step-3);
-  --line-height-2xl: var(--line-height-step-4);
-  --line-height-3xl: var(--line-height-step-5);
-  --line-height-4xl: var(--line-height-step-6);
-  --line-height-5xl: var(--line-height-step-6);
-  --letter-spacing-xs: var(--letter-spacing-step-neg1);
-  --letter-spacing-sm: var(--letter-spacing-step-0);
-  --letter-spacing-base: var(--letter-spacing-step-1);
-  --letter-spacing-lg: var(--letter-spacing-step-2);
-  --letter-spacing-xl: var(--letter-spacing-step-3);
-  --letter-spacing-2xl: var(--letter-spacing-step-4);
-  --letter-spacing-3xl: var(--letter-spacing-step-5);
-  --letter-spacing-4xl: var(--letter-spacing-step-6);
-  --letter-spacing-5xl: var(--letter-spacing-step-6);
+  --size-2xl: var(--sizing-size-64);
+  --size-3xl: var(--sizing-size-96);
+  --size-4xl: var(--sizing-size-160);
 }
