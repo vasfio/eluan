@@ -16,9 +16,10 @@ type ConfigFile = {
   outDir?: string;
   minContrast?: number;
   neutralTintRatio?: number;
+  neutral?: string;
+  neutralTint?: number;
   darkLift?: number;
   dimChroma?: number;
-  dimWarmth?: number;
 };
 
 function printUsage() {
@@ -34,10 +35,13 @@ Options:
   --name <string>         Theme name (default: "custom")
   --out <dir>             Output directory (default: ./tokens)
   --min-contrast <num>    Minimum contrast ratio (default: 4.5)
-  --neutral-tint <num>    Neutral tint ratio (default: 0.04)
+  --neutral <hex|none>    Colour the greys are tinted toward (default: the first accent)
+  --neutral-tint <num>    How strongly the greys are tinted, 0-1
+  --neutral-tint-ratio <num>
+                          Share of the accent's chroma the greys keep when neither
+                          flag above is set (default: 0.04)
   --dark-lift <num>       Lightness added to dark-mode colours, 0-0.2 (default: 0.08)
   --dim-chroma <num>      Chroma kept in dim-mode colours, 0.5-1 (default: 0.8)
-  --dim-warmth <num>      How far dim-mode greys move toward warm teak, 0-1 (default: 1)
   --config <path>         Path to config file (JSON)
   --help                  Show this help
 
@@ -156,9 +160,12 @@ function parseCliArgs(): (GeneratorConfig & { outDir: string }) | null {
       name: { type: 'string' },
       out: { type: 'string' },
       'min-contrast': { type: 'string' },
+      neutral: { type: 'string' },
       'neutral-tint': { type: 'string' },
+      'neutral-tint-ratio': { type: 'string' },
       'dark-lift': { type: 'string' },
       'dim-chroma': { type: 'string' },
+      // Removed: dim reads the same grey ramp now. Accepted so old scripts keep running.
       'dim-warmth': { type: 'string' },
       config: { type: 'string' },
       help: { type: 'boolean', default: false },
@@ -172,6 +179,10 @@ function parseCliArgs(): (GeneratorConfig & { outDir: string }) | null {
     process.exit(0);
   }
 
+  if (values['dim-warmth'] !== undefined) {
+    console.warn('--dim-warmth is ignored: dim mode now uses the same greys as light. Remove the flag.');
+  }
+
   const config = loadConfigFile(values.config as string | undefined);
 
   const cliAccents = values.accent as string[] | undefined;
@@ -180,25 +191,26 @@ function parseCliArgs(): (GeneratorConfig & { outDir: string }) | null {
   const minContrast = values['min-contrast']
     ? parseFloat(values['min-contrast'] as string)
     : (config?.minContrast ?? 4.5);
-  const neutralTintRatio = values['neutral-tint']
-    ? parseFloat(values['neutral-tint'] as string)
+  const neutralTintRatio = values['neutral-tint-ratio']
+    ? parseFloat(values['neutral-tint-ratio'] as string)
     : (config?.neutralTintRatio ?? 0.04);
+  const neutral = (values.neutral as string | undefined) ?? config?.neutral;
+  const neutralTint = values['neutral-tint']
+    ? parseFloat(values['neutral-tint'] as string)
+    : config?.neutralTint;
   const darkLift = values['dark-lift']
     ? parseFloat(values['dark-lift'] as string)
     : config?.darkLift;
   const dimChroma = values['dim-chroma']
     ? parseFloat(values['dim-chroma'] as string)
     : config?.dimChroma;
-  const dimWarmth = values['dim-warmth']
-    ? parseFloat(values['dim-warmth'] as string)
-    : config?.dimWarmth;
   const outDir = (values.out as string | undefined) ?? config?.outDir ?? './tokens';
 
   if (accents.length === 0) {
     return null;
   }
 
-  return { accents, themeName, minContrast, neutralTintRatio, darkLift, dimChroma, dimWarmth, outDir };
+  return { accents, themeName, minContrast, neutralTintRatio, neutral, neutralTint, darkLift, dimChroma, outDir };
 }
 
 function generate(opts: GeneratorConfig & { outDir: string }) {
@@ -208,6 +220,8 @@ function generate(opts: GeneratorConfig & { outDir: string }) {
   console.log(`Generating theme "${config.themeName}"...`);
   console.log(`  Accents: ${config.accents.join(', ')}`);
   console.log(`  Min contrast: ${config.minContrast}:1`);
+  if (config.neutral !== undefined) console.log(`  Neutral: ${config.neutral}`);
+  if (config.neutralTint !== undefined) console.log(`  Neutral tint: ${config.neutralTint}`);
   console.log(`  Output: ${resolvedOut}`);
   console.log('');
 

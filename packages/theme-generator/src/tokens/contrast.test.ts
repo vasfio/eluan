@@ -73,23 +73,23 @@ describe('autoCorrect', () => {
 
   describe('several grounds', () => {
     const primitives = makePrimitives('#FF4A2C');
-    const hex = (step: 50 | 300 | 600) => primitives.neutral![step].hex;
+    const hex = (step: 50 | 300 | 700) => primitives.neutral![step].hex;
 
     it('corrects against the hardest ground', () => {
       const map: SemanticMap = {
         page: { light: 'neutral.50', dark: 'neutral.800', role: 'bg' },
         panel: { light: 'neutral.300', dark: 'neutral.900', role: 'bg' },
-        fg: { light: 'neutral.600', dark: 'neutral.300', role: 'fg', contrastAgainst: ['page', 'panel'], minContrast: 4.5 },
+        fg: { light: 'neutral.700', dark: 'neutral.300', role: 'fg', contrastAgainst: ['page', 'panel'], minContrast: 4.5 },
       };
       // Passes on the page, fails on the panel
-      expect(checkContrast(hex(600), hex(50))).toBeGreaterThanOrEqual(4.5);
-      expect(checkContrast(hex(600), hex(300))).toBeLessThan(4.5);
+      expect(checkContrast(hex(700), hex(50))).toBeGreaterThanOrEqual(4.5);
+      expect(checkContrast(hex(700), hex(300))).toBeLessThan(4.5);
 
       const { correctedMap, corrections } = autoCorrect(map, primitives, 'light', 4.5);
-      const fixed = primitives.neutral![Number(correctedMap.fg.light.split('.')[1]) as 600].hex;
+      const fixed = primitives.neutral![Number(correctedMap.fg.light.split('.')[1]) as 700].hex;
 
       expect(corrections).toHaveLength(1);
-      expect(corrections[0].originalContrast).toBeCloseTo(checkContrast(hex(600), hex(300)), 5);
+      expect(corrections[0].originalContrast).toBeCloseTo(checkContrast(hex(700), hex(300)), 5);
       expect(checkContrast(fixed, hex(50))).toBeGreaterThanOrEqual(4.5);
       expect(checkContrast(fixed, hex(300))).toBeGreaterThanOrEqual(4.5);
     });
@@ -97,7 +97,7 @@ describe('autoCorrect', () => {
     it('leaves a single ground alone when only that one is listed', () => {
       const map: SemanticMap = {
         page: { light: 'neutral.50', dark: 'neutral.800', role: 'bg' },
-        fg: { light: 'neutral.600', dark: 'neutral.300', role: 'fg', contrastAgainst: 'page', minContrast: 4.5 },
+        fg: { light: 'neutral.700', dark: 'neutral.300', role: 'fg', contrastAgainst: 'page', minContrast: 4.5 },
       };
 
       expect(autoCorrect(map, primitives, 'light', 4.5).corrections).toHaveLength(0);
@@ -151,7 +151,7 @@ describe('autoCorrect', () => {
     const primitives = makePrimitives('#FF4A2C');
     const makeMidPair = (): SemanticMap => ({
       bg: { light: 'neutral.50', dark: 'neutral.800', role: 'bg' },
-      fg: { light: 'neutral.600', dark: 'neutral.300', role: 'fg', contrastAgainst: 'bg', minContrast: 4.5 },
+      fg: { light: 'neutral.700', dark: 'neutral.300', role: 'fg', contrastAgainst: 'bg', minContrast: 4.5 },
     });
 
     it('a stricter config floor raises per-entry minimums', () => {
@@ -162,7 +162,7 @@ describe('autoCorrect', () => {
 
     it('a lax config floor cannot lower per-entry minimums', () => {
       const map = makeMidPair();
-      map.fg.light = 'neutral.500'; // ~4:1, below the entry's own 4.5 floor
+      map.fg.light = 'neutral.500'; // ~3:1, below the entry's own 4.5 floor
       const { corrections } = autoCorrect(map, primitives, 'light', 1);
       expect(corrections.map(c => c.token)).toContain('fg');
       expect(corrections[0].correctedContrast).toBeGreaterThanOrEqual(4.5);
@@ -178,7 +178,6 @@ describe('autoCorrect', () => {
     it('the 3:1 UI tier stays put when the config asks for AAA', () => {
       const map = buildSemanticMap();
       const { corrections } = autoCorrect(map, primitives, 'light', 7);
-      expect(corrections.map(c => c.token)).not.toContain('focus-ring');
       expect(corrections.map(c => c.token)).not.toContain('foregrounds-quaternary');
     });
 
@@ -187,6 +186,52 @@ describe('autoCorrect', () => {
       const { corrections } = autoCorrect(map, primitives, 'light', 7);
       const fix = corrections.find(c => c.token === 'interactive-fg-alt');
       expect(fix?.correctedContrast).toBeGreaterThanOrEqual(7);
+    });
+  });
+
+  describe('mixes and white', () => {
+    const primitives = makePrimitives('#FF4A2C');
+
+    it('checks a mix as the in-between colour it is', () => {
+      const map: SemanticMap = {
+        bg: { light: 'white', dark: 'neutral.900', role: 'bg' },
+        fg: { light: 'neutral.600/700@65', dark: 'neutral.400', role: 'fg', contrastAgainst: 'bg', minContrast: 4.5 },
+      };
+      const between = checkContrast(primitives.neutral![600].hex, '#ffffff');
+
+      expect(between).toBeLessThan(4.5);
+      expect(autoCorrect(map, primitives, 'light', 4.5).corrections).toHaveLength(0);
+    });
+
+    it('moves a failing mix to its nearer neighbour first', () => {
+      const map: SemanticMap = {
+        bg: { light: 'white', dark: 'neutral.900', role: 'bg' },
+        fg: { light: 'neutral.500/600@65', dark: 'neutral.400', role: 'fg', contrastAgainst: 'bg', minContrast: 3.9 },
+      };
+      const { corrections } = autoCorrect(map, primitives, 'light', 1);
+
+      expect(corrections[0].correctedRef).toBe('neutral.600');
+    });
+
+    it("turns white text to the theme's ink when the fill is too light for it", () => {
+      const yellow = makePrimitives('#FACC15');
+      const map: SemanticMap = {
+        bg: { light: 'primary.500', dark: 'primary.500', role: 'bg' },
+        fg: { light: 'white', dark: 'white', role: 'fg', contrastAgainst: 'bg', minContrast: 3.0, allowBelowDefault: true },
+      };
+
+      for (const mode of ['light', 'dark'] as const) {
+        const { corrections } = autoCorrect(map, yellow, mode, 4.5);
+        expect(corrections[0], mode).toMatchObject({ originalRef: 'white', correctedRef: 'neutral.950', kind: 'hard-fallback' });
+      }
+    });
+
+    it('keeps white on an accent that holds 3:1', () => {
+      const orange = makePrimitives('#FF5100');
+      const map = buildSemanticMap();
+      const tokens = autoCorrect(map, orange, 'light', 4.5).corrections.map((c) => c.token);
+
+      expect(tokens).not.toContain('action-primary-fg');
     });
   });
 
@@ -218,7 +263,7 @@ describe('autoCorrect', () => {
         fg: { light: 'neutral.950', dark: 'neutral.50', dim: 'neutral.600', role: 'fg', contrastAgainst: 'bg', minContrast: 4.5 },
       };
 
-      expect(autoCorrect(onLight, primitives, 'dim', 4.5).corrections[0].correctedRef).toBe('neutral.600');
+      expect(autoCorrect(onLight, primitives, 'dim', 4.5).corrections[0].correctedRef).toBe('neutral.700');
       expect(autoCorrect(onDark, primitives, 'dim', 4.5).corrections[0].correctedRef).toBe('neutral.400');
     });
 

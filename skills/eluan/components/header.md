@@ -27,7 +27,7 @@ Header is a responsive top bar. It renders a `<header>` with three slots: a logo
 
 ## 3. Anatomy
 
-1. **Bar**: the `<header>` element, full width, `--container-bg` with a 1px bottom border in `--container-border-alt`. Your extra props land here.
+1. **Bar**: the `<header>` element, full width, `--container-bg`, no border. Your extra props land here.
 2. **Container**: centres the content up to `80rem`, with `--spacing-md` side padding and a height of 1.5 × `--size-xl`.
 3. **Logo** (`logo`): your node at the start of the bar.
 4. **Nav** (`items`): a `<nav>` of small Buttons, one per NavItem. Items with `href` render links; items without render buttons.
@@ -41,8 +41,8 @@ Header has no `variant` prop. Two booleans change the look:
 
 | Prop | Use for |
 | --- | --- |
-| default | An opaque bar with a bottom border, in normal page flow. |
-| `transparent` | A bar laid over a hero image or coloured section: no background and no border. |
+| default | An opaque bar with no border, in normal page flow. |
+| `transparent` | A bar laid over a hero image or coloured section: no background. |
 | `sticky` | A bar that stays pinned to the top of its scrolling container (`z-index: 50`). Combine with either look. |
 
 <!-- REVIEW: "Use for" text drafted; source and docs describe what the props do, not when to pick them. -->
@@ -170,7 +170,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 | `items` | `NavItem[]` | `[]` | Nav links, in order. |
 | `actions` | `ReactNode` | | Elements at the end of the bar (search, sign-in, call to action). Also rendered in the mobile menu. |
 | `sticky` | `boolean` | `false` | Pins the bar to the top of its scrolling container. |
-| `transparent` | `boolean` | `false` | Removes the background and bottom border. |
+| `transparent` | `boolean` | `false` | Removes the background. |
 | `mobileBreakpoint` | `"sm" \| "md" \| "lg"` | `"md"` | Viewport width below which the nav collapses into the menu (640, 768, 1024px). |
 | `...props` | `HTMLAttributes<HTMLElement>` without `className`, `style` | | Applied to the `<header>`: `id`, `aria-*`, `data-*`. Children are dropped. `className` and `style` are omitted. |
 

@@ -199,7 +199,7 @@ const styles = stylex.create({
   root: {
     backgroundColor: "var(--container-bg-alt)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--surface-radius)",
     borderStyle: "solid",
     borderWidth: 1,
     color: "var(--container-fg)",
@@ -231,14 +231,14 @@ const styles = stylex.create({
   languageTabs: {
     alignItems: "center",
     backgroundColor: "var(--interactive-bg-alt)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     display: "flex",
     gap: "var(--spacing-xxs)",
     padding: "var(--spacing-xxs)",
   },
   languageButton: {
     borderWidth: 0,
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     cursor: "pointer",
     fontSize: "var(--font-size-xs)",
     fontWeight: 500,
@@ -249,9 +249,9 @@ const styles = stylex.create({
     transitionTimingFunction: "ease",
   },
   languageButtonActive: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    boxShadow: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-    color: "var(--interactive-fg-selected)",
+    backgroundColor: "var(--control-bg)",
+    boxShadow: "var(--control-shadow)",
+    color: "var(--interactive-fg)",
   },
   languageButtonInactive: {
     backgroundColor: "transparent",
@@ -263,7 +263,7 @@ const styles = stylex.create({
   copyButton: {
     alignItems: "center",
     backgroundColor: "transparent",
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     borderWidth: 0,
     color: "var(--interactive-fg-alt)",
     cursor: "pointer",

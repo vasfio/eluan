@@ -13,9 +13,9 @@ export type Mode = (typeof modes)[number]
 // Available Themes
 // ============================================
 
-// `minimal` is the only built-in theme. Everything else is a consumer theme
+// `eluan` is the only built-in theme. Everything else is a consumer theme
 // built with createTheme() from @eluan/core or @eluan/theme-generator.
-export const themes = ["minimal"] as const
+export const themes = ["eluan"] as const
 export type Theme = (typeof themes)[number]
 
 // ============================================
@@ -511,6 +511,24 @@ export const typeset = {
 
 export type TypesetStep = keyof typeof typeset
 
+/**
+ * The app typeset (`data-typeset="app"`): pinned, whole-pixel sizes for app
+ * screens, with line heights on a 4px grid and tracking per size. Sizes and
+ * line heights are CSS px at a 16px root; tracking is in em.
+ */
+export const appTypeset = {
+  "6": { size: 40, lineHeight: 48, letterSpacing: -0.022 },
+  "5": { size: 32, lineHeight: 40, letterSpacing: -0.022 },
+  "4": { size: 28, lineHeight: 36, letterSpacing: -0.021 },
+  "3": { size: 24, lineHeight: 32, letterSpacing: -0.019 },
+  "2": { size: 20, lineHeight: 28, letterSpacing: -0.017 },
+  "1": { size: 16, lineHeight: 24, letterSpacing: -0.011 },
+  "0": { size: 14, lineHeight: 20, letterSpacing: 0 },
+  neg1: { size: 13, lineHeight: 20, letterSpacing: 0 },
+  neg2: { size: 12, lineHeight: 16, letterSpacing: 0 },
+  neg3: { size: 11, lineHeight: 16, letterSpacing: 0.005 },
+} as const satisfies Record<TypesetStep, { size: number; lineHeight: number; letterSpacing: number }>
+
 /** Every step, largest first — handy for iterating a scale showcase. */
 export const typesetSteps = [
   "6",
@@ -661,7 +679,7 @@ export const themeFonts: Record<
   Theme,
   { heading: string; body: string }
 > = {
-  "minimal": {
+  "eluan": {
     heading: "Inter",
     body: "Inter",
   },
@@ -675,7 +693,7 @@ export const themeFonts: Record<
 // this to resolve mode backgrounds/foregrounds per theme.
 
 export const themeNeutrals: Record<Theme, ColorPalette> = {
-  "minimal": "mono",
+  "eluan": "concrete",
 }
 
 // ============================================
@@ -688,7 +706,7 @@ export const themeNeutrals: Record<Theme, ColorPalette> = {
 //   useEffect(() => { loadThemeFonts(theme) }, [theme])
 //
 // Usage (vanilla):
-//   loadThemeFonts('minimal')
+//   loadThemeFonts('eluan')
 
 const _loadedFonts = new Set<Theme>()
 
@@ -705,8 +723,8 @@ export async function loadThemeFonts(theme: Theme): Promise<void> {
   if (_loadedFonts.has(theme)) return
 
   switch (theme) {
-    case "minimal":
-      await import("@fontsource-variable/inter/wght.css")
+    case "eluan":
+      await import("@fontsource-variable/inter/opsz.css")
       break
   }
 

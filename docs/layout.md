@@ -39,7 +39,7 @@ export function Dashboard() {
   return (
     <Stack as="main" gap="2xl" pad="xl">
       <Row justify="between" wrap gap="lg">
-        <Typography variant="title" as="h1">Dashboard</Typography>
+        <Typography variant="title" size="xl" as="h1">Dashboard</Typography>
         <Button>New project</Button>
       </Row>
 
@@ -95,7 +95,7 @@ Grid children get `min-width: 0`, so long content can't stretch a column past it
 
 ## Text
 
-Text is `Typography`, not a layout primitive. For app UI text that should follow the spacing density like the controls around it, use `size` (`"xs"` to `"5xl"`) rather than `step`, which is fixed. `tone="inherit"` takes the parent's colour (text inside a Banner or a Button), `tone="positive"` and `tone="destructive"` colour status text, and `tabular` lines numbers up in columns. `Icon` takes the same tones; by default it inherits the text colour.
+Text is `Typography`, not a layout primitive. For app UI text, use `size` (`"xs"` to `"5xl"`): the aliases the controls read, the same in every density. `step` picks a rung of the type scale directly. `tone="inherit"` takes the parent's colour (text inside a Banner or a Button), `tone="positive"` and `tone="destructive"` colour status text, and `tabular` lines numbers up in columns. `Icon` takes the same tones; by default it inherits the text colour.
 
 ```tsx
 <Typography size="sm" tone="muted" tabular>$18,240.00</Typography>

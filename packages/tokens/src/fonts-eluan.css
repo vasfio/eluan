@@ -1,0 +1,5 @@
+/* eluan theme — Inter Variable, wght 100–900 and opsz 14–32 (heading + body).
+ * The optical-size axis gives large text Inter's display cut (tighter, with
+ * finer joins) and small text its text cut, chosen by the browser from the
+ * font size. About 25 kB more than the weight-only file for the Latin subset. */
+@import "@fontsource-variable/inter/opsz.css";

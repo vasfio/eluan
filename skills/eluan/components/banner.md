@@ -28,7 +28,7 @@ Banner is a full-width message strip. It renders a `<div>` holding an optional l
 
 ## 3. Anatomy
 
-1. **Container**: the `<div>`; carries the variant colours. Inline banners get `--curves-sm` corners; every variant except `default` has a 1px border.
+1. **Container**: the `<div>`; carries the variant colours. Square corners in every position; every variant except `default` has a 1px border.
 2. **Icon** (optional): the `icon` prop, before the message. It inherits the variant's text colour.
 3. **Message**: the children. Takes the remaining width and wraps.
 4. **Action** (optional): the `action` prop, after the message. Usually a small Button.
@@ -55,7 +55,7 @@ Banner has no size prop. Text is `--font-size-sm` at weight 500, with `--spacing
 
 | Position | Use for |
 | --- | --- |
-| `inline` | Default. In the document flow, with rounded corners. Form-level and section-level messages. |
+| `inline` | Default. In the document flow, square corners. Form-level and section-level messages. |
 | `top` | Fixed to the top of the viewport, edge to edge, square corners. Account and page notices. |
 | `bottom` | Fixed to the bottom of the viewport, edge to edge. <!-- REVIEW: no source guidance on when to use bottom over top. --> |
 

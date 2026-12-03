@@ -3,13 +3,15 @@ import type {
   GeneratorConfig,
   GeneratorResult,
   PrimitiveTokens,
+  SemanticMap,
 } from './types.js';
 import { validateAccents, type ValidationWarning } from './input/validate.js';
 import { buildPrimitives } from './tokens/primitives.js';
 import { buildSemanticMap } from './tokens/semanticMap.js';
-import { autoCorrect } from './tokens/contrast.js';
+import { autoCorrect, checkContrast } from './tokens/contrast.js';
+import { resolveRef } from './tokens/refs.js';
 import { buildDarkPrimitives, DEFAULT_DARK_LIFT, MAX_DARK_LIFT } from './color/darkLift.js';
-import { buildDimPrimitives, DEFAULT_DIM_CHROMA, DEFAULT_DIM_WARMTH, MIN_DIM_CHROMA } from './color/dim.js';
+import { buildDimPrimitives, DEFAULT_DIM_CHROMA, MIN_DIM_CHROMA } from './color/dim.js';
 import {
   compilePrimitivesCSS,
   compileModeCSS,
@@ -63,13 +65,28 @@ export function computeInputHash(config: GeneratorConfig): string {
     systemHues: config.systemHues,
     curve: config.curve,
     // Only when set, so configs that predate these options keep their fingerprint
+    neutral: config.neutral,
+    neutralTint: config.neutralTint,
     darkLift: config.darkLift,
     dimChroma: config.dimChroma,
-    dimWarmth: config.dimWarmth,
   });
   // Take the high 48 bits: FNV-1a mixes upward through the multiply, so the high
   // nibbles are the better-distributed end of the digest.
   return fnv1a64(input).toString(16).padStart(16, '0').slice(0, 12);
+}
+
+/** Contrast of the primary action's text on its fill, in light mode. */
+function primaryTextContrast(
+  map: SemanticMap,
+  primitives: PrimitiveTokens
+): { ref: string; contrast: number } | null {
+  const fg = map['action-primary-fg'];
+  const bg = map['action-primary-bg'];
+  if (!fg || !bg) return null;
+  const fgHex = resolveRef(fg.light, primitives);
+  const bgHex = resolveRef(bg.light, primitives);
+  if (!fgHex || !bgHex) return null;
+  return { ref: fg.light, contrast: checkContrast(fgHex, bgHex) };
 }
 
 function buildReport(
@@ -77,7 +94,8 @@ function buildReport(
   warnings: ValidationWarning[],
   corrections: ContrastCorrection[],
   primitives: PrimitiveTokens,
-  inputHash: string
+  inputHash: string,
+  semanticMap: SemanticMap
 ): string {
   const lines: string[] = [];
 
@@ -87,10 +105,14 @@ function buildReport(
   lines.push(`**Input hash:** ${inputHash}`);
   lines.push(`**Accents:** ${config.accents.join(', ')}`);
   lines.push(`**Min contrast:** ${config.minContrast}:1`);
-  lines.push(`**Neutral tint ratio:** ${config.neutralTintRatio}`);
+  if (config.neutral === undefined && config.neutralTint === undefined) {
+    lines.push(`**Neutral tint ratio:** ${config.neutralTintRatio}`);
+  } else {
+    lines.push(`**Neutral:** ${config.neutral ?? 'from the first accent'}`);
+    lines.push(`**Neutral tint:** ${config.neutralTint ?? "the neutral colour's own"}`);
+  }
   lines.push(`**Dark lift:** ${config.darkLift ?? DEFAULT_DARK_LIFT}`);
   lines.push(`**Dim chroma:** ${config.dimChroma ?? DEFAULT_DIM_CHROMA}`);
-  lines.push(`**Dim warmth:** ${config.dimWarmth ?? DEFAULT_DIM_WARMTH}`);
   lines.push('');
 
   if (warnings.length > 0) {
@@ -117,6 +139,17 @@ function buildReport(
     lines.push(`## Contrast`);
     lines.push('');
     lines.push('All fg/border pairings meet the configured minimum contrast ratio. No corrections needed.');
+    lines.push('');
+  }
+
+  const onAccent = primaryTextContrast(semanticMap, primitives);
+  if (onAccent !== null && onAccent.contrast < config.minContrast) {
+    lines.push(`## Primary action text`);
+    lines.push('');
+    lines.push(
+      `${onAccent.ref === 'white' ? 'White' : onAccent.ref} on the accent is ${onAccent.contrast.toFixed(2)}:1, under the ${config.minContrast}:1 minimum. ` +
+        `The look keeps white on the accent down to 3:1. For full-contrast button text, pick a darker accent or override \`--action-primary-fg\`.`
+    );
     lines.push('');
   }
 
@@ -167,11 +200,7 @@ export function generateTheme(config: GeneratorConfig): GeneratorResult {
   if (!Number.isFinite(dimChroma) || dimChroma < MIN_DIM_CHROMA || dimChroma > 1) {
     throw new Error(`dimChroma must be between ${MIN_DIM_CHROMA} and 1, got ${config.dimChroma}.`);
   }
-  const dimWarmth = config.dimWarmth ?? DEFAULT_DIM_WARMTH;
-  if (!Number.isFinite(dimWarmth) || dimWarmth < 0 || dimWarmth > 1) {
-    throw new Error(`dimWarmth must be between 0 and 1, got ${config.dimWarmth}.`);
-  }
-  const primitivesDim = buildDimPrimitives(primitives, dimChroma, dimWarmth);
+  const primitivesDim = buildDimPrimitives(primitives, dimChroma);
 
   let semanticMap = buildSemanticMap();
 
@@ -213,11 +242,11 @@ export function generateTheme(config: GeneratorConfig): GeneratorResult {
   const createThemeOptions = { tokens: createThemeTokens, modes: { dim: dimTokens, dark: darkTokens } };
   const customTheme = {
     name: config.themeName,
-    extends: 'minimal' as const,
+    extends: 'eluan' as const,
     css: compileCustomThemeCSS(config.themeName, createThemeTokens, darkTokens, dimTokens),
   };
 
-  const report = buildReport(config, warnings, allCorrections, primitives, inputHash);
+  const report = buildReport(config, warnings, allCorrections, primitives, inputHash, semanticMap);
 
   return {
     primitives,

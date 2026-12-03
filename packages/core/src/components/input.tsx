@@ -20,7 +20,7 @@ export type InputTextAlign = "left" | "center"
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "size" | "style"> {
-  /** Show a leading icon. Overrides the auto-icon for the input type. */
+  /** Show a leading icon. Overrides the auto-icon for the input type. Fitted to the field's icon size. */
   icon?: React.ReactNode
   /** Show a trailing element (e.g. a button) */
   trailing?: React.ReactNode
@@ -42,27 +42,33 @@ const styles = stylex.create({
     alignItems: "center",
     color: "var(--interactive-fg-alt)",
     display: "flex",
-    left: "var(--spacing-md)",
+    // The field's padding is worked out from this size, so an icon passed in
+    // is fitted to it rather than drawn at its own.
+    height: "var(--size-xxs)",
+    left: "var(--spacing-lg)",
     pointerEvents: "none",
     position: "absolute",
+    width: "var(--size-xxs)",
   },
   icon: {
     height: "var(--size-xxs)",
     width: "var(--size-xxs)",
   },
   input: {
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    // A field is recessed: its own fill, a border and a faint inner shade.
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-field-shadow)",
     color: "var(--interactive-fg)",
     display: "flex",
     fontSize: "var(--font-size-sm)",
     height: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
     transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
+    transitionProperty: "color, background-color, border-color, box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "100%",
     "::-webkit-search-cancel-button": {
@@ -82,14 +88,13 @@ const styles = stylex.create({
       fontWeight: 500,
     },
     ":focus-visible": {
-      borderColor: "var(--focus-ring)",
-      outlineColor: "var(--focus-ring)",
-      outlineOffset: "1px",
-      outlineStyle: "solid",
-      outlineWidth: "1px",
+      borderColor: "var(--control-focus-border)",
+      boxShadow: "var(--control-focus-ring)",
+      outlineStyle: "none",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
     },
@@ -137,22 +142,22 @@ const styles = stylex.create({
     textAlign: "center",
   },
   padLeading: {
-    paddingLeft: "calc(var(--spacing-md) + var(--size-xxs) + var(--spacing-sm))",
+    paddingLeft: "calc(var(--spacing-lg) + var(--size-xxs) + var(--spacing-sm))",
   },
   padNoLeading: {
-    paddingLeft: "var(--spacing-md)",
+    paddingLeft: "var(--spacing-lg)",
   },
   padTrailing: {
-    paddingRight: "calc(var(--spacing-md) + var(--size-sm) + var(--spacing-sm))",
+    paddingRight: "calc(var(--spacing-lg) + var(--size-sm) + var(--spacing-sm))",
   },
   padNoTrailing: {
-    paddingRight: "var(--spacing-md)",
+    paddingRight: "var(--spacing-lg)",
   },
   trailingButton: {
     alignItems: "center",
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-alt)",
     cursor: "pointer",
     display: "inline-flex",
@@ -161,7 +166,7 @@ const styles = stylex.create({
     minWidth: "var(--size-sm)",
     padding: 0,
     position: "absolute",
-    right: "var(--spacing-md)",
+    right: "var(--spacing-lg)",
     transitionDuration: "150ms",
     transitionProperty: "background-color",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
@@ -173,7 +178,7 @@ const styles = stylex.create({
     alignItems: "center",
     display: "flex",
     position: "absolute",
-    right: "var(--spacing-md)",
+    right: "var(--spacing-lg)",
   },
 })
 
@@ -204,7 +209,13 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const resolvedType = isPassword ? (showPassword ? "text" : "password") : type
 
     const AutoIcon = type ? typeIcons[type] : undefined
-    const leadingIcon = icon ?? (AutoIcon ? <AutoIcon aria-hidden="true" {...stylex.props(styles.icon)} /> : null)
+    const customIcon = React.isValidElement(icon)
+      ? React.cloneElement(
+          icon as React.ReactElement<{ width?: string; height?: string }>,
+          { width: "100%", height: "100%" }
+        )
+      : icon
+    const leadingIcon = customIcon ?? (AutoIcon ? <AutoIcon aria-hidden="true" {...stylex.props(styles.icon)} /> : null)
     const hasLeading = !!leadingIcon
     const hasTrailing = !!trailing || isPassword
 

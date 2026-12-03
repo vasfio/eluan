@@ -17,7 +17,7 @@ import * as React from "react"
 // Usage:
 //   const [scope, setScope] = React.useState<HTMLElement | null>(null)
 //
-//   <div ref={setScope} data-theme="minimal" data-mode="dark">
+//   <div ref={setScope} data-theme="eluan" data-mode="dark">
 //     <PortalContainerProvider container={scope}>
 //       <DropdownMenu>…</DropdownMenu>
 //     </PortalContainerProvider>

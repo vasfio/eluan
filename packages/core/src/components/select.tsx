@@ -55,11 +55,14 @@ export type SelectScrollButtonProps = Omit<
 const styles = stylex.create({
   trigger: {
     alignItems: "center",
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    // A select is pressed, not typed into, so its trigger is raised. The
+    // elevation token draws the edge; the border only holds the width.
+    backgroundColor: "var(--control-bg)",
+    borderColor: "transparent",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-shadow)",
     boxSizing: "border-box",
     color: "var(--interactive-fg)",
     display: "flex",
@@ -67,7 +70,7 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     justifyContent: "space-between",
     paddingBlock: "var(--spacing-sm)",
-    paddingInline: "var(--spacing-md)",
+    paddingInline: "var(--spacing-lg)",
     width: "100%",
     "::placeholder": {
       color: "var(--interactive-fg-alt)",
@@ -76,7 +79,6 @@ const styles = stylex.create({
       outlineStyle: "none",
     },
     ":focus-visible": {
-      borderColor: "var(--focus-ring)",
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
       outlineStyle: "solid",
@@ -84,6 +86,7 @@ const styles = stylex.create({
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
     },
@@ -127,10 +130,10 @@ const styles = stylex.create({
   content: {
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--curves-lg)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-3)",
     color: "var(--container-fg)",
     maxHeight: "24rem",
     minWidth: "8rem",
@@ -179,7 +182,7 @@ const styles = stylex.create({
   },
   item: {
     alignItems: "center",
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--curves-md)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",

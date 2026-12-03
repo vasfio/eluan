@@ -26,10 +26,10 @@ Icon boxes are sized with `--size-*` tokens, so they scale with density. Compone
 <!-- tokens:start -->
 | Token | Value (default theme) | Use for |
 | --- | --- | --- |
-| `--size-xxs` | 14px (compact 12px, wide 20px) | Control height, icon size |
-| `--size-xs` | 18px (compact 16px, wide 24px) | Control height, icon size |
-| `--size-sm` | 22px (compact 20px, wide 32px) | Control height, icon size |
-| `--size-md` | 28px (compact 24px, wide 40px) | Control height, icon size |
+| `--size-xxs` | 14px (compact 12px, wide 16px) | Control height, icon size |
+| `--size-xs` | 18px (compact 16px, wide 20px) | Control height, icon size |
+| `--size-sm` | 22px (compact 18px, wide 28px) | Control height, icon size |
+| `--size-md` | 28px (compact 22px, wide 36px) | Control height, icon size |
 <!-- tokens:end -->
 
 ## Choosing a value

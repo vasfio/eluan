@@ -137,9 +137,6 @@ const styles = stylex.create({
   header: {
     backdropFilter: "blur(8px)",
     backgroundColor: "var(--container-bg)",
-    borderBottomColor: "var(--container-border-alt)",
-    borderBottomStyle: "solid",
-    borderBottomWidth: 1,
     width: "100%",
   },
   sticky: {
@@ -149,7 +146,6 @@ const styles = stylex.create({
   },
   transparent: {
     backgroundColor: "transparent",
-    borderBottomColor: "transparent",
   },
   container: {
     alignItems: "center",

@@ -54,6 +54,7 @@ const RAISED_VARIANTS: ReadonlySet<ButtonVariant> = new Set([
   "caution",
   "positive",
   "secondary",
+  "outline",
 ])
 
 const styles = stylex.create({
@@ -62,11 +63,11 @@ const styles = stylex.create({
     borderWidth: 0,
     borderStyle: "solid",
     borderColor: "transparent",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     boxSizing: "border-box",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
-    fontWeight: 400,
+    fontWeight: 450,
     gap: "var(--spacing-xs)",
     justifyContent: "center",
     textDecorationLine: "none",
@@ -87,6 +88,8 @@ const styles = stylex.create({
   },
   variantDefault: {
     backgroundColor: "var(--action-primary-bg)",
+    backgroundImage: "var(--control-solid-sheen)",
+    boxShadow: "var(--control-solid-shadow)",
     color: "var(--action-primary-fg)",
     ":hover": {
       backgroundColor: "var(--action-primary-bg-hover)",
@@ -103,6 +106,7 @@ const styles = stylex.create({
   },
   variantDestructive: {
     backgroundColor: "var(--destructive-bg)",
+    boxShadow: "var(--elevation-control-solid)",
     color: "var(--destructive-fg)",
     ":hover": {
       backgroundColor: "var(--destructive-bg-hover)",
@@ -127,13 +131,16 @@ const styles = stylex.create({
       backgroundColor: "var(--positive-bg-alt)",
     },
   },
+  // A raised control in the surface colour. The elevation token draws the
+  // edge, so the border keeps its width and gives up its colour.
   variantOutline: {
-    backgroundColor: "transparent",
-    borderColor: "var(--action-secondary-border)",
+    backgroundColor: "var(--control-bg)",
+    borderColor: "transparent",
     borderWidth: 1,
+    boxShadow: "var(--control-shadow)",
     color: "var(--action-secondary-fg)",
     ":hover": {
-      backgroundColor: "var(--action-secondary-bg-hover)",
+      backgroundColor: "var(--control-bg-hover)",
     },
     ":active": {
       backgroundColor: "var(--action-secondary-bg-active)",
@@ -156,6 +163,7 @@ const styles = stylex.create({
   },
   variantSecondary: {
     backgroundColor: "var(--action-neutral-bg)",
+    boxShadow: "var(--control-shadow)",
     color: "var(--action-neutral-fg)",
     ":hover": {
       backgroundColor: "var(--action-neutral-bg-hover)",
@@ -195,38 +203,44 @@ const styles = stylex.create({
       opacity: 1,
     },
   },
+  // A field trigger (DatePicker) is pressed, not typed into, so it is raised
+  // like a select trigger. The elevation token draws its edge.
   variantInput: {
-    backgroundColor: "transparent",
-    borderColor: "var(--interactive-border-alt)",
+    backgroundColor: "var(--control-bg)",
+    borderColor: "transparent",
     borderWidth: 1,
+    boxShadow: "var(--control-shadow)",
     color: "var(--interactive-fg)",
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
-    paddingInline: "var(--spacing-md)",
+    paddingInline: "var(--spacing-lg)",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
       borderColor: "var(--interactive-border-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       opacity: 1,
     },
   },
   variantInputMuted: {
-    backgroundColor: "transparent",
-    borderColor: "var(--interactive-border-alt)",
+    backgroundColor: "var(--control-bg)",
+    borderColor: "transparent",
     borderWidth: 1,
+    boxShadow: "var(--control-shadow)",
     color: "var(--interactive-fg-alt)",
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
-    paddingInline: "var(--spacing-md)",
+    paddingInline: "var(--spacing-lg)",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
       borderColor: "var(--interactive-border-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       opacity: 1,
     },
@@ -250,13 +264,11 @@ const styles = stylex.create({
     paddingInline: "var(--spacing-lg)",
   },
   sizeSm: {
-    borderRadius: "var(--curves-sm)",
     fontSize: "var(--font-size-xs)",
     height: "var(--size-md)",
     paddingInline: "var(--spacing-md)",
   },
   sizeLg: {
-    borderRadius: "var(--curves-md)",
     fontSize: "var(--font-size-base)",
     height: "var(--size-xl)",
     paddingInline: "var(--spacing-xl)",
@@ -286,7 +298,7 @@ const styles = stylex.create({
     width: "100%",
   },
   round: {
-    borderRadius: "var(--radius-radius-full)",
+    borderRadius: "var(--control-radius)",
   },
   textLeft: {
     textAlign: "left",

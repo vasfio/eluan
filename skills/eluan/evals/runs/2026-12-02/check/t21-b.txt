@@ -1,0 +1,7 @@
+$ tsc --noEmit (strict, against the built @eluan/core types)
+exit 0
+
+$ eluan check src
+src/landing/LandingPage.tsx:12  raw-length  "80rem" has a raw length (80rem). Use a --spacing-*, --size-* or --font-size-* token.
+
+8 file(s) checked, 1 finding(s)

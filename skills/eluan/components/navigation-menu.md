@@ -133,7 +133,7 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 - Keyboard: Tab moves through triggers and top-level links. Enter or Space toggles a panel. ArrowLeft and ArrowRight move between top-level items, Home and End jump to the ends, and ArrowDown moves focus into an open panel. Escape closes the panel and returns focus to its trigger.
 - Focus: a panel doesn't trap focus; tabbing past its last link moves on through the page. Selecting a link closes the panel.
 - Current page: `active` on `NavigationMenuLink` adds `aria-current="page"`.
-- Contrast: handled by the theme. Don't override colours. Trigger focus is shown only by the `--interactive-bg-hover` fill, identical to hover and faint in `minimal`; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); the trigger replaces its outline with a fill. -->
+- Contrast: handled by the theme. Don't override colours. Trigger focus is shown only by the `--interactive-bg-hover` fill, identical to hover and faint by design; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); the trigger replaces its outline with a fill. -->
 
 ## 11. Behaviour
 

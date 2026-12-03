@@ -8,13 +8,13 @@ import type { Mode, Theme } from "@eluan/tokens"
 //
 // CSS doesn't have selector inheritance, so we can't simply emit
 // `[data-theme="acme"] { …a few tokens… }` and expect the rest to fall
-// through from `minimal`. Instead, the Provider sets two attributes
+// through from `eluan`. Instead, the Provider sets two attributes
 // on the target element when a custom theme is active:
 //
-//   <html data-theme="minimal" data-theme-custom="acme">
+//   <html data-theme="eluan" data-theme-custom="acme">
 //
 // `data-theme` carries the BASE theme so all 150 base tokens activate via
-// Eluan's existing `[data-theme="minimal"]` rule. Then a separate
+// Eluan's existing `[data-theme="eluan"]` rule. Then a separate
 // `[data-theme-custom="acme"]` rule (emitted by `createTheme`) overrides
 // just the tokens listed in `tokens`. The custom rule loads after the base
 // (via the Provider's injected `<style>`) so equal-specificity overrides win.
@@ -35,7 +35,7 @@ export interface CreateThemeOptions {
   name: string
   /**
    * Built-in theme this custom theme inherits from. Tokens not overridden
-   * fall through to this theme. `"minimal"` is the only built-in theme and
+   * fall through to this theme. `"eluan"` is the only built-in theme and
    * the default, so this rarely needs to be set.
    */
   extends?: Theme
@@ -80,7 +80,7 @@ export interface CustomTheme {
  * })
  */
 export function createTheme(options: CreateThemeOptions): CustomTheme {
-  const { name, extends: base = "minimal", tokens, modes = {} } = options
+  const { name, extends: base = "eluan", tokens, modes = {} } = options
 
   if (!/^[a-z][a-z0-9-]*$/i.test(name)) {
     throw new Error(

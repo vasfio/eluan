@@ -126,7 +126,7 @@ const styles = stylex.create({
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
     borderStyle: "solid",
-    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-4)",
     display: "grid",
     gap: "var(--spacing-md)",
     padding: "var(--spacing-lg)",
@@ -217,7 +217,7 @@ const styles = stylex.create({
   close: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     color: "inherit",
     opacity: 0.7,
     padding: 0,

@@ -1,0 +1,117 @@
+/* ============================================
+ * The Eluan look
+ * One way an Eluan app is put together. There is no style to choose: these
+ * tokens are the look, and components read them instead of deciding for
+ * themselves what is raised, what is sunken and what lies flat.
+ *
+ *   ground    The page is paper: a tinted off-white (near-black in dark).
+ *             Navigation sits straight on it, with no line between it and
+ *             the content.
+ *   flat      Cards, tables, chips, the sidebar and its items. A surface
+ *             fill and a hairline border, no shadow. Things you read.
+ *   raised    Buttons, select triggers, the selected segment, thumbs. The
+ *             surface colour with a soft shadow. Things you press.
+ *   lit       The primary action only. Raised, in the accent, with a light
+ *             on its top edge and a glow of its own colour underneath.
+ *   recessed  Inputs and the tracks of segmented controls, switches and
+ *             sliders. Cut into the page. Things you fill or slide.
+ *   floating  Dialogs, menus and toasts use the elevation levels in
+ *             modes.css; nothing here.
+ *
+ * Shape is in curves.css: controls are capsules (--control-radius), surfaces
+ * take --surface-radius.
+ *
+ * Nothing here names a colour. Every value is a theme or mode token, so a
+ * generated theme carries through, and the accent reaches the lit button's
+ * glow and the focus ring without a component knowing it.
+ *
+ * Declared on :root and on every [data-mode] and [data-theme] element, so a
+ * subtree with its own mode or theme resolves the look against its own colours.
+ * ============================================ */
+
+/* The ground, the raised and recessed fills and the thumb, per mode. In light
+ * a raised control is the white surface and a well is a hairline shade. In
+ * dark the control rises a step above the card, wells and fields are cut
+ * darker than the ground, and the thumb stays light. */
+:root,
+[data-mode="light"],
+[data-mode="Light"],
+[data-mode="dim"],
+[data-mode="Dim"] {
+  --shell-ground: var(--backgrounds-secondary);
+  --control-bg: var(--backgrounds-primary);
+  --control-bg-hover: var(--backgrounds-secondary);
+  --control-well-bg: var(--backgrounds-tertiary);
+  --control-field-bg: var(--backgrounds-primary);
+  --control-thumb-bg: var(--color-neutral-0);
+}
+
+[data-mode="dark"],
+[data-mode="Dark"] {
+  --shell-ground: var(--backgrounds-secondary);
+  --control-bg: var(--backgrounds-tertiary);
+  --control-bg-hover: var(--backgrounds-quaternary);
+  --control-well-bg: color-mix(in oklch, var(--backgrounds-secondary) 78%, black);
+  --control-field-bg: color-mix(in oklch, var(--backgrounds-secondary) 78%, black);
+  --control-thumb-bg: var(--foregrounds-primary);
+}
+
+/* Labels in a well. Muted text is tuned for the card and the ground; a light
+ * well is a shade darker than both, so its labels take the next step of ink. */
+:root,
+[data-mode="light"],
+[data-mode="Light"] {
+  --control-well-fg: var(--foregrounds-secondary);
+}
+
+[data-mode="dim"],
+[data-mode="Dim"],
+[data-mode="dark"],
+[data-mode="Dark"] {
+  --control-well-fg: var(--interactive-fg-alt);
+}
+
+:root,
+[data-mode],
+[data-theme] {
+  /* flat */
+  --surface-bg: var(--container-bg);
+  --surface-border: var(--container-border);
+  --surface-shadow: none;
+  --nav-active-bg: var(--surface-border);
+  --nav-active-shadow: none;
+  /* A chosen row, tree node, page or pressed toggle: a step past hover, in
+   * ink. The accent is for switches and checks, not for a row in a list. */
+  --item-selected-bg: color-mix(
+    in oklch,
+    var(--backgrounds-tertiary),
+    var(--backgrounds-quaternary)
+  );
+  --item-selected-fg: var(--foregrounds-primary);
+
+  /* raised (fills are per mode, above) */
+  --control-shadow: var(--elevation-control);
+  --control-thumb-shadow: var(--elevation-thumb);
+
+  /* lit: light on the top edge, a dark lip of the accent, a glow of it below */
+  --control-solid-sheen: linear-gradient(
+    to bottom,
+    color-mix(in oklch, white 14%, transparent),
+    transparent
+  );
+  --control-solid-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 35%, transparent),
+    0 1px 2px color-mix(in oklch, color-mix(in oklch, var(--action-primary-bg) 50%, black) 30%, transparent),
+    0 5px 12px color-mix(in oklch, var(--action-primary-bg) 28%, transparent);
+
+  /* recessed */
+  --control-well-shadow: var(--elevation-well);
+  --control-field-border: var(--interactive-border-alt);
+  --control-field-shadow: var(--elevation-field);
+
+  /* focus: the accent. A field takes it on its border with a soft ring; every
+   * other control gets it as its focus outline. */
+  --control-focus-border: var(--action-primary-bg);
+  --control-focus-ring: 0 0 0 3px color-mix(in oklch, var(--action-primary-bg) 18%, transparent);
+  --focus-ring: var(--action-primary-bg);
+}

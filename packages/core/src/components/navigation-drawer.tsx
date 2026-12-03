@@ -233,10 +233,10 @@ const navigationDrawerStyles = stylex.create({
     width: "var(--size-xs)",
   },
   drawer: {
-    backgroundColor: "var(--container-bg)",
-    borderRightColor: "var(--container-border-alt)",
-    borderRightStyle: "solid",
-    borderRightWidth: 1,
+    // No border on any side: the drawer is told apart by where it sits, not
+    // by a line. NavigationDrawerLayout clears the fill too, so the drawer
+    // lies straight on the ground. On its own the drawer is a panel.
+    backgroundColor: "var(--eluan-drawer-bg, var(--container-bg))",
     display: "flex",
     flexDirection: "column",
     height: "100%",
@@ -247,27 +247,27 @@ const navigationDrawerStyles = stylex.create({
   drawerCollapsed: {
     // Icon-button width plus equal horizontal padding on each side
     // (matching the content/footer inline padding) so items read centered.
-    width: "calc(var(--size-md) + var(--spacing-xs) * 2)",
+    width: "calc((var(--size-md) + var(--size-lg)) / 2 + var(--spacing-md) * 2)",
   },
   drawerExpanded: {
-    width: "16rem",
+    // 208 / 224 / 240px across the three densities.
+    width: "calc(14rem + var(--density-step, 0) * 1rem)",
   },
   header: {
     alignItems: "center",
-    borderBottomColor: "var(--container-border-alt)",
-    borderBottomStyle: "solid",
-    borderBottomWidth: 1,
     display: "flex",
     height: "var(--size-xl)",
-    paddingInline: "var(--spacing-sm)",
+    // Content padding plus item padding, so the app name starts on the same
+    // line as the item icons below it.
+    paddingInline: "calc(var(--spacing-md) * 2)",
   },
   headerCollapsed: {
-    paddingInline: "var(--spacing-xs)",
+    paddingInline: "var(--spacing-md)",
   },
   content: {
     flex: 1,
     overflowY: "auto",
-    padding: "var(--spacing-xs)",
+    padding: "var(--spacing-md)",
     scrollbarColor: "transparent transparent",
     scrollbarGutter: "stable",
     ":hover": {
@@ -288,10 +288,7 @@ const navigationDrawerStyles = stylex.create({
     },
   },
   footer: {
-    borderTopColor: "var(--container-border-alt)",
-    borderTopStyle: "solid",
-    borderTopWidth: 1,
-    padding: "var(--spacing-xs)",
+    padding: "var(--spacing-md)",
   },
   icon: {
     height: "var(--size-xxs)",
@@ -299,17 +296,20 @@ const navigationDrawerStyles = stylex.create({
   },
   item: {
     alignItems: "center",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-alt)",
     display: "flex",
-    fontSize: "var(--font-size-xs)",
-    fontWeight: 500,
-    gap: "var(--spacing-sm)",
-    height: "var(--size-md)",
-    paddingInline: "var(--spacing-sm)",
+    fontSize: "var(--font-size-sm)",
+    fontWeight: 400,
+    gap: "var(--spacing-md)",
+    // Between a small and a default control: 25 / 32 / 40px.
+    height: "calc((var(--size-md) + var(--size-lg)) / 2)",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
+    paddingInline: "var(--spacing-md)",
     textDecorationLine: "none",
     transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
+    transitionProperty: "background-color, color, box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
@@ -320,12 +320,16 @@ const navigationDrawerStyles = stylex.create({
       outlineStyle: "none",
     },
   },
+  // The current item is a flat capsule in the hairline colour: it reads as
+  // selected without being the heaviest thing on screen.
   itemActive: {
-    backgroundColor: "var(--interactive-bg-active)",
-    color: "var(--interactive-fg-active)",
+    backgroundColor: "var(--nav-active-bg)",
+    boxShadow: "var(--nav-active-shadow)",
+    color: "var(--interactive-fg)",
+    fontWeight: 500,
     ":hover": {
-      backgroundColor: "var(--interactive-bg-active)",
-      color: "var(--interactive-fg-active)",
+      backgroundColor: "var(--nav-active-bg)",
+      color: "var(--interactive-fg)",
     },
   },
   itemCollapsed: {
@@ -334,7 +338,7 @@ const navigationDrawerStyles = stylex.create({
     // container — the drawer width shrinks to fit instead).
     justifyContent: "center",
     paddingInline: 0,
-    width: "var(--size-md)",
+    width: "calc((var(--size-md) + var(--size-lg)) / 2)",
   },
   itemIcon: {
     alignItems: "center",
@@ -358,7 +362,7 @@ const navigationDrawerStyles = stylex.create({
     fontWeight: 600,
     margin: 0,
     marginBottom: "var(--spacing-xxs)",
-    paddingInline: "var(--spacing-sm)",
+    paddingInline: "var(--spacing-md)",
   },
   groupLabelCollapsed: {
     opacity: 0,
@@ -369,6 +373,10 @@ const navigationDrawerStyles = stylex.create({
     gap: "var(--spacing-xxs)",
   },
   layout: {
+    // The shell is the ground: the drawer, the bar and the content all sit
+    // straight on it, with no line between them (see styles.css).
+    "--eluan-drawer-bg": "transparent",
+    backgroundColor: "var(--shell-ground)",
     display: "flex",
     // Fill the parent's height so the sidebar stretches to it. Consumers give
     // the layout a bounded height (a fixed wrapper, or 100vh on the page root).
@@ -382,9 +390,6 @@ const navigationDrawerStyles = stylex.create({
   },
   layoutBar: {
     alignItems: "center",
-    borderBottomColor: "var(--container-border-alt)",
-    borderBottomStyle: "solid",
-    borderBottomWidth: 1,
     display: "flex",
     height: "var(--size-xl)",
     paddingInline: "var(--spacing-sm)",

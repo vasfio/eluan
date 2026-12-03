@@ -13,8 +13,10 @@ export type FieldsetDescriptionProps = Omit<
 
 const styles = stylex.create({
   root: {
-    borderColor: "var(--container-border-alt)",
-    borderRadius: "var(--curves-lg)",
+    // A fieldset is a flat surface, like a card.
+    backgroundColor: "var(--surface-bg)",
+    borderColor: "var(--surface-border)",
+    borderRadius: "var(--surface-radius)",
     borderStyle: "solid",
     borderWidth: 1,
     display: "flex",

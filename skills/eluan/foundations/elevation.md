@@ -6,66 +6,81 @@ name: elevation
 
 ## Overview
 
-Eluan has no elevation or shadow tokens yet. Depth comes from components: Card has an `elevation` prop (`none`, `sm`, `md`, `lg`), and floating surfaces (Popover, DropdownMenu, Select, Tooltip, HoverCard, Dialog, Sheet) draw their own shadow. Until tokens exist, layering is something you choose a component for, not something you style.
+Depth in Eluan comes from one light, above the page. What is in the page flow barely uses it: cards and tables are flat, with a hairline and no shadow. Depth belongs to two things.
+
+**Controls.** A raised control (a button, a select trigger, the selected segment) carries a hairline ring, a contact shadow and a soft drop. A recessed one (an input, the track of a switch or slider) carries an inset shadow instead. The primary button adds a glow of the accent. Components draw all of this; see [look.md](./look.md).
+
+**What floats.** Four levels, each a hairline ring for the edge, a tight shadow under the surface, and wider, softer shadows as it lifts:
+
+| Level | What uses it |
+| --- | --- |
+| 1 to 2 | A card you raise on purpose with `elevation="sm"` or `"md"`; a clickable card on hover |
+| 3 | Menus, popovers and toasts |
+| 4 | Dialogs, sheets and anything over a scrim |
+
+The shadows are cast in the theme's own darkest neutral (`--elevation-shade`), so a generated theme's tint carries into them. Dark mode swaps the ring for a hairline in the foreground colour, because a shadow barely reads on a dark page, and gives recessed tracks a ring so an empty one stays visible.
 
 ## Rules
 
-1. Never write `box-shadow` in app code.
-2. For a raised surface, use Card with `elevation`. For a floating surface, use the overlay component that fits.
-3. Use `elevation="none"` (with the card's border) for flat layouts, and a raised level only to separate a surface from a busy background.
-4. Never stack z-index values to layer things yourself. Overlay components portal and layer correctly; for scoped themes pass `portalContainer` (see [theming.md](./theming.md)).
+1. Never write a `box-shadow` value in app code. If an element you own must float, give it `--elevation-3` or `--elevation-4` and `--surface-bg` behind.
+2. Leave Card on its default elevation: flat. Pin `elevation="sm"` or `"md"` only to make one card stand out among others.
+3. Use `elevation="none"` for a card that should read as an outline, not a surface: a dashed drop zone, a placeholder.
+4. Don't nest more than two cards, and don't use shadows to separate things in the page flow. Use the hairline.
+5. Never stack z-index values to layer things yourself. Overlay components portal and layer correctly; for scoped themes pass `portalContainer` (see [theming.md](./theming.md)).
+6. Never set `--elevation-shade` or the shadow colours yourself. They follow the theme.
+7. Don't put the control shadows (`--elevation-control`, `-thumb`, `-well`, `-field`) on your own elements to imitate a control. Use the component.
 
 ## Tokens
 
 <!-- tokens:start -->
 | Token | Value (default theme) | Use for |
 | --- | --- | --- |
-| _No tokens yet_ | | Follow the rules above |
+| `--elevation-1` | ring, contact shadow, one soft shadow | A card you raise on purpose with `elevation="sm"` |
+| `--elevation-2` | ring, contact shadow, two soft shadows | A card raised further, or a clickable card on hover |
+| `--elevation-3` | ring and three shadows, the widest 40px | Menus, popovers and toasts |
+| `--elevation-4` | ring and three shadows, the widest 72px | Dialogs, sheets and anything over a scrim |
+| `--elevation-control` | ring, contact shadow, a soft drop | A raised control: buttons, select triggers, the selected segment |
+| `--elevation-control-solid` | light on the top edge, contact shadow, a soft drop | A filled control: the destructive button |
+| `--elevation-thumb` | ring, a tight contact shadow and drop | The knob of a switch or slider |
+| `--elevation-well` | inset contact shadow; an inset ring in dark | A sunken track: segmented control, slider, switch |
+| `--elevation-field` | a light inset contact shadow | A sunken field you type into |
+| `--elevation-shade` | `--foregrounds-primary` / dark: `--color-neutral-950`, darkened | The colour every shadow is cast in; follows the theme's neutral ramp |
 <!-- tokens:end -->
-
-<!-- REVIEW: token plan, not yet implemented. Matches W8 (fix/shadow-tokens) in the main checkout's .claude/design-system-fix-plan.md.
-Source: card.tsx hardcodes four shadows, and about 20 overlay components repeat them as literals (md 8 times, lg 5 times). Proposed custom properties (names shown without the leading dashes):
-  1. Add to themes.css under [data-theme="minimal"]:
-     elevation-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05)
-     elevation-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)
-     elevation-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)
-     elevation-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)
-  2. Give dim and dark their own values in modes.css (black at 10% is invisible on a dark ground).
-  3. Let the theme generator emit them so custom themes can tint shadows.
-  4. Replace the literals in card.tsx and the overlay components; Menubar's sub-content currently gets no shadow at all.
-  5. Map component levels: popovers and menus md, dialogs and sheets lg, Card elevation sm/md/lg.
-Then add the token table here and drop rule 1's absolute ban in favour of "use elevation-* tokens".
--->
 
 ## Choosing a value
 
 | If you need… | Use |
 | --- | --- |
-| a flat grouped surface | Card with `elevation="none"` |
-| a surface lifted off the page | Card with `elevation="sm"` or `"md"` |
-| a clickable card | Card with `clickable` (adds hover elevation) |
+| a grouped surface on a screen | Card, default elevation (flat) |
+| the frame of an app | NavigationDrawerLayout, which draws the ground and the divider |
+| one card to stand out in a row | Card with `elevation="md"` |
+| an outlined, empty region | Card with `elevation="none"` |
+| a clickable card | Card with `clickable` (lifts on hover) |
 | content floating over the page | Popover, HoverCard, DropdownMenu or Tooltip |
 | a blocking layer | Dialog; a side layer: Sheet |
+| a floating element you own | `box-shadow: var(--elevation-3)` on it, and `--surface-bg` behind |
 
 ## Dos and don'ts
 
-**Do:** choose a component for depth.
+**Do:** leave cards flat.
 
 ```tsx
-<Card elevation="md">
+<Card>
   <CardHeader>
-    <CardTitle>Quarterly revenue</CardTitle>
+    <CardDescription>Quarterly revenue</CardDescription>
+    <CardTitle>$48,210</CardTitle>
   </CardHeader>
-  <CardContent>Up 12% on last quarter.</CardContent>
 </Card>
 ```
 
-**Don't:** add your own shadow.
+**Don't:** raise every card, or add your own shadow.
 
 ```tsx
+<Card elevation="md">…</Card>
 <div style={{ boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)" }}>Quarterly revenue</div>
 ```
 
 ## Common agent mistakes
 
-_Filled from evals._
+- Passing `elevation="sm"` or `"md"` to every Card "for depth". Cards are flat here.
+- Drawing a border and a shadow on an element you own. The elevation tokens include the edge; drop the border.

@@ -223,7 +223,7 @@ export function InvoiceHeader({ navigate }: { navigate: (href: string) => void }
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <Typography variant="title" as="h1">Invoice INV-1042</Typography>
+      <Typography variant="title" size="xl" as="h1">Invoice INV-1042</Typography>
     </div>
   );
 }

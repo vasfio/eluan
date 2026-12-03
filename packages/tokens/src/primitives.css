@@ -294,8 +294,11 @@
   --radius-radius-1: 0.0625rem;
   --radius-radius-2: 0.125rem;
   --radius-radius-4: 0.25rem;
+  --radius-radius-6: 0.375rem;
   --radius-radius-8: 0.5rem;
+  --radius-radius-10: 0.625rem;
   --radius-radius-12: 0.75rem;
+  --radius-radius-14: 0.875rem;
   --radius-radius-16: 1rem;
   --radius-radius-20: 1.25rem;
   --radius-radius-24: 1.5rem;

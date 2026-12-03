@@ -55,17 +55,18 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
   prefix: {
-    left: "var(--spacing-md)",
+    left: "var(--spacing-lg)",
   },
   suffix: {
-    right: "var(--spacing-md)",
+    right: "var(--spacing-lg)",
   },
   input: {
-    backgroundColor: "var(--container-bg)",
-    borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-field-shadow)",
     color: "var(--interactive-fg)",
     display: "flex",
     fontFamily: "var(--font-mono)",
@@ -74,18 +75,16 @@ const styles = stylex.create({
     paddingBlock: "var(--spacing-sm)",
     textAlign: "right",
     transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
+    transitionProperty: "color, background-color, border-color, box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "100%",
     "::placeholder": {
       color: "var(--interactive-fg-alt)",
     },
     ":focus-visible": {
-      borderColor: "var(--focus-ring)",
-      outlineColor: "var(--focus-ring)",
-      outlineOffset: "1px",
-      outlineStyle: "solid",
-      outlineWidth: "1px",
+      borderColor: "var(--control-focus-border)",
+      boxShadow: "var(--control-focus-ring)",
+      outlineStyle: "none",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
@@ -94,10 +93,10 @@ const styles = stylex.create({
     },
   },
   padStart: {
-    paddingLeft: "var(--spacing-md)",
+    paddingLeft: "var(--spacing-lg)",
   },
   padEnd: {
-    paddingRight: "var(--spacing-md)",
+    paddingRight: "var(--spacing-lg)",
   },
 })
 

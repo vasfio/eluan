@@ -89,7 +89,7 @@ const styles = stylex.create({
     alignItems: "stretch",
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 1,
     display: "flex",
@@ -98,7 +98,7 @@ const styles = stylex.create({
   },
   trigger: {
     alignItems: "center",
-    borderRadius: "calc(var(--curves-md) - var(--spacing-xs))",
+    borderRadius: "var(--control-radius)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -118,7 +118,7 @@ const styles = stylex.create({
   },
   itemBase: {
     alignItems: "center",
-    borderRadius: "calc(var(--curves-md) - var(--spacing-xs))",
+    borderRadius: "var(--curves-md)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -162,7 +162,7 @@ const styles = stylex.create({
   content: {
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--curves-lg)",
     borderStyle: "solid",
     borderWidth: 1,
     color: "var(--container-fg)",
@@ -172,7 +172,7 @@ const styles = stylex.create({
     zIndex: 50,
   },
   contentShadow: {
-    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-3)",
   },
   subContent: {
     minWidth: "8rem",

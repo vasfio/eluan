@@ -1,6 +1,6 @@
 # Theming Eluan in your app
 
-Eluan ships with **one** built-in theme — `minimal`, a neutral typographic baseline — plus a CSS-variable architecture you can extend without forking the package. Themeability is the point: your brand's look is a custom theme you define, not one Eluan picked for you. This guide covers:
+Eluan ships with **one** built-in theme, `eluan` (concrete greys with blaze orange `#FF5100` as the accent), plus a CSS-variable architecture you can extend without forking the package. Themeability is the point: your brand's colours and fonts are a custom theme you define, not ones Eluan picked for you. A theme changes colour only, never the look: what is flat, raised, lit and recessed is the same in every theme (see [What tokens can I override?](#what-tokens-can-i-override)). This guide covers:
 
 1. [Setup — drop-in provider](#setup)
 2. [Switching themes at runtime](#switching-themes-at-runtime)
@@ -33,10 +33,10 @@ import { EluanProvider } from "@eluan/core"
 export default function App() {
   return (
     <EluanProvider
-      defaultTheme="minimal"
+      defaultTheme="eluan"
       defaultMode="light"
       defaultSpacing="standard"
-      defaultCurves="slight"
+      defaultCurves="sweeping"
       defaultTypeset="auto"
     >
       <YourApp />
@@ -49,11 +49,18 @@ The provider writes `data-theme`, `data-mode`, `data-spacing`, and `data-curves`
 
 `data-typeset` is the exception: its default `"auto"` deliberately leaves the attribute **off** so type stays viewport-fluid. See [The typeset axis](#the-typeset-axis).
 
+The props above are the defaults (except `defaultMode`, which follows the OS when you leave it out), so `<EluanProvider>` with no props gives the same result. What each axis changes:
+
+- **`data-mode`** (`light` / `dim` / `dark`): which mode the theme resolves against. All three are built from the theme's one grey ramp, `--color-neutral-0` to `--color-neutral-950` (in the built-in theme these alias `--color-concrete-*`). Light has white cards on a paper ground (step 50) with ink text (step 800). Dark has the ground at step 950, cards at 900 and raised controls at 800. Dim is a soft light mode read deeper on the same ramp; it has no ramp of its own.
+- **`data-spacing`** (`compact` / `standard` / `wide`): spacing (`--spacing-*`) and sizes (`--size-*`; a control is 28 / 36 / 44px tall). It does not change text size.
+- **`data-curves`** (`sharp` / `slight` / `sweeping`, the default): how round surfaces are. `--surface-radius` (cards, tables, dialogs, panels) is 6px, 12px or 20px at standard density, stepping down in compact and up in wide; the small `--curves-*` scale is for inner parts. Controls are always capsules (`--control-radius`), whatever the curves setting.
+- **`data-typeset`** (`app` / `small` / `medium` / `large`, or absent): font size, line height and tracking.
+
 ---
 
 ## Switching themes at runtime
 
-Use the `useEluanTheme()` hook from anywhere inside the tree. `setTheme()` accepts `"minimal"` or the name of any custom theme registered on the provider — anything else is ignored with a dev-mode warning.
+Use the `useEluanTheme()` hook from anywhere inside the tree. `setTheme()` accepts `"eluan"` or the name of any custom theme registered on the provider — anything else is ignored with a dev-mode warning.
 
 ```tsx
 import { useEluanTheme } from "@eluan/core"
@@ -63,7 +70,7 @@ function ThemeSwitcher() {
 
   return (
     <>
-      <button onClick={() => setTheme("minimal")}>Minimal</button>
+      <button onClick={() => setTheme("eluan")}>Eluan</button>
       <button onClick={() => setTheme("acme")}>Acme</button>
       <button onClick={() => setMode(mode === "light" ? "dark" : "light")}>
         Toggle mode
@@ -79,7 +86,7 @@ The hook returns `{ theme, mode, spacing, curves, typeset, setTheme, setMode, se
 
 ## Creating a custom theme
 
-Use `createTheme()` to define your own theme by overriding only the tokens you care about. Everything else is inherited from the `extends` theme (`minimal` by default) — you don't need to redeclare 150+ variables.
+Use `createTheme()` to define your own theme by overriding only the tokens you care about. Everything else is inherited from the `extends` theme (`eluan` by default) — you don't need to redeclare 150+ variables.
 
 > Starting from brand colors rather than individual tokens? [`@eluan/theme-generator`](../packages/theme-generator) turns one to three accent colors into a full, contrast-checked theme for light, dim and dark mode. See [Generated themes in every mode](#generated-themes-in-every-mode).
 
@@ -89,7 +96,7 @@ import { createTheme } from "@eluan/core"
 
 export const acmeTheme = createTheme({
   name: "acme",
-  extends: "minimal", // optional — "minimal" is the only built-in and the default
+  extends: "eluan", // optional — "eluan" is the only built-in and the default
   tokens: {
     "--font-heading": '"Acme Display", serif',
     "--font-body": '"Acme Sans", sans-serif',
@@ -118,7 +125,7 @@ export default function App() {
 }
 ```
 
-`setTheme("acme")` from `useEluanTheme()` works the same way as it does for `minimal`.
+`setTheme("acme")` from `useEluanTheme()` works the same way as it does for `eluan`.
 
 ### Different values per mode
 
@@ -172,12 +179,20 @@ const forest = createTheme({
 })
 ```
 
-Each mode gets its own colours, and contrast is checked for every pair in all three:
+A generated theme is small on purpose. It states only:
 
-- **Dark** colours come out brighter than their light-mode counterparts: the generator lifts the colour ramps dark mode uses (`darkLift`, 0.08 by default, 0 to turn it off) so accents and status colours stay as vivid on a dark ground.
-- **Dim** is light mode toned down, the way `minimal`'s own dim is: every token sits one step deeper on its ramp, accents and status colours keep 80% of their saturation (`dimChroma`, 0.5–1), and the greys warm to the teak tone `minimal`'s dim uses (`dimWarmth`, 1 by default; 0 keeps the brand-tinted greys).
+- **The grey ramp**, `--color-neutral-0` to `--color-neutral-950`. By default the greys carry a faint tint of the first accent (`neutralTintRatio`, 0.04); pass `neutral` (a hex, or `"none"` for pure grey) to name the colour they are tinted toward, and `neutralTint` (0 to 1) for the strength.
+- **The primary action**, `--action-primary-*`. Step 500 of the accent ramp is the colour you picked (when its OKLCH lightness is between 0.45 and 0.90), and the primary button uses it unchanged in light, dim and dark, with white text. White on a saturated mid-tone is about 3.3:1 on the built-in orange: an intentional exception to the 4.5:1 text floor, and the report says when it applies.
+- **Status and chart colours**, per mode.
 
-The generated greys reach the base ramp aliases too (`--backgrounds-*`, `--foregrounds-*`), so any CSS of your own that reads them matches the theme in every mode. Components only read theme tokens.
+The grey-derived tokens (`--container-*`, `--interactive-*`, the Outline, Ghost and Secondary button tokens, `--backgrounds-*`, `--foregrounds-*`) are not in the output. The base theme builds them from the ramp in every mode, so components and any CSS of your own that reads them match the theme. If you need every token's value for a mode (for swatches or an audit), `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
+
+Contrast is checked for every pair in all three modes (`minContrast`, 4.5 by default), and status and chart colours are adjusted per mode:
+
+- **Dark**: they come out brighter than their light-mode counterparts (`darkLift`, 0.08 by default, 0 to turn it off) so they stay as vivid on a dark ground.
+- **Dim**: they are quieter, keeping 80% of their saturation (`dimChroma`, 0.8 by default, 0.5–1).
+
+Neither touches the primary action, and the greys are not changed for dim: the base theme reads the same ramp deeper.
 
 The CLI writes the same two outputs as `custom-theme.css` and `create-theme.json`.
 
@@ -186,10 +201,10 @@ The CLI writes the same two outputs as `custom-theme.css` and `create-theme.json
 CSS doesn't support selector-level inheritance, so a custom theme can't simply extend another theme by name. Behind the scenes the provider sets **two** attributes on the target element when a custom theme is active:
 
 ```html
-<html data-theme="minimal" data-theme-custom="acme">
+<html data-theme="eluan" data-theme-custom="acme">
 ```
 
-- `data-theme="minimal"` activates the **base** theme's full token set (~150 variables).
+- `data-theme="eluan"` activates the **base** theme's full token set (~150 variables).
 - `data-theme-custom="acme"` activates **only your overrides** on top.
 
 Both selectors have equal CSS specificity, but the custom theme's `<style>` element is appended after the base CSS, so your overrides win on equal-specificity ties.
@@ -204,10 +219,11 @@ The full list lives in `packages/tokens/src/themes.css`. The most commonly custo
 
 | Group | Examples |
 |---|---|
+| **Grey ramp** | `--color-neutral-0` … `--color-neutral-950`: the one ramp every mode builds its surfaces, text and borders from. Changing it re-tints light, dim and dark together |
 | **Fonts** | `--font-heading`, `--font-body`, `--font-mono` (monospace is Paper Mono, a variable font vendored with `@eluan/tokens`) |
 | **Containers** (cards, popovers, tables, etc.) | `--container-bg`, `--container-fg`, `--container-bg-alt`, `--container-border`, `--container-border-alt` |
-| **Interactive surfaces** (inputs, list rows) | `--interactive-bg`, `--interactive-bg-hover`, `--interactive-bg-selected`, `--interactive-fg`, `--interactive-fg-alt`, `--interactive-fg-selected`, `--interactive-border`, `--interactive-border-alt` |
-| **Focus** | `--focus-ring`: the keyboard focus outline on every control. It's mode-aware (set per mode in `modes.css`), so override it only if your theme's grounds change, and keep it at 3:1 or more against `--container-bg` and `--container-bg-alt` |
+| **Interactive surfaces** (inputs, hoverable items; `-selected` is the accent fill of switches, checks and sliders) | `--interactive-bg`, `--interactive-bg-hover`, `--interactive-bg-selected`, `--interactive-fg`, `--interactive-fg-alt`, `--interactive-fg-selected`, `--interactive-border`, `--interactive-border-alt` |
+| **Focus** | `--focus-ring`: the keyboard focus outline on every control. It is the accent (`--action-primary-bg`), so a theme that sets the primary action sets the ring too. Override it only if your accent doesn't reach 3:1 against the card (`--container-bg`) and the page ground |
 | **Action — primary** (CTA buttons) | `--action-primary-bg`, `--action-primary-bg-hover`, `--action-primary-bg-active`, `--action-primary-fg` |
 | **Action — secondary** (outline buttons) | `--action-secondary-bg-hover`, `--action-secondary-border`, `--action-secondary-fg` |
 | **Action — tertiary** (ghost buttons) | `--action-tertiary-fg`, `--action-tertiary-fg-alt` (hover text; the hover fill is `--interactive-bg-hover`) |
@@ -216,6 +232,23 @@ The full list lives in `packages/tokens/src/themes.css`. The most commonly custo
 | **Data viz palette** | `--dataviz-1-main`/`-tint`/`-shade` … `--dataviz-8-main`/`-tint`/`-shade` |
 
 Tokens you don't override fall through to the `extends` theme.
+
+### Where the accent goes
+
+The primary action is the accent as picked: the same colour in light, dim and dark, with white text (`--action-primary-bg`, `--action-primary-fg`). Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring take the accent from there. A selected row, tree node, page or pressed toggle is quiet instead: `--item-selected-bg` and `--item-selected-fg`.
+
+### What a theme doesn't change
+
+There is one look and no style to choose. It comes from tokens that follow the theme and the mode, so a theme never needs to set them:
+
+- The page is a paper ground (`--shell-ground`).
+- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--surface-bg`, `--surface-border`).
+- Controls (buttons, select triggers, the selected segment) are raised capsules (`--control-bg`, `--control-shadow`).
+- The primary button is the one lit thing: the accent, with a glow.
+- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--control-field-*`, `--control-well-*`).
+- Menus, popovers, toasts and dialogs float on elevation levels.
+
+The hairline and the field border are mode tokens too: `--borders-primary` and `--borders-secondary`.
 
 ---
 
@@ -247,7 +280,7 @@ Two companion tokens travel with every size and should always be applied togethe
 
 ### Pinning the scale
 
-Setting `data-typeset` freezes every step to one column:
+Setting `data-typeset` freezes every step, either to one column of the fluid scale or to the app scale:
 
 ```html
 <html data-typeset="large">
@@ -257,6 +290,7 @@ Setting `data-typeset` freezes every step to one column:
 |---|---|
 | `auto` *(default)* | No attribute is written; steps follow the viewport |
 | `small` / `medium` / `large` | Every step pinned to that column's static size |
+| `app` | The whole-pixel scale for app screens (dashboards, tables, settings): 11, 12, 13, 14, 16, 20, 24, 28, 32, 40px, with line heights on a 4px grid |
 
 ```tsx
 const { typeset, setTypeset } = useEluanTheme()
@@ -273,23 +307,23 @@ The attribute works on any element, not just `<html>`, so you can pin a subtree 
 <aside data-typeset="small">…</aside>
 ```
 
-### Density re-indexes the scale
+### Size aliases
 
-The `--font-size-*` aliases (`xs` … `5xl`) select a *step*, and the spacing density shifts which one — exactly like `--size-*` and `--spacing-*` shift one primitive rung:
+The `--font-size-*` aliases (`xs` … `5xl`) each point at one *step*, and bring that step's line height and tracking with them (`--line-height-sm`, `--letter-spacing-sm`):
 
-| Alias | compact | standard | wide |
-|---|---|---|---|
-| `--font-size-xs` | `step-neg3` | `step-neg2` | `step-neg1` |
-| `--font-size-sm` | `step-neg2` | `step-neg1` | `step-0` |
-| `--font-size-base` | `step-neg1` | `step-0` | `step-1` |
-| `--font-size-lg` | `step-0` | `step-1` | `step-2` |
-| `--font-size-xl` | `step-1` | `step-2` | `step-3` |
-| `--font-size-2xl` | `step-2` | `step-3` | `step-4` |
-| `--font-size-3xl` | `step-3` | `step-4` | `step-5` |
-| `--font-size-4xl` | `step-4` | `step-5` | `step-6` |
-| `--font-size-5xl` | `step-5` | `step-6` | `step-6` |
+| Alias | Step |
+|---|---|
+| `--font-size-xs` | `step-neg2` |
+| `--font-size-sm` | `step-neg1` |
+| `--font-size-base` | `step-0` |
+| `--font-size-lg` | `step-1` |
+| `--font-size-xl` | `step-2` |
+| `--font-size-2xl` | `step-3` |
+| `--font-size-3xl` | `step-4` |
+| `--font-size-4xl` | `step-5` |
+| `--font-size-5xl` | `step-6` |
 
-So density and typeset compose: density picks the rung, typeset (or the viewport) decides how big that rung is.
+The mapping is the same in every density. `data-spacing` changes the room around text (`--spacing-*`, `--size-*`), never the text itself, so 13px body text is 13px in compact, standard and wide. To change text size, pin a typeset.
 
 ### The `Typography` component
 
@@ -337,7 +371,7 @@ function ThemedRegion() {
     <div ref={ref}>
       {/* Once `ref.current` exists, point the provider at it */}
       {ref.current && (
-        <EluanProvider target={ref.current} defaultTheme="minimal">
+        <EluanProvider target={ref.current} defaultTheme="eluan">
           {/* …components in this subtree get the alternate theme */}
         </EluanProvider>
       )}
@@ -381,7 +415,7 @@ import { PortalContainerProvider } from "@eluan/core"
 
 const [scope, setScope] = useState<HTMLElement | null>(null)
 
-<div ref={setScope} data-theme="minimal" data-mode="dark" data-spacing="compact">
+<div ref={setScope} data-theme="eluan" data-mode="dark" data-spacing="compact">
   <PortalContainerProvider container={scope}>
     <DropdownMenu>…</DropdownMenu>
   </PortalContainerProvider>
@@ -445,7 +479,7 @@ For Next.js you can render this via `next/script` with `strategy="beforeInteract
 | `loadThemeFonts(name)` | Manually preload a built-in theme's fonts |
 | `<PortalContainerProvider container>` | Scope where overlays portal to, so they inherit a scoped theme |
 | `usePortalContainer()` | Hook returning the active portal container (or `undefined`) |
-| `themes` | Array of built-in theme names (`["minimal"]`) |
+| `themes` | Array of built-in theme names (`["eluan"]`) |
 | `Typography` | Component that applies a typeset step's size + line height + tracking |
 | `typeset`, `resolveTypesetSize()` | Fluid type scale data and its interpolation, for non-CSS consumers |
 | `lineHeightSteps`, `letterSpacingSteps` | Per-step companions to `typeset` |

@@ -8,6 +8,8 @@ name: typography
 
 Eluan's type scale is fluid: ten steps (`step-6` down to `step-neg3`) that interpolate with the viewport between 480px and 1024px, so text resizes with no media queries in app code. Each step has a size, a line height and a letter spacing, and they always travel together. `data-typeset` on any element pins the scale to its small, medium or large column; leave it off to stay fluid.
 
+There is a second scale for app screens. `data-typeset="app"` (set it with `<EluanProvider defaultTypeset="app">`) pins every step to a whole-pixel size, 11, 12, 13, 14, 16, 20, 24, 28, 32 and 40, with line heights on a 4px grid, tracking set per size, and headings a weight heavier. Dashboards, tables and settings screens use it; marketing pages, docs and articles stay on the fluid scale. The token names are the same on both, so nothing else in your code changes.
+
 The `Typography` component is the front door to the scale. Its `variant` picks a step, a family, a weight and a default element in one prop:
 
 | Variant | Step | Family | Default element |
@@ -23,7 +25,7 @@ The `Typography` component is the front door to the scale. Its `variant` picks a
 
 `tone` is `default`, `muted` (`--container-fg-alt`) or `inverse`; `positive` and `destructive` for status text; `interactive` and `interactive-muted` for text on a control you build; `inherit` for the parent's colour.
 
-The `--font-size-xs` to `--font-size-5xl` aliases map onto steps and shift one step with density (compact one down, wide one up). Components use these; app text should use `Typography`.
+The `--font-size-xs` to `--font-size-5xl` aliases map onto steps, the same step in every density: `data-spacing` changes the room around text, never the text. To change text size, pin a typeset. Components use the aliases; app text should use `Typography`.
 
 ## Rules
 
@@ -32,8 +34,8 @@ The `--font-size-xs` to `--font-size-5xl` aliases map onto steps and shift one s
 3. If you style text yourself, apply all three tokens of one step together, for example `--font-size-step-1`, `--line-height-step-1` and `--letter-spacing-step-1`.
 4. Never write a font size, line height or letter spacing in px, rem or em.
 5. Use `--font-heading`, `--font-body` and `--font-mono` for families. Change fonts only in the theme.
-6. Use one `title` or `display` per page.
-7. Don't pin `data-typeset` unless a region must not resize (for example a fixed-size canvas).
+6. Use one `title` or `display` per page. `display` and `lead` belong to content pages; on an app screen, set `title` and `heading` with `size` (see Choosing a value).
+7. Pin `data-typeset="app"` for an app of app screens. Don't pin `small`, `medium` or `large` unless a region must not resize (for example a fixed-size canvas).
 
 ## Tokens
 
@@ -43,33 +45,33 @@ The `--font-size-xs` to `--font-size-5xl` aliases map onto steps and shift one s
 | `--font-heading` | "Inter Variable" | Headings |
 | `--font-body` | "Inter Variable" | Body text and UI |
 | `--font-mono` | "Paper Mono" | Code and tabular figures |
-| `--font-size-xs` | `--font-size-step-neg2` (density shifts one step) | Density-aware type size alias |
-| `--font-size-sm` | `--font-size-step-neg1` (density shifts one step) | Density-aware type size alias |
-| `--font-size-base` | `--font-size-step-0` (density shifts one step) | Density-aware type size alias |
-| `--font-size-lg` | `--font-size-step-1` (density shifts one step) | Density-aware type size alias |
-| `--font-size-xl` | `--font-size-step-2` (density shifts one step) | Density-aware type size alias |
-| `--font-size-2xl` | `--font-size-step-3` (density shifts one step) | Density-aware type size alias |
-| `--font-size-3xl` | `--font-size-step-4` (density shifts one step) | Density-aware type size alias |
-| `--font-size-4xl` | `--font-size-step-5` (density shifts one step) | Density-aware type size alias |
-| `--font-size-5xl` | `--font-size-step-6` (density shifts one step) | Density-aware type size alias |
-| `--line-height-xs` | `--line-height-step-neg2` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-sm` | `--line-height-step-neg1` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-base` | `--line-height-step-0` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-lg` | `--line-height-step-1` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-xl` | `--line-height-step-2` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-2xl` | `--line-height-step-3` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-3xl` | `--line-height-step-4` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-4xl` | `--line-height-step-5` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--line-height-5xl` | `--line-height-step-6` (density shifts one step) | Line height for the same-named --font-size-* alias |
-| `--letter-spacing-xs` | `--letter-spacing-step-neg2` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-sm` | `--letter-spacing-step-neg1` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-base` | `--letter-spacing-step-0` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-lg` | `--letter-spacing-step-1` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-xl` | `--letter-spacing-step-2` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-2xl` | `--letter-spacing-step-3` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-3xl` | `--letter-spacing-step-4` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-4xl` | `--letter-spacing-step-5` (density shifts one step) | Tracking for the same-named --font-size-* alias |
-| `--letter-spacing-5xl` | `--letter-spacing-step-6` (density shifts one step) | Tracking for the same-named --font-size-* alias |
+| `--font-size-xs` | `--font-size-step-neg2` | Type size alias components use; the same in every density |
+| `--font-size-sm` | `--font-size-step-neg1` | Type size alias components use; the same in every density |
+| `--font-size-base` | `--font-size-step-0` | Type size alias components use; the same in every density |
+| `--font-size-lg` | `--font-size-step-1` | Type size alias components use; the same in every density |
+| `--font-size-xl` | `--font-size-step-2` | Type size alias components use; the same in every density |
+| `--font-size-2xl` | `--font-size-step-3` | Type size alias components use; the same in every density |
+| `--font-size-3xl` | `--font-size-step-4` | Type size alias components use; the same in every density |
+| `--font-size-4xl` | `--font-size-step-5` | Type size alias components use; the same in every density |
+| `--font-size-5xl` | `--font-size-step-6` | Type size alias components use; the same in every density |
+| `--line-height-xs` | `--line-height-step-neg2` | Line height for the same-named --font-size-* alias |
+| `--line-height-sm` | `--line-height-step-neg1` | Line height for the same-named --font-size-* alias |
+| `--line-height-base` | `--line-height-step-0` | Line height for the same-named --font-size-* alias |
+| `--line-height-lg` | `--line-height-step-1` | Line height for the same-named --font-size-* alias |
+| `--line-height-xl` | `--line-height-step-2` | Line height for the same-named --font-size-* alias |
+| `--line-height-2xl` | `--line-height-step-3` | Line height for the same-named --font-size-* alias |
+| `--line-height-3xl` | `--line-height-step-4` | Line height for the same-named --font-size-* alias |
+| `--line-height-4xl` | `--line-height-step-5` | Line height for the same-named --font-size-* alias |
+| `--line-height-5xl` | `--line-height-step-6` | Line height for the same-named --font-size-* alias |
+| `--letter-spacing-xs` | `--letter-spacing-step-neg2` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-sm` | `--letter-spacing-step-neg1` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-base` | `--letter-spacing-step-0` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-lg` | `--letter-spacing-step-1` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-xl` | `--letter-spacing-step-2` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-2xl` | `--letter-spacing-step-3` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-3xl` | `--letter-spacing-step-4` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-4xl` | `--letter-spacing-step-5` | Tracking for the same-named --font-size-* alias |
+| `--letter-spacing-5xl` | `--letter-spacing-step-6` | Tracking for the same-named --font-size-* alias |
 | `--font-size-step-6` | 41.81px → 68.66px, fluid | Type step; apply with its line-height and letter-spacing |
 | `--font-size-step-5` | 34.84px → 54.93px, fluid | Type step; apply with its line-height and letter-spacing |
 | `--font-size-step-4` | 29.03px → 43.95px, fluid | Type step; apply with its line-height and letter-spacing |
@@ -104,16 +106,21 @@ The `--font-size-xs` to `--font-size-5xl` aliases map onto steps and shift one s
 
 ## Choosing a value
 
-| If you need… | Use |
-| --- | --- |
-| a page title | `<Typography variant="title" as="h1">` |
-| a section heading | `<Typography variant="heading" as="h2">` |
-| a card or group heading | `<Typography variant="subheading" as="h3">`, or CardTitle inside a Card |
-| an intro paragraph | `<Typography variant="lead">` |
-| body copy | `<Typography variant="body">` |
-| helper or meta text | `<Typography variant="caption" tone="muted">` |
-| a form label | Label (from `components/form-label.md`), not Typography |
-| code | CodeBlock or Kbd; `--font-mono` if composing |
+First decide whether the page is a content page (read: marketing, docs, articles) or an app screen (work: dashboards, tables, settings, anything inside an app shell). [page-layout.md](../patterns/page-layout.md) explains the split. An app screen keeps the variant for the role and adds `size`, so headings sit on the same scale as the controls and tables beside them.
+
+| If you need… | Content page | App screen |
+| --- | --- | --- |
+| a page title | `<Typography variant="title" as="h1">` | `<Typography variant="title" as="h1" size="xl">` |
+| a line under the title | `<Typography variant="lead">` | `<Typography size="sm" tone="muted">` |
+| a section heading | `<Typography variant="heading" as="h2">` | `<Typography variant="heading" as="h2" size="lg">` |
+| a card or group heading | `<Typography variant="subheading" as="h3">`, or CardTitle inside a Card | `<Typography variant="subheading" as="h3" size="base">` |
+| body copy | `<Typography variant="body">` | `<Typography size="sm">` |
+| helper or meta text | `<Typography variant="caption" tone="muted">` | the same |
+| a number in a column | `tabular` on either | `<Typography as="span" size="sm" tabular>` |
+| a form label | Label (from `components/form-label.md`), not Typography | the same |
+| code | CodeBlock or Kbd; `--font-mono` if composing | the same |
+
+<!-- REVIEW: the app-screen column is drafted; see the note on the type ramp in patterns/page-layout.md. -->
 
 ## Dos and don'ts
 
@@ -125,8 +132,8 @@ import { Typography } from "@eluan/core";
 export function SettingsHeading() {
   return (
     <>
-      <Typography variant="title" as="h1">Account settings</Typography>
-      <Typography variant="lead">Manage your profile, notifications and billing.</Typography>
+      <Typography variant="title" size="xl" as="h1">Account settings</Typography>
+      <Typography size="sm" tone="muted">Manage your profile, notifications and billing.</Typography>
     </>
   );
 }
@@ -160,4 +167,5 @@ export function SettingsHeading() {
 
 ## Common agent mistakes
 
-_Filled from evals._
+- Setting a dashboard's title, lead and section headings at content-page sizes, several steps above the controls and tables they introduce.
+- Reaching for `step` to shrink a heading on an app screen. Use `size`: the aliases the controls beside it read.

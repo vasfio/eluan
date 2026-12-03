@@ -19,7 +19,7 @@ import { PortalContainerProvider } from "../portal-container";
 
 describe("PortalContainerProvider", () => {
   const Scoped = ({ container }: { container?: HTMLElement | null }) => (
-    <div data-testid="scope" data-theme="minimal" data-mode="dark">
+    <div data-testid="scope" data-theme="eluan" data-mode="dark">
       <PortalContainerProvider container={container}>
         <Popover defaultOpen>
           <PopoverTrigger>Open</PopoverTrigger>
@@ -32,7 +32,7 @@ describe("PortalContainerProvider", () => {
   const Harness = () => {
     const [scope, setScope] = React.useState<HTMLElement | null>(null);
     return (
-      <div ref={setScope} data-testid="scope" data-theme="minimal" data-mode="dark">
+      <div ref={setScope} data-testid="scope" data-theme="eluan" data-mode="dark">
         <PortalContainerProvider container={scope}>
           <Popover defaultOpen>
             <PopoverTrigger>Open</PopoverTrigger>

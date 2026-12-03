@@ -86,7 +86,7 @@ DropdownMenu has no size prop. Item text is `--font-size-sm` and padding comes f
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | Arrow keys skip disabled items. |
 | Destructive | `--destructive-fg` text, kept while highlighted | |
 
-Separators currently use `--container-bg-alt`, which is barely visible on the panel in `minimal`. Don't draw your own line; keep using `DropdownMenuSeparator`. <!-- REVIEW: W4 (fix/divider-convergence): dropdown-menu.tsx separator uses a background token; the fix moves menus to the shared Separator. -->
+Separators are a hairline (`--container-bg-alt`, the hairline's shade). Don't draw your own line; keep using `DropdownMenuSeparator`.
 
 ## 7. Content guidelines
 

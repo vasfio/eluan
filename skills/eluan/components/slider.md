@@ -45,7 +45,7 @@ Slider has no size prop. It fills its container's width; the track and thumb siz
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Pale track, dark range, light thumb with a dark border | The thumb renders as a circle on the `slight` and `sweeping` corner styles and as a square on `sharp`. <!-- REVIEW: W6 in the fix plan; the source comment promises a rounded-rect fader cap that can't render at --size-xxs on any curves setting. --> |
+| Default | Recessed track, range in the accent, raised round thumb | The thumb is a circle in every corner style. |
 | Focus | 1px outline in `--focus-ring`, 1px offset, on the focused thumb | Never remove or restyle the focus ring. |
 | Disabled | Range turns `--interactive-fg-disabled`; thumb fills with `--interactive-bg-disabled` and its border turns `--interactive-fg-disabled` | Set `disabled`. Thumbs get `data-disabled`, not the native attribute, and leave the Tab order. |
 

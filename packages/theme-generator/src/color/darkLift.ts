@@ -53,8 +53,36 @@ export function liftScale(scale: Scale, lift: number): Scale {
 }
 
 /**
+ * The steps the primary action is drawn in: its fill and its hover. They stay
+ * the picked accent in every mode, so a mode's version of the ramp leaves them
+ * alone.
+ */
+export const ACCENT_PINNED_STEPS: ScaleStepValue[] = [500, 600];
+
+/**
+ * `scale` with the pinned accent steps put back from `original`. Steps darker
+ * than the pins are pulled under them where a lift had raised one past, so
+ * the ramp stays ordered.
+ */
+export function pinAccentSteps(scale: Scale, original: Scale): Scale {
+  const pinned = { ...scale };
+  for (const step of ACCENT_PINNED_STEPS) pinned[step] = original[step];
+  let previous = Infinity;
+  for (const step of SCALE_STEPS) {
+    const entry = pinned[step];
+    if (entry.oklch.l >= previous) {
+      const raw: Oklch = { ...entry.oklch, l: previous - MIN_STEP_GAP };
+      pinned[step] = { oklch: gamutMap(raw), hex: oklchToHex(raw) };
+    }
+    previous = pinned[step].oklch.l;
+  }
+  return pinned;
+}
+
+/**
  * The primitives dark mode resolves against: every colour ramp lifted by
- * `lift`, neutral unchanged. A lift of 0 returns the light primitives as-is.
+ * `lift`, neutral unchanged, and the primary action's own steps left as
+ * picked. A lift of 0 returns the light primitives as-is.
  */
 export function buildDarkPrimitives(primitives: PrimitiveTokens, lift: number): PrimitiveTokens {
   if (lift === 0) return primitives;
@@ -62,6 +90,9 @@ export function buildDarkPrimitives(primitives: PrimitiveTokens, lift: number): 
   for (const name of LIFTED) {
     const scale = primitives[name];
     if (scale) dark[name] = liftScale(scale, lift);
+  }
+  if (primitives.primary && dark.primary) {
+    dark.primary = pinAccentSteps(dark.primary, primitives.primary);
   }
   return dark;
 }

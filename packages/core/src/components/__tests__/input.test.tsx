@@ -43,6 +43,20 @@ describe("Input", () => {
     expect(container.querySelector(".custom")).toBeNull();
   });
 
+  it("fits a custom icon to the field's icon box", () => {
+    const { container } = render(
+      <Input icon={<svg data-testid="custom-icon" width="24" height="24" />} />
+    );
+    const icon = container.querySelector('[data-testid="custom-icon"]');
+    expect(icon).toHaveAttribute("width", "100%");
+    expect(icon).toHaveAttribute("height", "100%");
+  });
+
+  it("removes the automatic icon with icon={false}", () => {
+    const { container } = render(<Input type="search" icon={false} />);
+    expect(container.querySelector("svg")).toBeNull();
+  });
+
   it("forwards defaultValue", () => {
     render(<Input defaultValue="prefilled" />);
     expect(screen.getByRole("textbox")).toHaveValue("prefilled");

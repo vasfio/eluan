@@ -64,8 +64,8 @@ export type TypographyFamily = "heading" | "body" | "mono"
 export type TypographyTone = Tone
 
 /**
- * A density-aware size: the `--font-size-*` aliases, which sit one typeset
- * step lower in compact spacing and one higher in wide.
+ * A size from the `--font-size-*` aliases. Each brings its step's line height
+ * and tracking. The same in every density; the typeset axis sets the scale.
  */
 export type TypographySize = "xs" | "sm" | "base" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl"
 
@@ -175,6 +175,9 @@ const styles = stylex.create({
   weightLight: { fontWeight: 300 },
   weightNormal: { fontWeight: 400 },
   weightMedium: { fontWeight: 500 },
+  // Title, heading and subheading by default: 500 on the fluid scale, 600 on
+  // the app typeset, whose smaller sizes need the weight.
+  weightHeading: { fontWeight: "var(--font-weight-heading)" },
   weightSemibold: { fontWeight: 600 },
   weightBold: { fontWeight: 700 },
   weightExtrabold: { fontWeight: 800 },
@@ -304,6 +307,9 @@ const variantFamilies = {
   caption: "body",
 } satisfies Record<TypographyVariant, TypographyFamily>
 
+/** Variants whose default weight comes from `--font-weight-heading`. */
+const HEADING_VARIANTS: ReadonlySet<TypographyVariant> = new Set(["display", "title", "heading", "subheading"])
+
 const variantWeights = {
   display: "medium",
   title: "medium",
@@ -364,7 +370,11 @@ const Typography = React.forwardRef<HTMLElement, TypographyProps>(
           styles.base,
           size ? sizeStyles[size] : stepStyles[step ?? variantSteps[variant]],
           familyStyles[family ?? variantFamilies[variant]],
-          weightStyles[weight ?? variantWeights[variant]],
+          weight
+            ? weightStyles[weight]
+            : HEADING_VARIANTS.has(variant)
+              ? styles.weightHeading
+              : weightStyles[variantWeights[variant]],
           toneStyles[tone],
           align && alignStyles[align],
           truncate && styles.truncate,

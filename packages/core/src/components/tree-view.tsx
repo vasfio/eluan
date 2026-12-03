@@ -186,7 +186,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg)",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -206,11 +206,11 @@ const styles = stylex.create({
     },
   },
   nodeSelected: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    color: "var(--interactive-fg-selected)",
+    backgroundColor: "var(--item-selected-bg)",
+    color: "var(--item-selected-fg)",
     ":hover": {
-      backgroundColor: "var(--interactive-bg-selected)",
-      color: "var(--interactive-fg-selected)",
+      backgroundColor: "var(--item-selected-bg)",
+      color: "var(--item-selected-fg)",
     },
   },
   iconWrap: {
@@ -223,7 +223,7 @@ const styles = stylex.create({
     width: "var(--size-xxs)",
   },
   iconSelected: {
-    color: "var(--interactive-fg-selected)",
+    color: "var(--item-selected-fg)",
   },
   icon: {
     height: "var(--size-xxs)",

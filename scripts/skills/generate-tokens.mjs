@@ -2,16 +2,16 @@
 // Rewrites the token tables between <!-- tokens:start --> and <!-- tokens:end -->
 // in skills/eluan/foundations/*.md from packages/tokens/src/*.css, and refreshes
 // tokens.names in skills/eluan/.inventory.json.
-// Values resolve against the default context: theme minimal, mode light,
-// spacing standard, curves slight, fluid typeset. Hand-edited "Use for" cells
+// Values resolve against the default context: theme eluan, mode light,
+// spacing standard, curves sweeping, fluid typeset. Hand-edited "Use for" cells
 // are kept; new tokens get a default description.
 // Usage: node scripts/skills/generate-tokens.mjs [--check]
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  alias, allNames, colourNames, curveNames, curvesValue, densityValue, fluidRange,
-  scaleSort, spacingNames, steps, themeNames, value, context,
+  alias, allNames, colourNames, curveNames, curvesValue, densityValue, fluidRange, lookNames,
+  scaleSort, spacingNames, steps, surfaceRadiusValue, themeNames, typeAliasNames, value, context,
 } from "./lib/tokens.mjs";
 
 const SKILL = "skills/eluan";
@@ -29,15 +29,94 @@ const fluidValue = (name) => {
   return `${small} → ${large}, fluid`;
 };
 
+// Elevation levels are stacks of shadows built from the mode's own colours, so
+// the table says what each is made of rather than printing the stack.
+const ELEVATION = [
+  ["1", "ring, contact shadow, one soft shadow"],
+  ["2", "ring, contact shadow, two soft shadows"],
+  ["3", "ring and three shadows, the widest 40px"],
+  ["4", "ring and three shadows, the widest 72px"],
+  ["control", "ring, contact shadow, a soft drop"],
+  ["control-solid", "light on the top edge, contact shadow, a soft drop"],
+  ["thumb", "ring, a tight contact shadow and drop"],
+  ["well", "inset contact shadow; an inset ring in dark"],
+  ["field", "a light inset contact shadow"],
+  ["shade", "`--foregrounds-primary` / dark: `--color-neutral-950`, darkened"],
+];
+const ELEVATION_USE = {
+  "elevation-1": "A card you raise on purpose with `elevation=\"sm\"`",
+  "elevation-2": "A card raised further, or a clickable card on hover",
+  "elevation-3": "Menus, popovers and toasts",
+  "elevation-4": "Dialogs, sheets and anything over a scrim",
+  "elevation-control": "A raised control: buttons, select triggers, the selected segment",
+  "elevation-control-solid": "A filled control: the destructive button",
+  "elevation-thumb": "The knob of a switch or slider",
+  "elevation-well": "A sunken track: segmented control, slider, switch",
+  "elevation-field": "A sunken field you type into",
+  "elevation-shade": "The colour every shadow is cast in; follows the theme's neutral ramp",
+};
+
+// The look's tokens in reading order: ground, flat, raised, lit, recessed, focus
+const LOOK = [
+  "shell-ground",
+  "surface-bg", "surface-border", "surface-shadow", "nav-active-bg", "item-selected-bg", "item-selected-fg",
+  "control-bg", "control-bg-hover", "control-shadow", "control-thumb-bg", "control-thumb-shadow",
+  "control-solid-sheen", "control-solid-shadow",
+  "control-well-bg", "control-well-fg", "control-well-shadow", "control-field-bg", "control-field-border", "control-field-shadow",
+  "control-focus-border", "control-focus-ring", "focus-ring",
+].filter((n) => lookNames.includes(n));
+const LOOK_VALUE = {
+  "control-solid-sheen": "a faint light from the top edge down",
+  "control-solid-shadow": "top-edge light, a dark lip and a glow, all in the accent",
+  "control-focus-ring": "a 3px ring of the accent at 18%",
+  "item-selected-bg": "between `--backgrounds-tertiary` and `--backgrounds-quaternary`",
+  "control-well-bg": "`--backgrounds-tertiary` / dark: the ground, darkened",
+  "control-well-fg": "`--foregrounds-secondary` / dim and dark `--interactive-fg-alt`",
+  "control-field-bg": "`--backgrounds-primary` / dark: the ground, darkened",
+};
+const lookValue = (n) => {
+  if (LOOK_VALUE[n]) return LOOK_VALUE[n];
+  const raw = (ctx) => ctx.get(`--${n}`)?.match(/^var\((--[a-z0-9-]+)\)$/)?.[1];
+  const light = raw(context());
+  const dark = raw(context({ mode: "dark" }));
+  if (!light) return value(n);
+  return light === dark || !dark ? `\`${light}\`` : `\`${light}\` / dark \`${dark}\``;
+};
+const LOOK_USE = {
+  "shell-ground": "The page behind everything: paper",
+  "surface-bg": "Flat surfaces: cards, tables, panels",
+  "surface-border": "The hairline around a flat surface",
+  "surface-shadow": "None: flat surfaces carry no shadow",
+  "nav-active-bg": "The current navigation item",
+  "item-selected-bg": "A chosen row, tree node, page or pressed toggle",
+  "item-selected-fg": "Text on a chosen row or item",
+  "control-bg": "Raised controls: buttons, select triggers, the selected segment",
+  "control-bg-hover": "A raised control on hover",
+  "control-shadow": "The soft shadow under a raised control",
+  "control-thumb-bg": "Switch and slider thumbs",
+  "control-thumb-shadow": "The shadow under a thumb",
+  "control-solid-sheen": "The primary button only",
+  "control-solid-shadow": "The primary button only",
+  "control-well-bg": "Recessed tracks: segmented control, switch, slider",
+  "control-well-fg": "Labels in a track that are not selected: tabs, segments",
+  "control-well-shadow": "The inset shadow of a track",
+  "control-field-bg": "Recessed fields: inputs, textareas, search",
+  "control-field-border": "A field's border at rest",
+  "control-field-shadow": "The inset shadow of a field",
+  "control-focus-border": "A focused field's border: the accent",
+  "control-focus-ring": "The soft ring around a focused field",
+  "focus-ring": "Keyboard focus outline on every other control; components draw it",
+};
+
 const GROUPS = {
   "colour.md": () => colourNames().map((n) => [n, colourValue(n)]),
   "typography.md": () => [
     ...themeNames.filter((n) => n.startsWith("font-")).map((n) => [n, value(n).split(",")[0]]),
     ...["font-size-", "line-height-", "letter-spacing-"].flatMap((p) =>
-      spacingNames
+      typeAliasNames
         .filter((n) => n.startsWith(p))
         .sort((a, b) => scaleSort(a, b, p))
-        .map((n) => [n, `\`${alias(n)}\` (density shifts one step)`]),
+        .map((n) => [n, `\`${alias(n)}\``]),
     ),
     ...["font-size-step-", "line-height-step-", "letter-spacing-step-"].flatMap((p) =>
       steps.map((s) => `${p}${s}`).map((n) => [n, p === "font-size-step-" ? fluidValue(n) : value(n)]),
@@ -51,16 +130,20 @@ const GROUPS = {
         .map((n) => [n, densityValue(n)]),
     ),
   "radius.md": () => [
+    ["control-radius", "`--radius-radius-full`: a capsule in every corner style"],
+    ["control-radius-multiline", "half of `--size-lg`: the capsule's corner at one line's height"],
+    ["surface-radius", surfaceRadiusValue()],
     ...curveNames.sort((a, b) => scaleSort(a, b, "curves-")).map((n) => [n, curvesValue(n)]),
     ["radius-radius-full", value("radius-radius-full")],
   ],
+  "look.md": () => LOOK.map((n) => [n, lookValue(n)]),
   "iconography.md": () =>
     ["size-xxs", "size-xs", "size-sm", "size-md"].map((n) => [n, densityValue(n)]),
   "theming.md": () => [
     ...themeNames.filter((n) => n.startsWith("color-neutral-")).map((n) => [n, colourValue(n)]),
     ...themeNames.filter((n) => n.startsWith("font-")).map((n) => [n, value(n).split(",")[0]]),
   ],
-  "elevation.md": () => [],
+  "elevation.md": () => ELEVATION.map(([n, v]) => [`elevation-${n}`, v]),
   "motion.md": () => [],
 };
 
@@ -86,6 +169,10 @@ const FAMILY = {
   informative: "Informative status", important: "Important status",
 };
 function defaultUse(name) {
+  if (LOOK_USE[name] && lookNames.includes(name) && name !== "focus-ring") return LOOK_USE[name];
+  if (name === "control-radius") return "Every control: buttons, inputs, selects, chips, nav items";
+  if (name === "control-radius-multiline") return "A control taller than one line: textarea, dropzone";
+  if (name === "surface-radius") return "Cards, tables, dialogs, panels";
   if (name === "focus-ring") return "Keyboard focus outline; components draw it, don't restyle it";
   if (name === "overlay-bg") return "Scrim behind modal overlays";
   if (name === "tooltip-bg") return "Tooltip background";
@@ -97,11 +184,12 @@ function defaultUse(name) {
   if (name.startsWith("font-size-step-")) return "Type step; apply with its line-height and letter-spacing";
   if (name.startsWith("line-height-step-")) return "Line height paired with the same step";
   if (name.startsWith("letter-spacing-step-")) return "Tracking paired with the same step";
-  if (name.startsWith("font-size-")) return "Density-aware type size alias";
+  if (name.startsWith("font-size-")) return "Type size alias components use; the same in every density";
   if (name.startsWith("line-height-")) return "Line height for the same-named --font-size-* alias";
   if (name.startsWith("letter-spacing-")) return "Tracking for the same-named --font-size-* alias";
   if (name.startsWith("spacing-")) return "Gap, padding, margin";
   if (name.startsWith("size-")) return "Control height, icon size";
+  if (ELEVATION_USE[name]) return ELEVATION_USE[name];
   if (name.startsWith("curves-")) return "Corner radius";
   if (name === "radius-radius-full") return "Pills and circles only";
   for (const f of Object.keys(FAMILY).sort((a, b) => b.length - a.length)) {

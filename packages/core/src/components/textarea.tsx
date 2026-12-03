@@ -19,28 +19,29 @@ Textarea.displayName = "Textarea"
 
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--container-bg)",
-    borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
+    borderRadius: "var(--control-radius-multiline)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-field-shadow)",
     display: "flex",
     fontSize: "var(--font-size-base)",
     minHeight: 80,
-    paddingBlock: "var(--spacing-sm)",
-    paddingInline: "var(--spacing-md)",
+    paddingBlock: "var(--spacing-md)",
+    paddingInline: "var(--spacing-lg)",
     width: "100%",
     "::placeholder": {
       color: "var(--interactive-fg-alt)",
     },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
-      outlineOffset: 1,
-      outlineStyle: "solid",
-      outlineWidth: 1,
+      borderColor: "var(--control-focus-border)",
+      boxShadow: "var(--control-focus-ring)",
+      outlineStyle: "none",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
     },

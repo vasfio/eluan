@@ -44,13 +44,14 @@ Table has no `variant` prop. Cell props control the look:
 | Prop | On | Use for |
 | --- | --- | --- |
 | `align="center"` | TableHead, TableCell | Short centred values: check marks, icons, status dots in a comparison table. |
+| `align="right"` | TableHead, TableCell | A numeric column: amounts, counts, percentages. Set it on the heading and on every cell in the column. |
 | `highlighted` | TableHead, TableCell | The recommended plan's column in a comparison table (`--interactive-bg-alt2` background). Set it on every cell in that column. |
 | `weight="medium"` | TableCell | The identifying column of each row: invoice number, user name. |
 | `width="feature"` | TableHead | The feature-name column of a comparison table (fixed wider column). |
 
 <!-- REVIEW: "Use for" is drafted from the prop names and styles; source has no usage notes. The stories use weight="medium" on the invoice column. -->
 
-There is no right or end alignment. For numbers, wrap the cell content in `<div style={{ textAlign: "right" }}>`, as the stories do.
+Table sets its text in tabular figures, so digits in a right-aligned column line up without anything more. Headings are one type step smaller than the rows.
 
 ## 5. Sizes
 
@@ -127,12 +128,11 @@ Table has no size prop. Header cells are `--size-xl` tall and data cells pad `--
 </Table>
 ```
 
-**Do:** align figures with a wrapper inside the cell.
+**Do:** right-align figures with the prop, on the heading and the cells.
 
 ```tsx
-<TableCell>
-  <div style={{ textAlign: "right" }}>$1,750.00</div>
-</TableCell>
+<TableHead scope="col" align="right">Amount</TableHead>
+<TableCell align="right">$1,750.00</TableCell>
 ```
 
 **Don't:** style the cell itself.
@@ -184,7 +184,7 @@ Table has no size prop. Header cells are `--size-xl` tall and data cells pad `--
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"left" \| "center"` | `"left"` | Text alignment. |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Text alignment. |
 | `highlighted` | `boolean` | `false` | Highlights the column with `--interactive-bg-alt2`. |
 | `width` | `"auto" \| "feature"` | `"auto"` | `"feature"` fixes a wider first column for comparison tables. |
 | `aria-sort` | `"ascending" \| "descending" \| "none" \| "other"` | | Set on sortable columns. |
@@ -194,7 +194,7 @@ Table has no size prop. Header cells are `--size-xl` tall and data cells pad `--
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `align` | `"left" \| "center"` | `"left"` | Text alignment. |
+| `align` | `"left" \| "center" \| "right"` | `"left"` | Text alignment. |
 | `highlighted` | `boolean` | `false` | Highlights the column with `--interactive-bg-alt2`. |
 | `weight` | `"normal" \| "medium"` | `"normal"` | `"medium"` for the identifying column. |
 | `...props` | `TdHTMLAttributes` without `className`, `style` | | Native `<td>` attributes: `colSpan`, `rowSpan`. |

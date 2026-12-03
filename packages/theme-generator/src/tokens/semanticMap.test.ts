@@ -8,10 +8,11 @@ describe('dimRef', () => {
     expect(dimRef('error.900')).toBe('error.950');
   });
 
-  it('leaves 950, white and black where they are', () => {
+  it('leaves 950, white, black and a mix where they are', () => {
     expect(dimRef('neutral.950')).toBe('neutral.950');
     expect(dimRef('white')).toBe('white');
     expect(dimRef('black')).toBe('black');
+    expect(dimRef('neutral.600/700@65')).toBe('neutral.600/700@65');
   });
 });
 
@@ -36,17 +37,17 @@ describe('contrastGrounds', () => {
     expect(contrastGrounds({ light: 'neutral.50', dark: 'neutral.800', role: 'bg' })).toEqual([]);
   });
 
-  it('checks Outline and Ghost text against the page and the panel', () => {
+  it('checks Outline and Ghost text against the card and the ground', () => {
     const map = buildSemanticMap();
 
-    expect(contrastGrounds(map['action-secondary-fg'])).toEqual(['container-bg', 'container-bg-alt']);
+    expect(contrastGrounds(map['action-secondary-fg'])).toEqual(['backgrounds-primary', 'backgrounds-secondary']);
     expect(contrastGrounds(map['action-tertiary-fg'])).toEqual(['action-tertiary-bg', 'action-tertiary-bg-alt']);
   });
 
-  it('holds muted text to the text floor on page and panel', () => {
+  it('holds muted text to the text floor on card and ground', () => {
     const map = buildSemanticMap();
 
-    expect(contrastGrounds(map['interactive-fg-alt'])).toEqual(['interactive-bg', 'interactive-bg-alt', 'container-bg', 'container-bg-alt']);
+    expect(contrastGrounds(map['interactive-fg-alt'])).toEqual(['interactive-bg', 'interactive-bg-alt']);
     expect(map['interactive-fg-alt'].minContrast).toBe(4.5);
     expect(map['interactive-fg-alt'].allowBelowDefault).toBeUndefined();
   });
@@ -55,11 +56,22 @@ describe('contrastGrounds', () => {
 describe('base grey aliases', () => {
   const map = buildSemanticMap();
 
-  it("mirrors minimal's ramp aliases, one step deeper in dim", () => {
-    expect(map['backgrounds-primary']).toMatchObject({ light: 'neutral.50', dim: 'neutral.100', dark: 'neutral.800' });
-    expect(map['backgrounds-tertiary']).toMatchObject({ light: 'neutral.200', dim: 'neutral.300', dark: 'neutral.950' });
-    expect(map['foregrounds-primary']).toMatchObject({ light: 'neutral.950', dim: 'neutral.950', dark: 'neutral.50' });
-    expect(map['foregrounds-secondary']).toMatchObject({ light: 'neutral.800', dim: 'neutral.900', dark: 'neutral.100' });
+  it("mirrors the base theme's mode mapping", () => {
+    expect(map['backgrounds-primary']).toMatchObject({ light: 'white', dim: 'neutral.50/100@50', dark: 'neutral.900' });
+    expect(map['backgrounds-secondary']).toMatchObject({ light: 'neutral.50', dim: 'neutral.100/200@60', dark: 'neutral.950' });
+    expect(map['backgrounds-tertiary']).toMatchObject({ light: 'neutral.100', dim: 'neutral.100/200@25', dark: 'neutral.800' });
+    expect(map['foregrounds-primary']).toMatchObject({ light: 'neutral.800', dim: 'neutral.900', dark: 'neutral.100' });
+    expect(map['foregrounds-tertiary']).toMatchObject({ light: 'neutral.600/700@65', dim: 'neutral.700', dark: 'neutral.400' });
+    expect(map['borders-primary']).toMatchObject({ light: 'neutral.100', dark: 'neutral.900/800@50' });
+  });
+
+  it('leaves every grey token to the base theme', () => {
+    for (const token of ['backgrounds-primary', 'foregrounds-tertiary', 'borders-secondary', 'container-bg', 'interactive-fg-alt', 'action-secondary-fg', 'action-neutral-bg']) {
+      expect(map[token].inherit, token).toBe(true);
+    }
+    for (const token of ['action-primary-bg', 'action-primary-fg', 'destructive-fg', 'positive-bg', 'dataviz-1-main']) {
+      expect(map[token].inherit, token).toBeUndefined();
+    }
   });
 
   it('checks the text aliases on the grounds they sit on', () => {
@@ -86,10 +98,22 @@ describe('action-neutral (the Secondary button)', () => {
 });
 
 describe('buildSemanticMap', () => {
-  it('pins a dim ref on every entry', () => {
+  it('pins a dim ref on every entry: one step deeper for colour, named for greys', () => {
     for (const [token, entry] of Object.entries(buildSemanticMap())) {
-      expect(entry.dim, token).toBe(dimRef(entry.light));
+      expect(entry.dim, token).toBeDefined();
+      if (!entry.inherit && !token.startsWith('action-primary-')) {
+        expect(entry.dim, token).toBe(dimRef(entry.light));
+      }
     }
+  });
+
+  it('keeps the accent as picked in every mode, with white on it down to 3:1', () => {
+    const map = buildSemanticMap();
+
+    expect(map['action-primary-bg']).toMatchObject({ light: 'primary.500', dim: 'primary.500', dark: 'primary.500' });
+    expect(map['action-primary-bg-hover']).toMatchObject({ light: 'primary.600', dim: 'primary.600', dark: 'primary.600' });
+    expect(map['action-primary-fg']).toMatchObject({ light: 'white', dark: 'white', minContrast: 3.0, allowBelowDefault: true });
+    expect(map['interactive-bg-selected']).toMatchObject({ light: 'primary.500', dark: 'primary.500', inherit: true });
   });
 
   it('keeps explicit dim refs when pinning', () => {

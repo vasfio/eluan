@@ -58,7 +58,7 @@ const styles = stylex.create({
   trigger: {
     alignItems: "center",
     backgroundColor: "var(--container-bg)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
     fontWeight: 500,
@@ -85,7 +85,7 @@ const styles = stylex.create({
       pointerEvents: "none",
     },
     "[data-active]": {
-      backgroundColor: "var(--interactive-bg-active)",
+      backgroundColor: "var(--nav-active-bg)",
     },
     "[data-state=open]": {
       backgroundColor: "var(--interactive-bg-hover)",
@@ -124,10 +124,10 @@ const styles = stylex.create({
   viewport: {
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--curves-lg)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-4)",
     color: "var(--container-fg)",
     height: "var(--radix-navigation-menu-viewport-height)",
     marginTop: "var(--spacing-xs)",
@@ -151,7 +151,7 @@ const styles = stylex.create({
   indicatorArrow: {
     backgroundColor: "var(--container-bg-alt)",
     borderTopLeftRadius: "var(--curves-sm)",
-    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-3)",
     height: "var(--spacing-sm)",
     position: "relative",
     top: "60%",

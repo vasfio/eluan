@@ -1,25 +1,58 @@
 /* ============================================
- * Curve Scales
- * Semantic border-radius tokens that adapt to Sharp, Slight, Sweeping, and Rounded
- * These reference primitive radius tokens from Layer 1
+ * Curves
+ * <html data-curves="sharp | slight | sweeping"> sets how round surfaces are.
+ *
+ * Two roles carry almost every corner in the system:
+ *
+ *   --control-radius   Buttons, inputs, selects, segmented controls, nav
+ *                      items, chips, switches. Always a capsule. data-curves
+ *                      does not touch it: a control is recognised by its
+ *                      shape, and the shape is part of the look.
+ *   --surface-radius   Cards, tables, dialogs, panels. This is what
+ *                      data-curves governs. It also steps down in compact and
+ *                      up in wide (--density-step, spacing.css), so a tight
+ *                      layout does not carry big soft corners.
+ *
+ *   surface radius, px     compact  standard  wide
+ *   sharp                     4        6        8
+ *   slight                   10       12       14
+ *   sweeping                 16       20       24
+ *
+ * --control-radius-multiline is for a control that grows past one line (a
+ * textarea, a tall dropzone): the capsule's corner at one line's height, so it
+ * sits beside single-line fields without turning into an ellipse.
+ *
+ * The --curves-* scale stays for the small parts inside those two roles: a
+ * checkbox corner, a menu item, a focus outline, a tag in a table cell.
  * ============================================ */
 
+:root {
+  --control-radius: var(--radius-radius-full);
+}
+
 [data-curves="sharp"] {
-  --curves-xxs: var(--radius-radius-none);
-  --curves-xs: var(--radius-radius-none);
-  --curves-sm: var(--radius-radius-none);
-  --curves-md: var(--radius-radius-none);
-  --curves-lg: var(--radius-radius-none);
-  --curves-xl: var(--radius-radius-none);
+  /* The tightest scale still rounds: no card is ever square. */
+  --curves-xxs: var(--radius-radius-1);
+  --curves-xs: var(--radius-radius-2);
+  --curves-sm: var(--radius-radius-2);
+  --curves-md: var(--radius-radius-4);
+  --curves-lg: var(--radius-radius-6);
+  --curves-xl: var(--radius-radius-8);
+
+  --surface-radius-base: var(--radius-radius-6);
+  --surface-radius-step: var(--radius-radius-2);
 }
 
 [data-curves="slight"] {
   --curves-xxs: var(--radius-radius-1);
   --curves-xs: var(--radius-radius-2);
   --curves-sm: var(--radius-radius-4);
-  --curves-md: var(--radius-radius-8);
-  --curves-lg: var(--radius-radius-12);
-  --curves-xl: var(--radius-radius-16);
+  --curves-md: var(--radius-radius-6);
+  --curves-lg: var(--radius-radius-10);
+  --curves-xl: var(--radius-radius-14);
+
+  --surface-radius-base: var(--radius-radius-12);
+  --surface-radius-step: var(--radius-radius-2);
 }
 
 [data-curves="sweeping"] {
@@ -29,4 +62,19 @@
   --curves-md: var(--radius-radius-12);
   --curves-lg: var(--radius-radius-16);
   --curves-xl: var(--radius-radius-24);
+
+  --surface-radius-base: var(--radius-radius-20);
+  --surface-radius-step: var(--radius-radius-4);
+}
+
+/* Resolved on every element that sets either axis, so a subtree that changes
+ * only its density or only its curves still gets the right corner. The
+ * fallbacks are sweeping at standard density. Must stay after the blocks above. */
+:root,
+[data-curves],
+[data-spacing] {
+  --surface-radius: calc(
+    var(--surface-radius-base, 1.25rem) + var(--density-step, 0) * var(--surface-radius-step, 0.25rem)
+  );
+  --control-radius-multiline: calc(var(--size-lg, 2.25rem) / 2);
 }

@@ -52,7 +52,20 @@ describe('buildDarkPrimitives', () => {
 
     expect(dark.neutral).toBe(primitives.neutral);
     for (const name of ['primary', 'error', 'warning', 'success', 'info'] as const) {
+      expect(dark[name]![400].oklch.l).toBeGreaterThan(primitives[name]![400].oklch.l);
+    }
+    for (const name of ['error', 'warning', 'success', 'info'] as const) {
       expect(dark[name]![500].oklch.l).toBeGreaterThan(primitives[name]![500].oklch.l);
+    }
+  });
+
+  it("keeps the primary action's fill and hover as picked, and the ramp ordered", () => {
+    const dark = buildDarkPrimitives(primitives, 0.2);
+
+    expect(dark.primary![500]).toBe(primitives.primary![500]);
+    expect(dark.primary![600]).toBe(primitives.primary![600]);
+    for (let i = 1; i < SCALE_STEPS.length; i++) {
+      expect(dark.primary![SCALE_STEPS[i]].oklch.l).toBeLessThan(dark.primary![SCALE_STEPS[i - 1]].oklch.l);
     }
   });
 });

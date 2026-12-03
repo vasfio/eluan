@@ -35,7 +35,7 @@ import {
 //
 //   export default function App() {
 //     return (
-//       <EluanProvider defaultTheme="minimal" defaultMode="light">
+//       <EluanProvider defaultTheme="eluan" defaultMode="light">
 //         <YourApp />
 //       </EluanProvider>
 //     )
@@ -53,12 +53,14 @@ export type ThemeName = Theme | string
 
 /**
  * Typeset axis. `"auto"` (the default) removes the `data-typeset` attribute so
- * the fluid clamp()s in typeset.css follow the viewport; the three explicit
- * values pin every type step to that column's static size.
+ * the fluid clamp()s in typeset.css follow the viewport; `"small"`,
+ * `"medium"` and `"large"` pin every type step to that column's static size.
+ * `"app"` pins the app typeset: whole-pixel sizes on a 4px line grid, for
+ * dashboards, tables, settings and other screens people work in.
  */
-export type TypesetPin = "auto" | TypesetViewport
+export type TypesetPin = "auto" | TypesetViewport | "app"
 
-const TYPESET_PINS: readonly TypesetPin[] = ["auto", "small", "medium", "large"]
+const TYPESET_PINS: readonly TypesetPin[] = ["auto", "small", "medium", "large", "app"]
 
 function isTypesetPin(value: string): value is TypesetPin {
   return (TYPESET_PINS as readonly string[]).includes(value)
@@ -91,15 +93,15 @@ const STYLE_ELEMENT_ID = "eluan-custom-themes"
 
 export interface EluanProviderProps {
   /**
-   * Initial theme — the built-in name `"minimal"`, or a custom theme name
-   * registered via `customThemes`. Default: `"minimal"`.
+   * Initial theme — the built-in name `"eluan"`, or a custom theme name
+   * registered via `customThemes`. Default: `"eluan"`.
    */
   defaultTheme?: ThemeName
   /** Initial mode ("light" | "dark"). Default: "light". */
   defaultMode?: Mode
   /** Initial spacing scale ("compact" | "standard" | "wide"). Default: "standard". */
   defaultSpacing?: SpacingScale
-  /** Initial curve scale ("sharp" | "slight" | "sweeping"). Default: "slight". */
+  /** Initial curve scale ("sharp" | "slight" | "sweeping"). Default: "sweeping". */
   defaultCurves?: CurveScale
   /**
    * Initial typeset pin. `"auto"` (default) leaves `data-typeset` off so type
@@ -184,10 +186,10 @@ function isBuiltInTheme(name: string): name is Theme {
 }
 
 export function EluanProvider({
-  defaultTheme = "minimal",
+  defaultTheme = "eluan",
   defaultMode,
   defaultSpacing = "standard",
-  defaultCurves = "slight",
+  defaultCurves = "sweeping",
   defaultTypeset = "auto",
   customThemes,
   persist = true,

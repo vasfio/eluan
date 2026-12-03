@@ -47,7 +47,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: "transparent",
     borderColor: "transparent",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 0,
     display: "inline-flex",
@@ -73,8 +73,8 @@ const styles = stylex.create({
       pointerEvents: "none",
     },
     "[data-state=on]": {
-      backgroundColor: "var(--interactive-bg-selected)",
-      color: "var(--interactive-fg-selected)",
+      backgroundColor: "var(--item-selected-bg)",
+      color: "var(--item-selected-fg)",
     },
   },
   sizeDefault: {
