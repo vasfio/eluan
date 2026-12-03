@@ -41,8 +41,12 @@
       "require": "./dist/*.cjs"
     }
   },
+  "bin": {
+    "eluan": "./bin/eluan.mjs"
+  },
   "files": [
     "dist",
+    "bin",
     "skills"
   ],
   "sideEffects": [
