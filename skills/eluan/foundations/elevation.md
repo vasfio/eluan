@@ -52,7 +52,7 @@ The shadows are cast in the theme's own darkest neutral (`--elevation-shade`), s
 | If you need… | Use |
 | --- | --- |
 | a grouped surface on a screen | Card, default elevation (flat) |
-| the frame of an app | NavigationDrawerLayout, which draws the ground and the divider |
+| the frame of an app | NavigationDrawerLayout, which draws the ground; navigation takes no line |
 | one card to stand out in a row | Card with `elevation="md"` |
 | an outlined, empty region | Card with `elevation="none"` |
 | a clickable card | Card with `clickable` (lifts on hover) |

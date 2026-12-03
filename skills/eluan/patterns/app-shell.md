@@ -35,7 +35,7 @@ Eluan ships the navigation and the layout primitives. The page header, section a
 2. `NavigationDrawerLayout` with your sidebar: a NavigationDrawerHeader for the app name, NavigationDrawerContent with the items, and a NavigationDrawerFooter for the account, help and sign out.
 3. One `<Stack as="main" pad="xl" gap="3xl">` as the layout's child. Every screen renders inside it, so no screen sets its own page padding or section spacing.
 
-NavigationDrawerLayout draws the shell as a page and a panel: the sidebar sits on the page colour, and the content lifts off it as a raised panel (elevation level 1). Cards inside lift one level further by themselves. Don't add a background, border or shadow to any of it; see [elevation.md](../foundations/elevation.md).
+NavigationDrawerLayout draws the shell as one ground: the sidebar, the bar and the content all sit straight on the page colour, with no line between them. The cards in the content are what mark where content starts. Don't add a background, border or shadow to any of it; see [look.md](../foundations/look.md).
 
 **A screen**, top to bottom, as direct children of that `main`:
 
@@ -65,7 +65,7 @@ NavigationDrawerLayout draws the shell as a page and a panel: the sidebar sits o
 6. Navigate with real links: `NavigationDrawerItem asChild` around your router's link, with `active` and `aria-current="page"` on the current one, and an `aria-label` so the collapsed rail has names.
 7. Keep shared composed pieces in one module. Don't declare a page header, a tile or a table helper inside a screen file.
 8. Don't draw a Card round a whole section just to separate it. The section heading and the spacing do that.
-9. Leave surfaces on their default elevation. Don't pass `elevation="none"` to make cards "cleaner"; a flat card on a raised panel reads as an outline, not a surface.
+9. Leave surfaces on their default elevation, which is flat. Don't pass `elevation="none"` to make cards "cleaner" (that is the outline, for a drop zone or a placeholder), and don't raise every card with `elevation="sm"`.
 
 ## Example
 

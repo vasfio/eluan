@@ -244,6 +244,6 @@ export function TrafficScreen() {
 - Colouring a chart with the primary action colour or a status colour instead of `--dataviz-*`.
 - Sizing a chart with `calc()` on a size token.
 - Left-aligned numeric columns, or a wrapper with a CSS class where `align="right"` does the job.
-- `elevation="none"` on every stat tile, which flattens the screen.
+- `elevation="none"` or `elevation="sm"` on every stat tile. Leave tiles on the default flat card.
 - Figures with no period, unit or refresh time.
 - A different tile or empty state declared in each screen file.

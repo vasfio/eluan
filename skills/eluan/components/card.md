@@ -41,11 +41,11 @@ Card has no `variant` prop. Its look comes from `elevation` and `clickable`.
 
 | Elevation | Use for |
 | --- | --- |
-| `auto` (default) | Almost every card. It lifts one level above the surface it sits in: level 1 on the page, level 2 inside a panel or another card. |
+| `auto` (default) | Almost every card. A flat surface: the surface fill and a hairline, no shadow. |
 | `sm`, `md`, `lg` | Pinning level 1, 2 or 3, when one card must stand out from its siblings, such as the recommended option in a row. |
-| `none` | A flat, bordered card that should read as an outline: a drop zone, a placeholder. |
+| `none` | An outline with a firmer border and no shadow: a drop zone, a placeholder. |
 
-The levels are the `--elevation-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so only `elevation="none"` shows the border.
+The levels are the `--elevation-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so it drops its border; the default and `elevation="none"` keep theirs.
 
 `clickable` makes the whole card respond to hover: a deeper shadow, a 1px lift and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
 
@@ -133,7 +133,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 **Do:** divide one card with a Separator.
 
 ```tsx
-<Card elevation="none">
+<Card>
   <CardHeader>
     <CardTitle>Email</CardTitle>
   </CardHeader>

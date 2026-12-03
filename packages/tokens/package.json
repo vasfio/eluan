@@ -40,7 +40,8 @@
     "./fonts/eluan": "./dist/fonts-eluan.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "publishConfig": {
     "access": "public"

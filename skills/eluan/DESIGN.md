@@ -1,7 +1,7 @@
 ---
 name: Eluan
 description: "Design tokens for apps built with @eluan/core. Token names are the CSS custom properties without the leading dashes."
-source: "the built-in eluan theme, with @eluan/tokens 0.5.0"
+source: the built-in eluan theme
 defaults:
   mode: light
   spacing: standard
@@ -14,7 +14,7 @@ colors:
     container-bg-inverse: oklch(0.4767 0.0377 119.25)
     container-border: oklch(0.9522 0.0070 124.45)
     container-border-alt: oklch(0.8827 0.0165 118.16)
-    container-border-inverse: "color-mix(in oklch, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25))"
+    container-border-inverse: "color-mix(in oklab, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25))"
     container-fg: oklch(0.3738 0.0284 118.54)
     container-fg-alt: oklch(0.4767 0.0377 119.25)
     container-fg-inverse: oklch(1.0000 0.0000 0.00)
@@ -30,7 +30,7 @@ colors:
     interactive-border-alt: oklch(0.8827 0.0165 118.16)
     interactive-border-disabled: oklch(0.9522 0.0070 124.45)
     interactive-fg: oklch(0.3738 0.0284 118.54)
-    interactive-fg-alt: "color-mix(in oklch, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25))"
+    interactive-fg-alt: "color-mix(in oklab, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25))"
     interactive-fg-readonly: oklch(0.4767 0.0377 119.25)
     interactive-fg-disabled: oklch(0.7378 0.0385 119.16)
     interactive-fg-active: oklch(1.0000 0.0000 0.00)
@@ -52,7 +52,7 @@ colors:
     action-secondary-bg-selected: oklch(0.8827 0.0165 118.16)
     action-secondary-bg-disabled: oklch(0.9522 0.0070 124.45)
     action-secondary-border: oklch(0.8827 0.0165 118.16)
-    action-secondary-border-alt: "color-mix(in oklch, oklch(0.6639 0.0492 118.51) 65%, oklch(0.5744 0.0466 119.64))"
+    action-secondary-border-alt: "color-mix(in oklab, oklch(0.6639 0.0492 118.51) 65%, oklch(0.5744 0.0466 119.64))"
     action-secondary-border-disabled: oklch(0.9522 0.0070 124.45)
     action-secondary-border-inverse: oklch(0.9868 0.0028 128.49)
     action-secondary-fg-alt: oklch(0.3738 0.0284 118.54)
@@ -163,25 +163,25 @@ colors:
     dataviz-8-shade: oklch(0.4439 0.1218 248.78)
   dark:
     container-bg: oklch(0.2982 0.0213 119.11)
-    container-bg-alt: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    container-bg-alt: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
     container-bg-inverse: oklch(0.8111 0.0267 118.99)
-    container-border: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
-    container-border-alt: "color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
+    container-border: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    container-border-alt: "color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
     container-border-inverse: oklch(0.7378 0.0385 119.16)
     container-fg: oklch(0.9522 0.0070 124.45)
     container-fg-alt: oklch(0.8111 0.0267 118.99)
     container-fg-inverse: oklch(0.2982 0.0213 119.11)
     interactive-bg: oklch(0.2982 0.0213 119.11)
     interactive-bg-alt: oklch(0.2257 0.0152 119.03)
-    interactive-bg-alt2: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    interactive-bg-alt2: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
     interactive-bg-disabled: oklch(0.3738 0.0284 118.54)
     interactive-bg-hover: oklch(0.3738 0.0284 118.54)
     interactive-bg-active: oklch(0.6717 0.2205 37.86)
     interactive-bg-selected: oklch(0.6717 0.2205 37.86)
     interactive-bg-inverse: oklch(0.9522 0.0070 124.45)
-    interactive-border: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
-    interactive-border-alt: "color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
-    interactive-border-disabled: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    interactive-border: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    interactive-border-alt: "color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
+    interactive-border-disabled: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
     interactive-fg: oklch(0.9522 0.0070 124.45)
     interactive-fg-alt: oklch(0.7378 0.0385 119.16)
     interactive-fg-readonly: oklch(0.8111 0.0267 118.99)
@@ -204,9 +204,9 @@ colors:
     action-secondary-bg-active: oklch(0.4767 0.0377 119.25)
     action-secondary-bg-selected: oklch(0.4767 0.0377 119.25)
     action-secondary-bg-disabled: oklch(0.3738 0.0284 118.54)
-    action-secondary-border: "color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
+    action-secondary-border: "color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
     action-secondary-border-alt: oklch(0.6639 0.0492 118.51)
-    action-secondary-border-disabled: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    action-secondary-border-disabled: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
     action-secondary-border-inverse: oklch(0.2257 0.0152 119.03)
     action-secondary-fg-alt: oklch(0.9522 0.0070 124.45)
     action-secondary-fg-disabled: oklch(0.5744 0.0466 119.64)
@@ -221,9 +221,9 @@ colors:
     action-tertiary-bg-selected: oklch(0.3738 0.0284 118.54)
     action-tertiary-bg-disabled: oklch(0.2982 0.0213 119.11)
     action-tertiary-bg-inverse: oklch(0.2982 0.0213 119.11)
-    action-tertiary-border: "color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
-    action-tertiary-border-alt: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
-    action-tertiary-border-disabled: "color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    action-tertiary-border: "color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25))"
+    action-tertiary-border-alt: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
+    action-tertiary-border-disabled: "color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54))"
     action-tertiary-border-inverse: oklch(0.2257 0.0152 119.03)
     action-tertiary-fg-alt: oklch(0.9522 0.0070 124.45)
     action-tertiary-fg-disabled: oklch(0.5744 0.0466 119.64)
@@ -288,7 +288,7 @@ colors:
     important-fg-alt: oklch(0.9522 0.0070 124.45)
     important-fg-inverse: oklch(0.2898 0.1386 301.20)
     tooltip-bg: oklch(0.3738 0.0284 118.54)
-    overlay-bg: "color-mix(in oklch, oklch(0.2257 0.0152 119.03) 40%, black)"
+    overlay-bg: "color-mix(in oklab, oklch(0.2257 0.0152 119.03) 40%, black)"
     focus-ring: oklch(0.6717 0.2205 37.86)
     dataviz-1-main: oklch(0.6717 0.2205 37.86)
     dataviz-1-tint: oklch(0.4063 0.1389 34.11)

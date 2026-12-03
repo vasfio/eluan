@@ -47,7 +47,8 @@
   "files": [
     "dist",
     "bin",
-    "skills"
+    "skills",
+    "CHANGELOG.md"
   ],
   "sideEffects": [
     "**/*.css"

@@ -245,7 +245,7 @@ export function CustomerStories() {
           <CarouselContent>
             {stories.map((story, i) => (
               <CarouselItem key={story.id} basis="half" aria-label={`${i + 1} of ${stories.length}`}>
-                <Card elevation="none">
+                <Card>
                   <CardContent>
                     <figure style={{ margin: 0, paddingTop: "var(--spacing-2xl)", display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
                       <Typography variant="lead" as="blockquote">“{story.quote}”</Typography>
