@@ -1,13 +1,18 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
-export type CardElevation = "none" | "sm" | "md" | "lg"
+export type CardElevation = "auto" | "none" | "sm" | "md" | "lg"
 
 export interface CardProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Makes the card interactive — adds hover elevation + cursor pointer */
   clickable?: boolean
-  /** Elevation level controls shadow depth */
+  /**
+   * How the card separates from the page. `"auto"` (the default) is the
+   * look's flat surface: the surface fill and a hairline, no shadow.
+   * `"sm"`, `"md"` and `"lg"` raise it to elevation levels 1 to 3; `"none"`
+   * is an outline with a firmer border, for a drop zone or a placeholder.
+   */
   elevation?: CardElevation
 }
 
@@ -16,33 +21,37 @@ export type CardSectionProps = Omit<
   "className" | "style"
 >
 
-const shadows = {
-  sm: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-  md: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
-  lg: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-  xl: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
-}
-
 const styles = stylex.create({
   root: {
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--surface-radius)",
     borderStyle: "solid",
     borderWidth: 1,
     color: "var(--container-fg)",
+  },
+  // The elevation tokens draw the card's edge as a hairline ring, so a raised
+  // card drops its border colour (the width stays, to hold the layout).
+  raised: {
+    borderColor: "transparent",
+  },
+  // A card is a flat surface: the surface fill and a hairline, no shadow.
+  elevationAuto: {
+    backgroundColor: "var(--surface-bg)",
+    borderColor: "var(--surface-border)",
+    boxShadow: "var(--surface-shadow)",
   },
   elevationNone: {
     boxShadow: "none",
   },
   elevationSm: {
-    boxShadow: shadows.sm,
+    boxShadow: "var(--elevation-1)",
   },
   elevationMd: {
-    boxShadow: shadows.md,
+    boxShadow: "var(--elevation-2)",
   },
   elevationLg: {
-    boxShadow: shadows.lg,
+    boxShadow: "var(--elevation-3)",
   },
   clickable: {
     cursor: "pointer",
@@ -50,11 +59,11 @@ const styles = stylex.create({
     transitionProperty: "all",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     ":hover": {
-      boxShadow: shadows.xl,
+      boxShadow: "var(--elevation-3)",
       transform: "translateY(-1px)",
     },
     ":active": {
-      boxShadow: shadows.md,
+      boxShadow: "var(--elevation-2)",
       transform: "translateY(0)",
     },
   },
@@ -68,13 +77,14 @@ const styles = stylex.create({
     fontFamily: "var(--font-heading)",
     fontSize: "var(--font-size-xl)",
     fontWeight: 600,
-    letterSpacing: 0,
-    lineHeight: 1.375,
+    letterSpacing: "var(--letter-spacing-xl)",
+    lineHeight: "var(--line-height-xl)",
   },
   description: {
     color: "var(--interactive-fg-alt)",
     fontSize: "var(--font-size-sm)",
-    lineHeight: 1.625,
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
   },
   content: {
     paddingBlockEnd: "var(--spacing-2xl)",
@@ -89,19 +99,21 @@ const styles = stylex.create({
 })
 
 const elevationStyles = {
+  auto: styles.elevationAuto,
   none: styles.elevationNone,
   sm: styles.elevationSm,
   md: styles.elevationMd,
   lg: styles.elevationLg,
-} satisfies Record<CardElevation, stylex.StyleXStyles>
+} satisfies Record<CardElevation, stylex.StyleXStyles | null>
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ clickable = false, elevation = "sm", ...props }, ref) => (
+  ({ clickable = false, elevation = "auto", ...props }, ref) => (
     <div
       ref={ref}
       {...props}
       {...stylex.props(
         styles.root,
+        elevation !== "none" && elevation !== "auto" && styles.raised,
         elevationStyles[elevation],
         clickable && styles.clickable
       )}

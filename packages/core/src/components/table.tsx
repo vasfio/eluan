@@ -20,7 +20,8 @@ export type TableHeadProps = Omit<
   React.ThHTMLAttributes<HTMLTableCellElement>,
   "className" | "style"
 > & {
-  align?: "left" | "center"
+  /** `"right"` for a numeric column: use it on the heading and on every cell. */
+  align?: "left" | "center" | "right"
   highlighted?: boolean
   width?: "auto" | "feature"
 }
@@ -29,7 +30,8 @@ export type TableCellProps = Omit<
   React.TdHTMLAttributes<HTMLTableCellElement>,
   "className" | "style"
 > & {
-  align?: "left" | "center"
+  /** `"right"` for a numeric column: use it on the heading and on every cell. */
+  align?: "left" | "center" | "right"
   highlighted?: boolean
   weight?: "normal" | "medium"
 }
@@ -48,6 +50,10 @@ const styles = stylex.create({
   table: {
     captionSide: "bottom",
     fontSize: "var(--font-size-sm)",
+    // Digits of equal width, so figures line up down a column.
+    fontVariantNumeric: "tabular-nums",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
     width: "100%",
   },
   footer: {
@@ -68,14 +74,19 @@ const styles = stylex.create({
       backgroundColor: "var(--interactive-bg-hover)",
     },
     "[data-state=selected]": {
-      backgroundColor: "var(--interactive-bg-selected)",
-      color: "var(--interactive-fg-selected)",
+      backgroundColor: "var(--item-selected-bg)",
+      color: "var(--item-selected-fg)",
     },
   },
+  // Headings label the columns; a step smaller and shorter than the rows, so
+  // the data carries the table.
   head: {
     color: "var(--interactive-fg-alt)",
-    fontWeight: 500,
-    height: "var(--size-xl)",
+    fontSize: "var(--font-size-xs)",
+    fontWeight: 400,
+    height: "var(--size-lg)",
+    letterSpacing: "var(--letter-spacing-xs)",
+    lineHeight: "var(--line-height-xs)",
     paddingInline: "var(--spacing-md)",
     textAlign: "left",
     verticalAlign: "middle",
@@ -86,6 +97,9 @@ const styles = stylex.create({
   headCenter: {
     textAlign: "center",
   },
+  headRight: {
+    textAlign: "right",
+  },
   headFeature: {
     width: "12.5rem",
   },
@@ -93,7 +107,8 @@ const styles = stylex.create({
     backgroundColor: "var(--interactive-bg-alt2)",
   },
   cell: {
-    padding: "var(--spacing-md)",
+    paddingBlock: "var(--spacing-md)",
+    paddingInline: "var(--spacing-md)",
     verticalAlign: "middle",
     ":has([role=checkbox])": {
       paddingRight: 0,
@@ -101,6 +116,9 @@ const styles = stylex.create({
   },
   cellCenter: {
     textAlign: "center",
+  },
+  cellRight: {
+    textAlign: "right",
   },
   cellMedium: {
     fontWeight: 500,
@@ -179,6 +197,7 @@ const TableHead = React.forwardRef<
     {...stylex.props(
       styles.head,
       align === "center" && styles.headCenter,
+      align === "right" && styles.headRight,
       highlighted && styles.highlighted,
       width === "feature" && styles.headFeature
     )}
@@ -196,6 +215,7 @@ const TableCell = React.forwardRef<
     {...stylex.props(
       styles.cell,
       align === "center" && styles.cellCenter,
+      align === "right" && styles.cellRight,
       highlighted && styles.highlighted,
       weight === "medium" && styles.cellMedium
     )}

@@ -38,21 +38,21 @@ afterEach(() => {
 
 describe("built-in themes", () => {
   it("ships exactly one built-in theme", () => {
-    expect(themes).toEqual(["minimal"]);
+    expect(themes).toEqual(["eluan"]);
   });
 });
 
 describe("createTheme", () => {
-  it("extends minimal by default", () => {
+  it("extends eluan by default", () => {
     const acme = createTheme({ name: "acme", tokens: { "--action-primary-bg": "#4f46e5" } });
 
-    expect(acme.extends).toBe("minimal");
+    expect(acme.extends).toBe("eluan");
   });
 
   it("emits a data-theme-custom rule with the given tokens", () => {
     const acme = createTheme({
       name: "acme",
-      extends: "minimal",
+      extends: "eluan",
       tokens: { "--container-bg": "#fafafa", "--font-heading": '"Acme", serif' },
     });
 
@@ -89,15 +89,15 @@ describe("createTheme", () => {
 });
 
 describe("EluanProvider", () => {
-  it("defaults to the minimal theme", () => {
+  it("defaults to the eluan theme", () => {
     render(
       <EluanProvider persist={false}>
         <ThemeProbe />
       </EluanProvider>,
     );
 
-    expect(screen.getByTestId("theme")).toHaveTextContent("minimal");
-    expect(document.documentElement).toHaveAttribute("data-theme", "minimal");
+    expect(screen.getByTestId("theme")).toHaveTextContent("eluan");
+    expect(document.documentElement).toHaveAttribute("data-theme", "eluan");
   });
 
   it("activates a custom theme on top of its base theme", async () => {
@@ -112,7 +112,7 @@ describe("EluanProvider", () => {
     await userEvent.click(screen.getByRole("button", { name: "acme" }));
 
     expect(screen.getByTestId("theme")).toHaveTextContent("acme");
-    expect(document.documentElement).toHaveAttribute("data-theme", "minimal");
+    expect(document.documentElement).toHaveAttribute("data-theme", "eluan");
     expect(document.documentElement).toHaveAttribute("data-theme-custom", "acme");
   });
 
@@ -147,14 +147,14 @@ describe("EluanProvider", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "unknown" }));
 
-    expect(screen.getByTestId("theme")).toHaveTextContent("minimal");
+    expect(screen.getByTestId("theme")).toHaveTextContent("eluan");
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
 
   it("throws when a custom theme name collides with a built-in", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    const clash = createTheme({ name: "minimal", tokens: {} });
+    const clash = createTheme({ name: "eluan", tokens: {} });
 
     expect(() =>
       render(
@@ -193,6 +193,17 @@ describe("typeset axis", () => {
     expect(screen.getByTestId("typeset")).toHaveTextContent("large");
     expect(document.documentElement).toHaveAttribute("data-typeset", "large");
     expect(window.localStorage.getItem("eluan:typeset")).toBe("large");
+  });
+
+  it("pins the app typeset from defaultTypeset", () => {
+    render(
+      <EluanProvider persist={false} defaultTypeset="app">
+        <TypesetProbe />
+      </EluanProvider>,
+    );
+
+    expect(screen.getByTestId("typeset")).toHaveTextContent("app");
+    expect(document.documentElement).toHaveAttribute("data-typeset", "app");
   });
 
   it("clears both the attribute and storage when set back to auto", async () => {

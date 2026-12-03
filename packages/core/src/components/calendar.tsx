@@ -264,7 +264,7 @@ const styles = stylex.create({
     width: "100%",
   },
   weekday: {
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-alt)",
     flexBasis: "var(--size-md)",
     flexGrow: 1,
@@ -307,7 +307,7 @@ const styles = stylex.create({
     width: "100%",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
-      borderRadius: "var(--curves-lg)",
+      borderRadius: "var(--control-radius)",
     },
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -318,20 +318,20 @@ const styles = stylex.create({
   },
   rangeStart: {
     backgroundColor: "var(--interactive-bg-selected)",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-selected)",
   },
   rangeEnd: {
     backgroundColor: "var(--interactive-bg-selected)",
     borderBottomLeftRadius: 0,
-    borderBottomRightRadius: "var(--curves-lg)",
+    borderBottomRightRadius: "var(--control-radius)",
     borderTopLeftRadius: 0,
-    borderTopRightRadius: "var(--curves-lg)",
+    borderTopRightRadius: "var(--control-radius)",
     color: "var(--interactive-fg-selected)",
   },
   selected: {
     backgroundColor: "var(--interactive-bg-selected)",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-selected)",
   },
   today: {
@@ -364,8 +364,8 @@ const calendarStyles = `
   }
 }
 .eluan-calendar-day:has([aria-selected].day-range-end) {
-  border-bottom-right-radius: var(--curves-lg);
-  border-top-right-radius: var(--curves-lg);
+  border-bottom-right-radius: var(--control-radius);
+  border-top-right-radius: var(--control-radius);
 }
 .eluan-calendar-day:has([aria-selected].day-range-end) {
   border-bottom-left-radius: 0;
@@ -375,21 +375,21 @@ const calendarStyles = `
   background-color: var(--interactive-bg-alt2);
 }
 .eluan-calendar-day:first-child:has([aria-selected]) {
-  border-bottom-left-radius: var(--curves-lg);
-  border-top-left-radius: var(--curves-lg);
+  border-bottom-left-radius: var(--control-radius);
+  border-top-left-radius: var(--control-radius);
 }
 .eluan-calendar-day:last-child:has([aria-selected]) {
-  border-bottom-right-radius: var(--curves-lg);
-  border-top-right-radius: var(--curves-lg);
+  border-bottom-right-radius: var(--control-radius);
+  border-top-right-radius: var(--control-radius);
 }
 .eluan-calendar-day:focus-within {
   position: relative;
   z-index: 20;
 }
 [data-range-complete] .eluan-calendar-range-start {
-  border-bottom-left-radius: var(--curves-lg);
+  border-bottom-left-radius: var(--control-radius);
   border-bottom-right-radius: 0;
-  border-top-left-radius: var(--curves-lg);
+  border-top-left-radius: var(--control-radius);
   border-top-right-radius: 0;
 }
 .eluan-calendar-selected > button:hover {

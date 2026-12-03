@@ -30,7 +30,7 @@ const styles = stylex.create({
     borderRadius: "var(--curves-md)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-2)",
     color: "var(--container-fg)",
     fontSize: "var(--font-size-sm)",
     overflow: "hidden",

@@ -85,8 +85,8 @@ const styles = stylex.create({
     position: "fixed",
     zIndex: 50,
   },
+  // A banner is a square strip in every position, never a rounded card.
   positionInline: {
-    borderRadius: "var(--curves-sm)",
     position: "relative",
   },
   shrink: {
@@ -98,7 +98,7 @@ const styles = stylex.create({
   dismissButton: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-xs)",
+    borderRadius: "var(--control-radius)",
     color: "inherit",
     cursor: "pointer",
     flexShrink: 0,

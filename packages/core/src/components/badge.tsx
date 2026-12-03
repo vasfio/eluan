@@ -29,7 +29,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1,
     display: "inline-flex",
-    fontWeight: 400,
+    fontWeight: 500,
     transitionDuration: "150ms",
     transitionProperty: "color, background-color, border-color",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
@@ -60,7 +60,7 @@ const styles = stylex.create({
   },
   variantOutline: {
     backgroundColor: "transparent",
-    borderColor: "var(--container-border)",
+    borderColor: "var(--container-border-alt)",
     color: "var(--container-fg-alt)",
   },
   variantPositive: {
@@ -84,11 +84,13 @@ const styles = stylex.create({
     color: "var(--important-fg)",
   },
   sizeDefault: {
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     fontSize: "var(--font-size-xs)",
     gap: "var(--spacing-xs)",
+    letterSpacing: "var(--letter-spacing-xs)",
+    lineHeight: "var(--line-height-xs)",
     paddingBlock: "var(--spacing-xxs)",
-    paddingInline: "var(--spacing-xs)",
+    paddingInline: "var(--spacing-sm)",
   },
   sizeMicrodot: {
     borderRadius: "var(--radius-radius-full)",
@@ -101,7 +103,7 @@ const styles = stylex.create({
   removeButton: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-xl)",
+    borderRadius: "var(--control-radius)",
     color: "inherit",
     cursor: "pointer",
     marginLeft: "var(--spacing-xxs)",

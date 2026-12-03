@@ -304,11 +304,12 @@ RichText.displayName = "RichText"
 
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
+    borderRadius: "var(--control-radius-multiline)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-field-shadow)",
     overflow: "hidden",
   },
   rootDisabled: {

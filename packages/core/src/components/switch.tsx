@@ -10,8 +10,10 @@ export type SwitchProps = Omit<
 const styles = stylex.create({
   root: {
     alignItems: "center",
-    borderStyle: "solid",
-    borderWidth: 2,
+    borderWidth: 0,
+    // A sunken track. The padding is the gap around the thumb.
+    boxShadow: "var(--control-well-shadow)",
+    padding: 2,
     cursor: "pointer",
     display: "inline-flex",
     flexShrink: 0,
@@ -29,20 +31,20 @@ const styles = stylex.create({
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
+      boxShadow: "none",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
     },
     "[data-state=checked]": {
       backgroundColor: "var(--interactive-bg-selected)",
-      borderColor: "var(--interactive-bg-selected)",
     },
     "[data-state=unchecked]": {
-      backgroundColor: "var(--interactive-border-alt)",
-      borderColor: "var(--interactive-border-alt)",
+      backgroundColor: "var(--control-well-bg)",
     },
   },
   thumb: {
-    backgroundColor: "var(--interactive-bg)",
+    backgroundColor: "var(--control-thumb-bg)",
+    boxShadow: "var(--control-thumb-shadow)",
     borderRadius: "var(--radius-radius-full)",
     display: "block",
     height: "var(--size-xxs)",

@@ -21,11 +21,14 @@ const styles = stylex.create({
   },
   controlButton: {
     alignItems: "center",
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-border-alt)",
+    // The steppers are the ends of the field: one recessed capsule, not two
+    // buttons beside an input.
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
     borderStyle: "solid",
     borderWidth: 1,
-    color: "var(--interactive-fg)",
+    boxShadow: "var(--control-field-shadow)",
+    color: "var(--interactive-fg-alt)",
     display: "flex",
     height: "var(--size-lg)",
     justifyContent: "center",
@@ -35,12 +38,11 @@ const styles = stylex.create({
     width: "var(--size-lg)",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
+      color: "var(--interactive-fg)",
     },
-    // Disabled steppers behave like disabled ghost buttons: transparent
-    // surface, disabled foreground, and no hover — pointerEvents:none keeps
-    // the :hover rule above from ever matching a disabled stepper.
+    // A disabled stepper keeps the field's fill and dims its icon.
+    // pointerEvents:none keeps the :hover rule above from matching it.
     ":disabled": {
-      backgroundColor: "transparent",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
       pointerEvents: "none",
@@ -48,13 +50,13 @@ const styles = stylex.create({
   },
   decrementButton: {
     borderRightWidth: 0,
-    borderTopLeftRadius: "var(--curves-md)",
-    borderBottomLeftRadius: "var(--curves-md)",
+    borderTopLeftRadius: "var(--control-radius)",
+    borderBottomLeftRadius: "var(--control-radius)",
   },
   incrementButton: {
     borderLeftWidth: 0,
-    borderTopRightRadius: "var(--curves-md)",
-    borderBottomRightRadius: "var(--curves-md)",
+    borderTopRightRadius: "var(--control-radius)",
+    borderBottomRightRadius: "var(--control-radius)",
   },
   icon: {
     height: "var(--size-xxs)",

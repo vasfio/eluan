@@ -15,9 +15,9 @@ if (import.meta.env.DEV) {
   void import("virtual:stylex:runtime")
 }
 
-// `minimal` is the only built-in theme, so there is no theme toolbar —
+// `eluan` is the only built-in theme, so there is no theme toolbar —
 // stories always render on it. Consumer themes come from createTheme().
-const ELUAN_THEME: Theme = "minimal"
+const ELUAN_THEME: Theme = "eluan"
 
 type EluanGlobals = {
   curves: CurveScale
@@ -39,7 +39,7 @@ type EluanStorybookFrameProps = {
 }
 
 const initialGlobals = {
-  eluanCurves: "slight",
+  eluanCurves: "sweeping",
   eluanMode: "light",
   eluanSpacing: "standard",
 } satisfies Preview["initialGlobals"]
@@ -102,7 +102,7 @@ function oneOf<T extends readonly string[]>(value: unknown, allowed: T, fallback
 
 function readGlobals(globals: Record<string, unknown>): EluanGlobals {
   return {
-    curves: oneOf(globals.eluanCurves ?? globals.curves, curveScales, "slight"),
+    curves: oneOf(globals.eluanCurves ?? globals.curves, curveScales, "sweeping"),
     mode: oneOf(globals.eluanMode ?? globals.mode, modes, "light"),
     spacing: oneOf(globals.eluanSpacing ?? globals.spacing, spacingScales, "standard"),
   }
@@ -123,7 +123,7 @@ function EluanStorybookFrame({ Story, context, padded }: EluanStorybookFrameProp
     applyThemeAttributes(document.documentElement, globals)
     applyThemeAttributes(document.body, globals)
     document.documentElement.style.colorScheme = globals.mode === "dark" ? "dark" : "light"
-    document.body.style.backgroundColor = "var(--container-bg)"
+    document.body.style.backgroundColor = "var(--shell-ground)"
     document.body.style.color = "var(--container-fg)"
   }, [globals.curves, globals.mode, globals.spacing])
 
@@ -134,6 +134,7 @@ function EluanStorybookFrame({ Story, context, padded }: EluanStorybookFrameProp
       defaultMode={globals.mode}
       defaultSpacing={globals.spacing}
       defaultTheme={ELUAN_THEME}
+      defaultTypeset="app"
       followSystemMode={false}
       persist={false}
       target="html"
@@ -141,7 +142,7 @@ function EluanStorybookFrame({ Story, context, padded }: EluanStorybookFrameProp
       <div
         data-eluan-storybook-root=""
         style={{
-          backgroundColor: "var(--container-bg)",
+          backgroundColor: "var(--shell-ground)",
           color: "var(--container-fg)",
           fontFamily: "var(--font-body)",
           minHeight: "100vh",

@@ -10,7 +10,7 @@ const Toast = ({ ...props }: ToastProps) => {
       className="eluan-toaster"
       style={
         {
-          "--border-radius": "var(--curves-md)",
+          "--border-radius": "var(--curves-lg)",
         } as React.CSSProperties
       }
       toastOptions={{

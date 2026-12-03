@@ -65,7 +65,7 @@ const CommandScaleContext = React.createContext<CommandScale>("default")
 const styles = stylex.create({
   command: {
     backgroundColor: "var(--container-bg)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--curves-lg)",
     color: "var(--container-fg)",
     display: "flex",
     flexDirection: "column",
@@ -81,7 +81,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: 1,
     boxShadow:
-      "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+      "var(--elevation-3)",
   },
   srOnly: {
     borderWidth: 0,
@@ -157,7 +157,7 @@ const styles = stylex.create({
   },
   item: {
     alignItems: "center",
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--curves-md)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -173,8 +173,8 @@ const styles = stylex.create({
       pointerEvents: "none",
     },
     "[data-selected=true]": {
-      backgroundColor: "var(--interactive-bg-selected)",
-      color: "var(--interactive-fg-selected)",
+      backgroundColor: "var(--interactive-bg-hover)",
+      color: "var(--interactive-fg)",
     },
   },
   itemDialog: {

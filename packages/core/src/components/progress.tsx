@@ -29,7 +29,8 @@ Progress.displayName = ProgressPrimitive.Root.displayName
 
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--container-border)",
+    backgroundColor: "var(--control-well-bg)",
+    boxShadow: "var(--control-well-shadow)",
     borderRadius: "var(--radius-radius-full)",
     height: "var(--spacing-sm)",
     overflow: "hidden",

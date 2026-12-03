@@ -34,26 +34,27 @@ const styles = stylex.create({
     gap: "var(--spacing-sm)",
   },
   input: {
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-border-alt)",
+    backgroundColor: "var(--control-field-bg)",
+    borderColor: "var(--control-field-border)",
+    // One character per cell: a rounded square, not a capsule, which at this
+    // width would be an upright oval.
     borderRadius: "var(--curves-md)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--control-field-shadow)",
     fontSize: "var(--font-size-lg)",
     fontWeight: 600,
     height: "var(--size-xl)",
     letterSpacing: "0.1em",
     textAlign: "center",
     transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
+    transitionProperty: "color, background-color, border-color, box-shadow",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
     ":focus-visible": {
-      borderColor: "var(--focus-ring)",
-      outlineColor: "var(--focus-ring)",
-      outlineOffset: "1px",
-      outlineStyle: "solid",
-      outlineWidth: "1px",
+      borderColor: "var(--control-focus-border)",
+      boxShadow: "var(--control-focus-ring)",
+      outlineStyle: "none",
     },
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
@@ -62,7 +63,7 @@ const styles = stylex.create({
     },
   },
   inputFilled: {
-    backgroundColor: "var(--interactive-bg-alt)",
+    backgroundColor: "var(--control-field-bg)",
   },
   divider: {
     alignItems: "center",
@@ -95,12 +96,12 @@ const styles = stylex.create({
     ":first-child": {
       borderLeftStyle: "solid",
       borderLeftWidth: 1,
-      borderTopLeftRadius: "var(--curves-md)",
-      borderBottomLeftRadius: "var(--curves-md)",
+      borderTopLeftRadius: "var(--control-radius)",
+      borderBottomLeftRadius: "var(--control-radius)",
     },
     ":last-child": {
-      borderTopRightRadius: "var(--curves-md)",
-      borderBottomRightRadius: "var(--curves-md)",
+      borderTopRightRadius: "var(--control-radius)",
+      borderBottomRightRadius: "var(--control-radius)",
     },
   },
   slotActive: {

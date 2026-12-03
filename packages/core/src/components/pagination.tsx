@@ -194,7 +194,7 @@ const paginationLinkStyles = stylex.create({
     borderWidth: 0,
     borderStyle: "solid",
     borderColor: "transparent",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     boxSizing: "border-box",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
@@ -214,10 +214,10 @@ const paginationLinkStyles = stylex.create({
     },
   },
   active: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    borderColor: "var(--interactive-bg-selected)",
+    backgroundColor: "var(--item-selected-bg)",
+    borderColor: "var(--item-selected-bg)",
     borderWidth: 1,
-    color: "var(--interactive-fg-selected)",
+    color: "var(--item-selected-fg)",
   },
   inactive: {
     backgroundColor: "transparent",
@@ -237,13 +237,13 @@ const paginationLinkStyles = stylex.create({
     paddingInline: "var(--spacing-md)",
   },
   sizeSm: {
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     fontSize: "var(--font-size-xs)",
     height: "var(--size-md)",
     paddingInline: "var(--spacing-sm)",
   },
   sizeLg: {
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     fontSize: "var(--font-size-base)",
     height: "var(--size-xl)",
     paddingInline: "var(--spacing-xl)",

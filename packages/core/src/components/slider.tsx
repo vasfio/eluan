@@ -17,7 +17,8 @@ const styles = stylex.create({
     width: "100%",
   },
   track: {
-    backgroundColor: "var(--interactive-bg-alt)",
+    backgroundColor: "var(--control-well-bg)",
+    boxShadow: "var(--control-well-shadow)",
     borderRadius: "var(--radius-radius-full)",
     flexGrow: 1,
     height: "calc(var(--spacing-xs) + var(--spacing-xxs))",
@@ -34,18 +35,17 @@ const styles = stylex.create({
     },
   },
   thumb: {
-    backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-bg-selected)",
-    /* Rounded-rect fader cap; tracks the curves axis in both themes */
-    borderRadius: "var(--curves-md)",
-    borderStyle: "solid",
-    borderWidth: 1,
+    /* A raised round knob; the elevation token draws its edge. */
+    backgroundColor: "var(--control-thumb-bg)",
+    borderRadius: "var(--control-radius)",
+    borderWidth: 0,
+    boxShadow: "var(--control-thumb-shadow)",
     display: "block",
-    height: "var(--size-xxs)",
+    height: "var(--size-xs)",
     transitionDuration: "150ms",
     transitionProperty: "color, background-color, border-color",
     transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    width: "var(--size-xxs)",
+    width: "var(--size-xs)",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
@@ -54,7 +54,7 @@ const styles = stylex.create({
     },
     "[data-disabled]": {
       backgroundColor: "var(--interactive-bg-disabled)",
-      borderColor: "var(--interactive-fg-disabled)",
+      boxShadow: "none",
       pointerEvents: "none",
     },
   },

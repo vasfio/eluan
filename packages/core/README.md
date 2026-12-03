@@ -24,7 +24,7 @@ import { Button, EluanProvider } from "@eluan/core"
 
 export default function App() {
   return (
-    <EluanProvider defaultTheme="minimal">
+    <EluanProvider defaultTheme="eluan">
       <Button>Hello</Button>
     </EluanProvider>
   )
@@ -41,6 +41,8 @@ import { Button } from "@eluan/core/button"
 
 See the [theming guide](https://github.com/vasfio/eluan/blob/main/docs/theming.md) for `EluanProvider` setup, `useEluanTheme()`, and how to define a custom theme via `createTheme()`.
 
+`eluan` is the only built-in theme and the default: concrete greys with blaze orange as the accent. A custom theme changes colour and fonts only. The look (flat cards on a paper ground, raised capsule controls, one lit primary button, recessed fields) is the same in every theme.
+
 The provider drives five independent axes — `theme`, `mode`, `spacing`, `curves`, and `typeset` — and re-exports the token helpers so you don't need a second import:
 
 ```tsx
@@ -48,6 +50,8 @@ import { useEluanTheme, typeset, resolveTypesetSize } from "@eluan/core"
 
 const { mode, setMode, typeset: pin, setTypeset } = useEluanTheme()
 ```
+
+The defaults are `defaultTheme="eluan"`, `defaultSpacing="standard"`, `defaultCurves="sweeping"` and `defaultTypeset="auto"`; the mode follows the OS until you set one. `spacing` changes spacing and control sizes, not text size. `curves` rounds surfaces (cards, tables, dialogs); controls are always capsules. `typeset` is `"auto"` (fluid), `"app"` (a whole-pixel scale for app screens) or `"small"` / `"medium"` / `"large"` (one column of the fluid scale).
 
 ## Typography
 
@@ -61,7 +65,7 @@ import { Typography } from "@eluan/core"
 <Typography variant="caption" tone="muted">Footnote</Typography>
 ```
 
-See [the typeset axis](https://github.com/vasfio/eluan/blob/main/docs/theming.md#the-typeset-axis) for the step table and the `data-typeset` pinning attribute.
+See [the typeset axis](https://github.com/vasfio/eluan/blob/main/docs/theming.md#the-typeset-axis) for the step table and the `data-typeset` pinning attribute, including `app`, the whole-pixel scale for app screens.
 
 ## Layout
 
@@ -72,7 +76,7 @@ import { Button, Grid, Row, Stack, Typography } from "@eluan/core"
 
 <Stack as="main" gap="2xl" pad="xl">
   <Row justify="between">
-    <Typography variant="title" as="h1">Dashboard</Typography>
+    <Typography variant="title" size="xl" as="h1">Dashboard</Typography>
     <Button>New project</Button>
   </Row>
   <Grid cols={{ base: 1, m: 2, l: 4 }} gap="lg">{cards}</Grid>
@@ -83,16 +87,18 @@ The same primitives hold a child's size (`shrink={false}`), fill a height (`heig
 
 ## Using Eluan with agents
 
-The package ships an agent skill in `skills/eluan`: guidance that tells coding agents which component to use for a task, the rules each one follows, and which tokens to use. Install it for Claude Code:
+`@eluan/core` ships an agent skill: guidance that tells coding agents which component to use for a task, how to lay out an app screen or a content page, the rules each component follows, and which tokens to use. Install it into your project:
 
 ```bash
-cp -r node_modules/@eluan/core/skills/eluan .claude/skills/eluan
+npx @eluan/core skill install        # add --app for an app of dashboards, tables and settings
 ```
 
-For other agents, add one line to `AGENTS.md` (or `CLAUDE.md`):
+That copies the skill to `.claude/skills/eluan` and adds a short block to `CLAUDE.md` (and to `AGENTS.md` if you keep one) telling agents to read it before they touch interface code. Commit both: a skill that only sits in `node_modules` is never read. Run the command again after upgrading `@eluan/core`; `npx @eluan/core skill status` says whether the installed copy is current.
 
-```md
-Before writing UI, read `.claude/skills/eluan/SKILL.md` and follow it.
+Check interface code against the rules a pattern match can prove (raw values, `className` on Eluan components, arithmetic on tokens, hand-sized icons, and with `--app` the app-screen type ramp):
+
+```bash
+npx @eluan/core check src
 ```
 
 ## What's included

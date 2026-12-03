@@ -51,15 +51,16 @@
  * ============================================ */
 
 [data-sonner-toaster] [data-sonner-toast] {
-  background-color: var(--container-bg-alt) !important;
+  /* A floating surface, like a popover or a menu */
+  background-color: var(--container-bg) !important;
   color: var(--container-fg) !important;
-  border-color: var(--container-border-alt) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  border-color: var(--container-border) !important;
+  box-shadow: var(--elevation-3) !important;
 }
 
 [data-sonner-toaster].eluan-toaster [data-sonner-toast].eluan-toast {
   gap: var(--spacing-sm) !important;
-  border-radius: var(--curves-md) !important;
+  border-radius: var(--curves-lg) !important;
   padding: var(--spacing-md) !important;
   font-family: var(--font-body) !important;
   font-size: var(--font-size-sm) !important;
@@ -82,7 +83,7 @@
 }
 
 [data-sonner-toaster].eluan-toaster .eluan-toast-action {
-  border-radius: var(--curves-sm) !important;
+  border-radius: var(--control-radius) !important;
   background-color: var(--action-primary-bg) !important;
   color: var(--action-primary-fg) !important;
   font-family: var(--font-body) !important;
@@ -90,9 +91,9 @@
 }
 
 [data-sonner-toaster].eluan-toaster .eluan-toast-cancel {
-  border-radius: var(--curves-sm) !important;
-  background-color: var(--action-tertiary-bg) !important;
-  color: var(--action-tertiary-fg) !important;
+  border-radius: var(--control-radius) !important;
+  background-color: var(--action-neutral-bg) !important;
+  color: var(--action-neutral-fg) !important;
   font-family: var(--font-body) !important;
 }
 
@@ -405,6 +406,12 @@ code[class*="language-"] .token.italic {
   }
   body {
     font-weight: 400;
+    /* Greyscale smoothing draws thinner, more even stems than the subpixel
+     * default on macOS; optical sizing picks Inter's display or text cut
+     * from the font size. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
   }
   h1, h2, h3, h4, h5, h6 {
     font-weight: 500;

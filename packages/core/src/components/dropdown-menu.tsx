@@ -78,7 +78,7 @@ export type DropdownMenuShortcutProps = Omit<
 const styles = stylex.create({
   itemBase: {
     alignItems: "center",
-    borderRadius: "calc(var(--curves-md) - var(--spacing-xs))",
+    borderRadius: "var(--curves-md)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -124,10 +124,10 @@ const styles = stylex.create({
   content: {
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--curves-lg)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-3)",
     color: "var(--container-fg)",
     minWidth: "8rem",
     overflow: "hidden",
@@ -148,7 +148,7 @@ const styles = stylex.create({
     },
   },
   subContent: {
-    boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+    boxShadow: "var(--elevation-4)",
   },
   checkboxItem: {
     justifyContent: "space-between",

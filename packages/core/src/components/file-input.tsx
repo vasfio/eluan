@@ -391,7 +391,7 @@ const styles = stylex.create({
   },
   dropzone: {
     alignItems: "center",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--surface-radius)",
     borderStyle: "dashed",
     borderWidth: 2,
     cursor: "pointer",
@@ -490,7 +490,7 @@ const styles = stylex.create({
   removeButton: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--curves-sm)",
+    borderRadius: "var(--control-radius)",
     cursor: "pointer",
     padding: "var(--spacing-xs)",
     ":hover": {
@@ -509,7 +509,7 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: "var(--interactive-bg)",
     borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--control-radius)",
     borderStyle: "solid",
     borderWidth: 1,
     cursor: "pointer",
