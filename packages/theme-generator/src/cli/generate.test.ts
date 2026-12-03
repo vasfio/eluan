@@ -183,19 +183,35 @@ describe('CLI: generate command', () => {
     const { exitCode } = run(['generate', '--accent', '#FF4A2C', '--name', 'ember', '--out', outDir]);
     expect(exitCode).toBe(0);
     const semantic = JSON.parse(readFileSync(join(outDir, 'semantic.json'), 'utf8'));
-    expect(semantic['container-bg'].dim.$ref).toBe('neutral.100');
+    expect(semantic['container-bg'].dim.$ref).toBe('neutral.50/100@50');
+    expect(semantic['container-bg'].inherit).toBe(true);
+    expect(semantic['destructive-fg'].dim.$ref).toBe('error.800');
     expect(readFileSync(join(outDir, 'theme.css'), 'utf8')).toContain('[data-theme="ember"][data-mode="dim"]');
     expect(readFileSync(join(outDir, 'preview.html'), 'utf8')).toContain('container-fg (dim)');
   });
 
-  it('accepts --dim-chroma and --dim-warmth', () => {
-    const { exitCode } = run([
-      'generate', '--accent', '#FF4A2C', '--dim-chroma', '0.9', '--dim-warmth', '0', '--out', outDir,
-    ]);
+  it('accepts --dim-chroma', () => {
+    const { exitCode } = run(['generate', '--accent', '#FF4A2C', '--dim-chroma', '0.9', '--out', outDir]);
     expect(exitCode).toBe(0);
-    const report = readFileSync(join(outDir, 'report.md'), 'utf8');
-    expect(report).toContain('**Dim chroma:** 0.9');
-    expect(report).toContain('**Dim warmth:** 0');
+    expect(readFileSync(join(outDir, 'report.md'), 'utf8')).toContain('**Dim chroma:** 0.9');
+  });
+
+  it('ignores the removed --dim-warmth instead of failing', () => {
+    const { exitCode } = run(['generate', '--accent', '#FF4A2C', '--dim-warmth', '0', '--out', outDir]);
+    expect(exitCode).toBe(0);
+    expect(readFileSync(join(outDir, 'report.md'), 'utf8')).not.toContain('Dim warmth');
+  });
+
+  it('writes the grey ramp and the accent into create-theme.json, and leaves grey tokens out', () => {
+    const { exitCode } = run(['generate', '--accent', '#FF5100', '--neutral', '#909876', '--name', 'ember', '--out', outDir]);
+    expect(exitCode).toBe(0);
+    const options = JSON.parse(readFileSync(join(outDir, 'create-theme.json'), 'utf8'));
+    expect(options.tokens['--color-neutral-0']).toBe('#ffffff');
+    expect(options.tokens['--color-neutral-500']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(options.tokens['--action-primary-bg']).toBe('#ff5100');
+    expect(options.modes.dark['--action-primary-bg']).toBe('#ff5100');
+    expect(options.tokens['--container-bg']).toBeUndefined();
+    expect(readFileSync(join(outDir, 'report.md'), 'utf8')).toContain('## Primary action text');
   });
 
   it('exits 1 for a dim chroma out of range', () => {
@@ -220,5 +236,37 @@ describe('CLI: generate command', () => {
   it('exits 1 for unknown command', () => {
     const { exitCode } = run(['unknown']);
     expect(exitCode).toBe(1);
+  });
+});
+
+describe('CLI: --neutral and --neutral-tint', () => {
+  let outDir: string;
+
+  beforeEach(() => {
+    outDir = join(tmpdir(), `eluan-test-neutral-${Date.now()}`);
+  });
+
+  afterEach(() => {
+    rmSync(outDir, { recursive: true, force: true });
+  });
+
+  const neutral500 = () =>
+    JSON.parse(readFileSync(join(outDir, 'primitives.json'), 'utf-8')).neutral['500'].$value as string;
+
+  it('tints the greys toward --neutral', () => {
+    const base = run(['generate', '--accent', '#FF5100', '--out', outDir]);
+    expect(base.exitCode).toBe(0);
+    const plain = neutral500();
+
+    const { stdout, exitCode } = run(['generate', '--accent', '#FF5100', '--neutral', '#909876', '--neutral-tint', '0.8', '--out', outDir]);
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('Neutral: #909876');
+    expect(neutral500()).not.toBe(plain);
+  });
+
+  it('rejects a tint outside 0 to 1', () => {
+    const { stdout, exitCode } = run(['generate', '--accent', '#FF5100', '--neutral-tint', '2', '--out', outDir]);
+    expect(exitCode).toBe(1);
+    expect(stdout).toContain('neutralTint');
   });
 });

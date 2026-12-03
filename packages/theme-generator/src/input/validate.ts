@@ -1,5 +1,6 @@
 import { converter } from 'culori';
 import type { AccentClassification, ValidatedAccent, Oklch } from '../types.js';
+import { ANCHOR_LIGHTNESS_RANGE } from '../color/curves.js';
 
 const toOklch = converter('oklch');
 
@@ -113,7 +114,16 @@ export function validateAccents(inputs: string[]): ValidationResult {
     if (classification === 'extreme-lightness') {
       warnings.push({
         value: hex,
-        message: `"${hex}" has extreme lightness (L=${oklch.l.toFixed(3)}). Only hue and chroma will be used; lightness follows the standard curve.`,
+        message: `"${hex}" has extreme lightness (L=${oklch.l.toFixed(3)}). Only hue and chroma will be used; the ramp is centred on the nearest usable lightness.`,
+      });
+    }
+
+    if (classification === 'normal' && (oklch.l < ANCHOR_LIGHTNESS_RANGE.min || oklch.l > ANCHOR_LIGHTNESS_RANGE.max)) {
+      const which = oklch.l > ANCHOR_LIGHTNESS_RANGE.max ? 'lighter' : 'darker';
+      const limit = oklch.l > ANCHOR_LIGHTNESS_RANGE.max ? ANCHOR_LIGHTNESS_RANGE.max : ANCHOR_LIGHTNESS_RANGE.min;
+      warnings.push({
+        value: hex,
+        message: `"${hex}" is ${which} (L=${oklch.l.toFixed(3)}) than a ramp can centre on. Step 500, the primary action's fill, uses its hue and chroma at L=${limit}.`,
       });
     }
 
@@ -123,4 +133,15 @@ export function validateAccents(inputs: string[]): ValidationResult {
   warnings.push(...detectNearDuplicates(accents));
 
   return { accents, warnings };
+}
+
+/** Parses the colour the greys are tinted toward. Its lightness is not used. */
+export function validateNeutral(input: string): Oklch {
+  const { hex } = normalizeHex(input);
+  const parsed = toOklch(hex);
+  if (!parsed) {
+    throw new Error(`Failed to parse neutral color "${hex}" to OKLCH.`);
+  }
+  // A grey has no hue of its own; 0 is harmless at zero chroma
+  return { mode: 'oklch', l: parsed.l, c: parsed.c, h: parsed.h ?? 0 };
 }

@@ -5,26 +5,39 @@ import type {
   ScaleName,
   ScaleStepValue,
   SemanticMap,
-  TokenRef,
 } from '../types.js';
-import { modeRef } from '../tokens/semanticMap.js';
+import { buildSemanticMap, modeRef } from '../tokens/semanticMap.js';
+import { resolveHex } from '../tokens/refs.js';
 
 const SCALE_STEPS: ScaleStepValue[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const MODES: Mode[] = ['light', 'dim', 'dark'];
 
-function resolveHex(ref: TokenRef, primitives: PrimitiveTokens): string {
-  if (ref === 'white') return '#ffffff';
-  if (ref === 'black') return '#000000';
-  const [scaleName, stepStr] = ref.split('.') as [ScaleName, string];
-  const step = Number(stepStr) as ScaleStepValue;
-  const scale = primitives[scaleName];
-  if (!scale) {
-    throw new Error(`Invalid token reference "${ref}": unknown scale "${scaleName}".`);
-  }
-  const entry = scale[step];
-  if (!entry) {
-    throw new Error(`Invalid token reference "${ref}": scale "${scaleName}" has no step ${stepStr}.`);
-  }
-  return entry.hex;
+/**
+ * The tokens a generated theme states. The base theme derives every grey
+ * token from the ramp, so those are left to it, except one a contrast
+ * correction has moved: that one is stated, and in every mode, because the
+ * theme's light block applies in all three.
+ */
+export function emittedTokens(map: SemanticMap): string[] {
+  const base = buildSemanticMap();
+  return Object.keys(map).filter((token) => {
+    const entry = map[token];
+    if (!entry.inherit) return true;
+    const original = base[token];
+    return !original || MODES.some((mode) => modeRef(entry, mode) !== modeRef(original, mode));
+  });
+}
+
+/**
+ * The grey ramp as `--color-neutral-*`, the one thing every mode's surfaces,
+ * text and borders are built from. Step 0 is white.
+ */
+export function compileNeutralRamp(primitives: PrimitiveTokens): Record<string, string> {
+  const neutral = primitives.neutral;
+  if (!neutral) throw new Error('Neutral scale is required');
+  const ramp: Record<string, string> = { '--color-neutral-0': '#ffffff' };
+  for (const step of SCALE_STEPS) ramp[`--color-neutral-${step}`] = neutral[step].hex;
+  return ramp;
 }
 
 function scaleToW3C(name: string, scale: Scale): Record<string, unknown> {
@@ -78,6 +91,7 @@ export function compileSemanticJSON(
         $ref: entry.dark,
       },
       role: entry.role,
+      ...(entry.inherit ? { inherit: true } : {}),
       ...(entry.contrastAgainst ? { contrastAgainst: entry.contrastAgainst } : {}),
       ...(entry.minContrast ? { minContrast: entry.minContrast } : {}),
       ...(entry.allowBelowDefault ? { allowBelowDefault: true } : {}),
@@ -108,6 +122,7 @@ export function compilePrimitivesCSS(
   for (const [name, scale] of Object.entries(primitives)) {
     if (!scale) continue;
     blocks.push(`\n  /* ${name} */`);
+    if (name === 'neutral') blocks.push(`  --color-neutral-0: #ffffff;`);
     blocks.push(compilePrimitiveCSSBlock(name, scale, name));
   }
 
@@ -121,21 +136,6 @@ const PALETTE_STEPS: Record<Mode, PaletteSteps> = {
   light: { main: 500, background: 50, tint: 100, foreground: 700, shade: 800 },
   dim: { main: 600, background: 100, tint: 200, foreground: 800, shade: 900 },
   dark: { main: 400, background: 950, tint: 900, foreground: 200, shade: 300 },
-};
-
-const NEUTRAL_STEPS: Record<Mode, { bg: Record<string, ScaleStepValue>; fg: Record<string, ScaleStepValue> }> = {
-  light: {
-    bg: { primary: 50, secondary: 100, tertiary: 200, quaternary: 300, quinary: 400 },
-    fg: { primary: 950, secondary: 800, tertiary: 600, quaternary: 500, quinary: 400 },
-  },
-  dim: {
-    bg: { primary: 100, secondary: 200, tertiary: 300, quaternary: 400, quinary: 500 },
-    fg: { primary: 950, secondary: 900, tertiary: 700, quaternary: 600, quinary: 500 },
-  },
-  dark: {
-    bg: { primary: 800, secondary: 900, tertiary: 950, quaternary: 700, quinary: 600 },
-    fg: { primary: 50, secondary: 100, tertiary: 200, quaternary: 300, quinary: 400 },
-  },
 };
 
 const MODE_LABELS: Record<Mode, string> = { light: 'Light', dim: 'Dim', dark: 'Dark' };
@@ -165,24 +165,20 @@ export function compileModeCSS(
   themeName: string
 ): string {
   const lines: string[] = [];
-  const neutral = primitives.neutral;
-  if (!neutral) throw new Error('Neutral scale is required');
+  if (!primitives.neutral) throw new Error('Neutral scale is required');
 
-  const { bg: bgSteps, fg: fgSteps } = NEUTRAL_STEPS[mode];
-  // The semantic map's entries win when present, so this matches css.theme
-  // and the custom theme even after a contrast correction moves one.
-  const ramp = (token: string, step: ScaleStepValue) =>
-    map[token] ? resolveHex(modeRef(map[token], mode), primitives) : neutral[step].hex;
-
-  lines.push(`  /* Backgrounds */`);
-  for (const [level, step] of Object.entries(bgSteps)) {
-    lines.push(`  --backgrounds-${level}: ${ramp(`backgrounds-${level}`, step)};`);
-  }
-
-  lines.push(`\n  /* Foregrounds */`);
-  for (const [level, step] of Object.entries(fgSteps)) {
-    lines.push(`  --foregrounds-${level}: ${ramp(`foregrounds-${level}`, step)};`);
-  }
+  // Resolved from the semantic map, so the values match css.theme and the
+  // custom theme even after a contrast correction moves one.
+  const group = (title: string, prefix: string) => {
+    lines.push(`${lines.length ? '\n' : ''}  /* ${title} */`);
+    for (const [token, entry] of Object.entries(map)) {
+      if (!token.startsWith(prefix)) continue;
+      lines.push(`  --${token}: ${resolveHex(modeRef(entry, mode), primitives)};`);
+    }
+  };
+  group('Backgrounds', 'backgrounds-');
+  group('Foregrounds', 'foregrounds-');
+  group('Borders', 'borders-');
 
   const paletteScales: [ScaleName, string][] = [
     ['primary', 'accent'],
@@ -217,11 +213,23 @@ export function compileThemeCSS(
   lines.push(`/* Input hash: ${inputHash} */`);
   lines.push(`/* Theme: ${themeName} */`);
 
+  // The ramp, on a selector that outranks the base theme's, so every mode's
+  // surfaces, text and borders are built from this theme's greys.
+  lines.push('');
+  lines.push(`[data-theme="${themeName}"][data-mode] {`);
+  lines.push(
+    Object.entries(compileNeutralRamp(primitives))
+      .map(([prop, value]) => `  ${prop}: ${value};`)
+      .join('\n')
+  );
+  lines.push('}');
+
+  const emitted = emittedTokens(map);
   const sources: Record<Mode, PrimitiveTokens> = { light: primitives, dim: dimPrimitives, dark: darkPrimitives };
-  for (const mode of ['light', 'dim', 'dark'] as const) {
+  for (const mode of MODES) {
     const tokenLines: string[] = [];
-    for (const [token, entry] of Object.entries(map)) {
-      const ref = modeRef(entry, mode);
+    for (const token of emitted) {
+      const ref = modeRef(map[token], mode);
       tokenLines.push(`  --${token}: ${resolveHex(ref, sources[mode])}; /* ${ref} */`);
     }
     lines.push('');
@@ -234,7 +242,12 @@ export function compileThemeCSS(
   return lines.join('\n');
 }
 
-export function compileCreateThemeTokens(
+/**
+ * Every token in the map resolved for `mode`, whether or not the theme states
+ * it. For contrast checks, previews and swatches; a theme itself needs only
+ * `compileCreateThemeTokens`.
+ */
+export function compileResolvedTokens(
   map: SemanticMap,
   primitives: PrimitiveTokens,
   mode: Mode
@@ -247,11 +260,31 @@ export function compileCreateThemeTokens(
 }
 
 /**
- * CSS for a custom theme layered on `minimal`, in the same shape `createTheme()`
+ * The tokens a theme states for `mode`, as `createTheme()` from @eluan/core
+ * takes them: the grey ramp (light only), the accent and status colours, and
+ * any grey token a contrast correction moved.
+ */
+export function compileCreateThemeTokens(
+  map: SemanticMap,
+  primitives: PrimitiveTokens,
+  mode: Mode
+): Record<string, string> {
+  // Light carries the ramp: createTheme() puts the light tokens on a selector
+  // that applies in every mode, and the ramp is the same in all of them.
+  const tokens: Record<string, string> = mode === 'light' ? compileNeutralRamp(primitives) : {};
+  for (const token of emittedTokens(map)) {
+    tokens[`--${token}`] = resolveHex(modeRef(map[token], mode), primitives);
+  }
+  return tokens;
+}
+
+/**
+ * CSS for a custom theme layered on `eluan`, in the same shape `createTheme()`
  * from @eluan/core emits: the light tokens on `[data-theme-custom="<name>"]`
  * and the dim and dark tokens on that plus `[data-mode]`. Because the theme
- * sits on top of `minimal` instead of replacing it, `minimal`'s fonts stay in
- * place. Without `dim`, dim mode uses the light tokens.
+ * sits on top of `eluan` instead of replacing it, the base theme's fonts and
+ * its surface logic stay in place. Without `dim`, dim mode uses the light
+ * tokens.
  */
 export function compileCustomThemeCSS(
   themeName: string,

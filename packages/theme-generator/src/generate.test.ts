@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { generateTheme, computeInputHash } from './generate.js';
-import { compileCreateThemeTokens, compileSemanticJSON } from './compile/css.js';
+import { compileCreateThemeTokens, compileResolvedTokens, compileSemanticJSON } from './compile/css.js';
 import { checkContrast } from './tokens/contrast.js';
 import { contrastGrounds } from './tokens/semanticMap.js';
 import { hexToOklch } from './color/convert.js';
-import { TEAK_HUE_CHROMA } from './color/dim.js';
-import type { GeneratorConfig } from './types.js';
+import type { GeneratorConfig, GeneratorResult, Mode } from './types.js';
 
 const ORANGE_CONFIG: GeneratorConfig = {
   accents: ['#FF4A2C'],
@@ -13,6 +12,15 @@ const ORANGE_CONFIG: GeneratorConfig = {
   minContrast: 4.5,
   neutralTintRatio: 0.04,
 };
+
+/** Every token resolved in every mode, emitted by the theme or left to the base. */
+function resolved(r: GeneratorResult): Record<Mode, Record<string, string>> {
+  return {
+    light: compileResolvedTokens(r.semanticMap, r.primitives, 'light'),
+    dim: compileResolvedTokens(r.semanticMap, r.primitivesDim, 'dim'),
+    dark: compileResolvedTokens(r.semanticMap, r.primitivesDark, 'dark'),
+  };
+}
 
 const DUAL_CONFIG: GeneratorConfig = {
   accents: ['#FF4A2C', '#0F3D3E'],
@@ -69,7 +77,7 @@ describe('generateTheme', () => {
     expect(result.css.primitives).toContain('data-theme="test-orange"');
     expect(result.css.theme).toContain('data-theme="test-orange"');
 
-    expect(result.createThemeTokens['--container-bg']).toMatch(/^#[0-9a-f]{6}$/);
+    expect(result.createThemeTokens['--color-neutral-50']).toMatch(/^#[0-9a-f]{6}$/);
     expect(result.createThemeTokens['--action-primary-bg']).toMatch(/^#[0-9a-f]{6}$/);
 
     expect(result.report).toContain('test-orange');
@@ -106,9 +114,10 @@ describe('generateTheme', () => {
       'important-bg', 'important-fg',
       'dataviz-1-main', 'dataviz-8-shade',
     ];
+    const light = resolved(result).light;
     for (const token of requiredTokens) {
       expect(result.semanticMap[token]).toBeDefined();
-      expect(result.createThemeTokens[`--${token}`]).toBeDefined();
+      expect(light[`--${token}`]).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
 
@@ -174,22 +183,23 @@ describe('minContrast floor semantics', () => {
   it('allowBelowDefault entries keep their own tier under a stricter floor', () => {
     const aa = generateTheme(ORANGE_CONFIG);
     const aaa = generateTheme({ ...ORANGE_CONFIG, minContrast: 7 });
-    expect(aaa.semanticMap['focus-ring'].allowBelowDefault).toBe(true);
-    expect(aaa.corrections.map((c) => c.token)).not.toContain('focus-ring');
-    expect(aaa.semanticMap['focus-ring']).toEqual(aa.semanticMap['focus-ring']);
+    for (const token of ['foregrounds-quaternary', 'action-primary-fg']) {
+      expect(aaa.semanticMap[token].allowBelowDefault).toBe(true);
+      expect(aaa.corrections.map((c) => c.token)).not.toContain(token);
+      expect(aaa.semanticMap[token]).toEqual(aa.semanticMap[token]);
+    }
   });
 });
 
 describe('contrast corrections', () => {
   const ACCENTS = ['#2F6F5E', '#FF4A2C', '#FFD60A', '#1D4ED8', '#7C3AED'];
 
-  it('keeps Outline and Ghost text at their minimum on panels in every mode', () => {
+  it('keeps Outline and Ghost text at their minimum on card and ground in every mode', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
-      const modes = { light: r.createThemeOptions.tokens, ...r.createThemeOptions.modes };
-      for (const [mode, map] of Object.entries(modes)) {
+      for (const [mode, map] of Object.entries(resolved(r))) {
         for (const token of ['--action-secondary-fg', '--action-tertiary-fg']) {
-          for (const ground of ['--container-bg', '--container-bg-alt']) {
+          for (const ground of ['--backgrounds-primary', '--backgrounds-secondary']) {
             const ratio = checkContrast(map[token], map[ground]);
             expect(ratio, `${accent} ${mode} ${token} on ${ground}`).toBeGreaterThanOrEqual(4.5);
           }
@@ -198,13 +208,21 @@ describe('contrast corrections', () => {
     }
   });
 
-  it('keeps secondary and tertiary action text on the brand ramp in light mode', () => {
+  it('leaves Outline and Ghost buttons neutral: ink, from the base theme', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
       for (const token of ['action-secondary-fg', 'action-tertiary-fg']) {
-        const ref = r.semanticMap[token].light;
-        expect(ref, `${accent} ${token}`).toMatch(/^primary\.(500|600|700)$/);
+        expect(r.semanticMap[token].light, `${accent} ${token}`).toBe(r.semanticMap['foregrounds-primary'].light);
+        expect(r.createThemeTokens[`--${token}`], `${accent} ${token}`).toBeUndefined();
       }
+    }
+  });
+
+  it('needs no grey corrections at the default floor, whatever the accent', () => {
+    for (const accent of ACCENTS) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      const greys = r.corrections.filter((c) => /^(backgrounds|foregrounds|borders|container|action-(secondary|tertiary|neutral))-/.test(c.token));
+      expect(greys, accent).toEqual([]);
     }
   });
 });
@@ -219,9 +237,17 @@ describe('dark lift', () => {
 
     const flatDark = compileCreateThemeTokens(flat.semanticMap, flat.primitivesDark, 'dark');
     const liftedDark = compileCreateThemeTokens(lifted.semanticMap, lifted.primitivesDark, 'dark');
-    expect(l(liftedDark['--action-primary-bg'])).toBeGreaterThan(l(flatDark['--action-primary-bg']));
     expect(l(liftedDark['--destructive-border'])).toBeGreaterThan(l(flatDark['--destructive-border']));
     expect(l(liftedDark['--dataviz-1-main'])).toBeGreaterThan(l(flatDark['--dataviz-1-main']));
+    expect(l(liftedDark['--important-fg'])).toBeGreaterThan(l(flatDark['--important-fg']));
+  });
+
+  it('leaves the primary action as picked', () => {
+    const lifted = generateTheme(ORANGE_CONFIG);
+    const dark = lifted.createThemeOptions.modes.dark;
+
+    expect(dark['--action-primary-bg']).toBe('#ff4a2c');
+    expect(dark['--action-primary-bg-hover']).toBe(lifted.createThemeTokens['--action-primary-bg-hover']);
   });
 
   it('leaves light mode alone', () => {
@@ -241,10 +267,8 @@ describe('dark lift', () => {
   it('keeps every checked pair at its minimum in both modes', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
-      const modes = {
-        light: compileCreateThemeTokens(r.semanticMap, r.primitives, 'light'),
-        dark: compileCreateThemeTokens(r.semanticMap, r.primitivesDark, 'dark'),
-      };
+      const { light, dark } = resolved(r);
+      const modes = { light, dark };
       for (const [token, entry] of Object.entries(r.semanticMap)) {
         const floor = entry.allowBelowDefault ? entry.minContrast! : Math.max(entry.minContrast ?? 0, 4.5);
         for (const ground of contrastGrounds(entry)) {
@@ -274,40 +298,34 @@ describe('dim mode', () => {
   const chroma = (hex: string) => hexToOklch(hex).c;
 
   it('sits deeper than light mode with toned-down colour', () => {
-    const r = generateTheme(ORANGE_CONFIG);
-    const light = r.createThemeOptions.tokens;
-    const dim = r.createThemeOptions.modes.dim;
+    const { light, dim } = resolved(generateTheme(ORANGE_CONFIG));
 
-    for (const token of ['--container-bg', '--container-bg-alt', '--action-primary-bg', '--destructive-bg-alt']) {
+    for (const token of ['--container-bg', '--backgrounds-secondary', '--backgrounds-tertiary', '--destructive-bg-alt']) {
       expect(lightness(dim[token]), token).toBeLessThan(lightness(light[token]));
     }
-    for (const token of ['--action-primary-bg', '--destructive-border', '--destructive-bg-alt', '--informative-bg-alt', '--positive-bg', '--important-fg']) {
+    for (const token of ['--destructive-border', '--destructive-bg-alt', '--informative-bg-alt', '--positive-bg', '--important-fg']) {
       expect(chroma(dim[token]), token).toBeLessThan(chroma(light[token]));
     }
   });
 
-  it("warms the greys toward minimal's teak by default", () => {
+  it('keeps the accent as picked and draws its surfaces from the same greys', () => {
     const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#1D4ED8'] });
-    const page = hexToOklch(r.createThemeOptions.modes.dim['--container-bg']);
-
-    expect(page.h).toBeCloseTo(TEAK_HUE_CHROMA[100].h, 0);
-    expect(page.c).toBeCloseTo(TEAK_HUE_CHROMA[100].c, 2);
-  });
-
-  it('keeps the brand greys at dimWarmth 0', () => {
-    const r = generateTheme({ ...ORANGE_CONFIG, dimWarmth: 0 });
+    const { light, dim } = resolved(r);
 
     expect(r.primitivesDim.neutral).toBe(r.primitives.neutral);
+    expect(dim['--action-primary-bg']).toBe('#1d4ed8');
+    expect(dim['--action-primary-bg']).toBe(light['--action-primary-bg']);
+    expect(Object.keys(r.createThemeOptions.modes.dim).some((k) => k.startsWith('--color-neutral-'))).toBe(false);
   });
 
-  it('resolves dim against the light primitives with dimChroma 1 and dimWarmth 0', () => {
-    const r = generateTheme({ ...ORANGE_CONFIG, dimChroma: 1, dimWarmth: 0 });
+  it('resolves dim against the light primitives at dimChroma 1', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, dimChroma: 1 });
 
     expect(r.primitivesDim).toBe(r.primitives);
   });
 
   it('leaves light and dark mode alone', () => {
-    const plain = generateTheme({ ...ORANGE_CONFIG, dimChroma: 1, dimWarmth: 0 });
+    const plain = generateTheme({ ...ORANGE_CONFIG, dimChroma: 1 });
     const toned = generateTheme(ORANGE_CONFIG);
 
     expect(toned.css.lightMode).toBe(plain.css.lightMode);
@@ -319,7 +337,7 @@ describe('dim mode', () => {
   it('keeps every checked pair at its minimum', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
-      const dim = compileCreateThemeTokens(r.semanticMap, r.primitivesDim, 'dim');
+      const { dim } = resolved(r);
       for (const [token, entry] of Object.entries(r.semanticMap)) {
         const floor = entry.allowBelowDefault ? entry.minContrast! : Math.max(entry.minContrast ?? 0, 4.5);
         for (const ground of contrastGrounds(entry)) {
@@ -336,78 +354,162 @@ describe('dim mode', () => {
 
     expect(r.css.dimMode).toContain('[data-theme="test-orange"][data-mode="dim"],');
     expect(r.css.dimMode).toContain('[data-theme="test-orange"][data-mode="Dim"] {');
-    expect(r.css.dimMode).toContain(`--backgrounds-primary: ${r.primitivesDim.neutral![100].hex};`);
+    const { dim } = resolved(r);
+
+    expect(r.css.dimMode).toContain(`--backgrounds-primary: ${dim['--backgrounds-primary']};`);
+    expect(r.css.dimMode).toContain(`--borders-primary: ${dim['--borders-primary']};`);
     expect(r.css.dimMode).toContain(`--accent-main: ${r.primitivesDim.primary![600].hex};`);
     expect(r.css.dimMode).toContain(`--error-foreground: ${r.primitivesDim.error![800].hex};`);
-    expect(r.css.theme).toContain(`--container-bg: ${r.createThemeOptions.modes.dim['--container-bg']}; /* neutral.100 */`);
-    expect(json['container-bg'].dim).toEqual({ $value: r.createThemeOptions.modes.dim['--container-bg'], $ref: 'neutral.100' });
+    expect(r.css.theme).toContain(`--destructive-fg: ${dim['--destructive-fg']}; /* error.800 */`);
+    expect(json['container-bg'].dim).toEqual({ $value: dim['--container-bg'], $ref: 'neutral.50/100@50' });
+    expect(json['container-bg'].inherit).toBe(true);
+    expect(json['destructive-fg'].inherit).toBeUndefined();
   });
 
   it('rejects options out of range', () => {
     expect(() => generateTheme({ ...ORANGE_CONFIG, dimChroma: 0.4 })).toThrow(/dimChroma/);
     expect(() => generateTheme({ ...ORANGE_CONFIG, dimChroma: 1.1 })).toThrow(/dimChroma/);
-    expect(() => generateTheme({ ...ORANGE_CONFIG, dimWarmth: -0.1 })).toThrow(/dimWarmth/);
-    expect(() => generateTheme({ ...ORANGE_CONFIG, dimWarmth: Number.NaN })).toThrow(/dimWarmth/);
   });
 
   it('fingerprints explicit options and reports the ones used', () => {
     const report = generateTheme(ORANGE_CONFIG).report;
 
     expect(computeInputHash(ORANGE_CONFIG)).not.toBe(computeInputHash({ ...ORANGE_CONFIG, dimChroma: 0.9 }));
-    expect(computeInputHash(ORANGE_CONFIG)).not.toBe(computeInputHash({ ...ORANGE_CONFIG, dimWarmth: 0.5 }));
     expect(report).toContain('**Dim chroma:** 0.8');
-    expect(report).toContain('**Dim warmth:** 1');
   });
 });
 
-describe('base grey aliases', () => {
-  const LEVELS = ['primary', 'secondary', 'tertiary', 'quaternary', 'quinary'] as const;
-  const STEPS = {
-    light: { bg: [50, 100, 200, 300, 400], fg: [950, 800, 600, 500, 400] },
-    dim: { bg: [100, 200, 300, 400, 500], fg: [950, 900, 700, 600, 500] },
-    dark: { bg: [800, 900, 950, 700, 600], fg: [50, 100, 200, 300, 400] },
-  } as const;
-
-  it('sets every ramp alias in every mode, from that mode\'s greys', () => {
+describe('greys', () => {
+  it('states the ramp once and leaves every grey token to the base theme', () => {
     const r = generateTheme(ORANGE_CONFIG);
-    const modes = {
-      light: [r.createThemeOptions.tokens, r.primitives],
-      dim: [r.createThemeOptions.modes.dim, r.primitivesDim],
-      dark: [r.createThemeOptions.modes.dark, r.primitivesDark],
-    } as const;
-    for (const [mode, [tokens, primitives]] of Object.entries(modes)) {
-      LEVELS.forEach((level, i) => {
-        const steps = STEPS[mode as keyof typeof STEPS];
-        expect(tokens[`--backgrounds-${level}`], `${mode} bg ${level}`).toBe(primitives.neutral![steps.bg[i]].hex);
-        expect(tokens[`--foregrounds-${level}`], `${mode} fg ${level}`).toBe(primitives.neutral![steps.fg[i]].hex);
-      });
+    const { tokens, modes } = r.createThemeOptions;
+
+    expect(tokens['--color-neutral-0']).toBe('#ffffff');
+    for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const) {
+      expect(tokens[`--color-neutral-${step}`], String(step)).toBe(r.primitives.neutral![step].hex);
+    }
+    for (const map of [tokens, modes.dim, modes.dark]) {
+      for (const token of ['--backgrounds-primary', '--foregrounds-tertiary', '--borders-primary', '--container-bg', '--interactive-fg-alt', '--action-secondary-fg']) {
+        expect(map[token], token).toBeUndefined();
+      }
+    }
+    for (const map of [modes.dim, modes.dark]) {
+      expect(Object.keys(map).some((k) => k.startsWith('--color-neutral-'))).toBe(false);
     }
   });
 
-  it('writes them into each block of the custom theme', () => {
+  it('puts the ramp in the drop-in theme on a selector that outranks the base', () => {
     const r = generateTheme(ORANGE_CONFIG);
-    const { css } = r.customTheme;
-    const dim = css.indexOf('[data-mode="dim"]');
-    const dark = css.indexOf('[data-mode="dark"]');
 
-    expect(css.slice(0, dim)).toContain(`--backgrounds-tertiary: ${r.createThemeOptions.tokens['--backgrounds-tertiary']};`);
-    expect(css.slice(dim, dark)).toContain(`--backgrounds-tertiary: ${r.createThemeOptions.modes.dim['--backgrounds-tertiary']};`);
-    expect(css.slice(dark)).toContain(`--backgrounds-tertiary: ${r.createThemeOptions.modes.dark['--backgrounds-tertiary']};`);
+    expect(r.css.theme).toContain(`[data-theme="test-orange"][data-mode] {\n  --color-neutral-0: #ffffff;\n  --color-neutral-50: ${r.primitives.neutral![50].hex};`);
+    expect(r.css.primitives).toContain('--color-neutral-0: #ffffff;');
   });
 
-  it('follows the brand greys in dim at dimWarmth 0', () => {
-    const r = generateTheme({ ...ORANGE_CONFIG, dimWarmth: 0 });
+  it("resolves the grey tokens the way the base theme's modes do", () => {
+    const r = generateTheme(ORANGE_CONFIG);
+    const grey = r.primitives.neutral!;
+    const { light, dim, dark } = resolved(r);
+    const l = (hex: string) => hexToOklch(hex).l;
 
-    expect(r.createThemeOptions.modes.dim['--backgrounds-tertiary']).toBe(r.primitives.neutral![300].hex);
+    expect(light['--backgrounds-primary']).toBe('#ffffff');
+    expect(light['--backgrounds-secondary']).toBe(grey[50].hex);
+    expect(light['--foregrounds-primary']).toBe(grey[800].hex);
+    expect(light['--borders-primary']).toBe(grey[100].hex);
+    expect(dark['--backgrounds-secondary']).toBe(grey[950].hex);
+    expect(dark['--backgrounds-primary']).toBe(grey[900].hex);
+    expect(dark['--backgrounds-tertiary']).toBe(grey[800].hex);
+    // In-between steps
+    expect(l(light['--foregrounds-tertiary'])).toBeLessThan(l(grey[600].hex));
+    expect(l(light['--foregrounds-tertiary'])).toBeGreaterThan(l(grey[700].hex));
+    expect(l(dim['--backgrounds-primary'])).toBeLessThan(l(grey[50].hex));
+    expect(l(dim['--backgrounds-primary'])).toBeGreaterThan(l(grey[100].hex));
+    expect(l(dark['--borders-primary'])).toBeGreaterThan(l(grey[900].hex));
+    expect(l(dark['--borders-primary'])).toBeLessThan(l(grey[800].hex));
   });
 
-  it('keeps the mode CSS in step with the custom theme after a correction', () => {
-    // At 7:1 foregrounds-tertiary is corrected off its default step
+  it('states a grey token a correction moved, in every mode, and keeps the mode CSS in step', () => {
+    // At 7:1 muted text is corrected off its default mix
     const r = generateTheme({ ...ORANGE_CONFIG, minContrast: 7 });
+    const { tokens, modes } = r.createThemeOptions;
+    const all = resolved(r);
 
     expect(r.corrections.map((c) => c.token)).toContain('foregrounds-tertiary');
-    expect(r.css.lightMode).toContain(`--foregrounds-tertiary: ${r.createThemeOptions.tokens['--foregrounds-tertiary']};`);
-    expect(r.css.dimMode).toContain(`--foregrounds-tertiary: ${r.createThemeOptions.modes.dim['--foregrounds-tertiary']};`);
+    expect(tokens['--foregrounds-tertiary']).toBe(all.light['--foregrounds-tertiary']);
+    expect(modes.dim['--foregrounds-tertiary']).toBe(all.dim['--foregrounds-tertiary']);
+    expect(modes.dark['--foregrounds-tertiary']).toBe(all.dark['--foregrounds-tertiary']);
+    expect(r.css.lightMode).toContain(`--foregrounds-tertiary: ${tokens['--foregrounds-tertiary']};`);
+    expect(r.css.dimMode).toContain(`--foregrounds-tertiary: ${modes.dim['--foregrounds-tertiary']};`);
+    for (const mode of ['light', 'dim', 'dark'] as const) {
+      expect(checkContrast(all[mode]['--foregrounds-tertiary'], all[mode]['--backgrounds-secondary']), mode).toBeGreaterThanOrEqual(7);
+    }
+  });
+});
+
+describe('the accent', () => {
+  it('is the colour as picked, in every mode, with white on it', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#FF5100'] });
+    const { tokens, modes } = r.createThemeOptions;
+
+    expect(r.primitives.primary![500].hex).toBe('#ff5100');
+    for (const map of [tokens, modes.dim, modes.dark]) {
+      expect(map['--action-primary-bg']).toBe('#ff5100');
+      expect(map['--action-primary-fg']).toBe('#ffffff');
+    }
+  });
+
+  it('says so in the report when white on it is under the configured floor', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#FF5100'] });
+
+    expect(checkContrast('#ffffff', '#ff5100')).toBeLessThan(4.5);
+    expect(r.report).toContain('## Primary action text');
+    expect(r.report).toMatch(/White on the accent is 3\.\d\d:1/);
+    expect(generateTheme({ ...ORANGE_CONFIG, accents: ['#1D4ED8'] }).report).not.toContain('## Primary action text');
+  });
+
+  it('gets ink instead of white when it is too light, the same ink in every mode', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#FACC15'] });
+    const { tokens, modes } = r.createThemeOptions;
+    const ink = r.primitives.neutral![950].hex;
+
+    for (const map of [tokens, modes.dim, modes.dark]) {
+      expect(map['--action-primary-fg']).toBe(ink);
+      expect(checkContrast(map['--action-primary-fg'], map['--action-primary-bg'])).toBeGreaterThanOrEqual(4.5);
+    }
+    // A yellow is still inside the range a ramp can centre on
+    expect(r.primitives.primary![500].hex).toBe('#facc15');
+    expect(r.report).not.toContain('than a ramp can centre on');
+  });
+
+  it('uses one text colour for every state of the primary action', () => {
+    // Amber: white passes on the hover fill but not on the fill itself
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#F59E0B'] });
+    for (const map of Object.values(resolved(r))) {
+      const fg = map['--action-primary-fg'];
+      for (const token of ['--action-primary-fg-active', '--action-primary-fg-selected', '--interactive-fg-active', '--interactive-fg-selected']) {
+        expect(map[token], token).toBe(fg);
+      }
+      expect(checkContrast(fg, map['--action-primary-bg'])).toBeGreaterThanOrEqual(3);
+      expect(checkContrast(fg, map['--action-primary-bg-hover'])).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('warns and moves step 500 when the accent is too dark to centre a ramp on', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#0B1F3A'] });
+
+    expect(r.report).toMatch(/darker .* than a ramp can centre on/);
+    expect(r.primitives.primary![500].hex).not.toBe('#0b1f3a');
+  });
+
+  it('reproduces the built-in theme from its own accent and grey', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#FF5100'], neutral: '#909876' });
+    const grey = r.primitives.neutral!;
+
+    // --color-concrete-* in @eluan/tokens, give or take a digit of rounding
+    const concrete = { 50: '#fafbf9', 100: '#eef0eb', 200: '#d7dace', 500: '#909876', 800: '#3f4332', 950: '#1b1d15' } as const;
+    for (const [step, hex] of Object.entries(concrete)) {
+      expect(checkContrast(grey[Number(step) as 50].hex, hex), step).toBeLessThan(1.01);
+    }
+    expect(r.corrections).toEqual([]);
   });
 });
 
@@ -419,19 +521,19 @@ describe('dual-mode consumer outputs', () => {
     expect(r.createThemeOptions.modes.dark).toEqual(
       compileCreateThemeTokens(r.semanticMap, r.primitivesDark, 'dark'),
     );
-    expect(r.createThemeOptions.modes.dark['--action-primary-bg']).not.toBe(r.createThemeTokens['--action-primary-bg']);
+    expect(r.createThemeOptions.modes.dark['--destructive-border']).not.toBe(r.createThemeTokens['--destructive-border']);
     expect(r.createThemeOptions.modes.dim).toEqual(
       compileCreateThemeTokens(r.semanticMap, r.primitivesDim, 'dim'),
     );
   });
 
-  it('returns a ready custom theme layered on minimal', () => {
+  it('returns a ready custom theme layered on eluan', () => {
     const r = generateTheme(ORANGE_CONFIG);
     const { css } = r.customTheme;
     const dark = css.indexOf('[data-theme-custom="test-orange"][data-mode="dark"],');
 
     expect(r.customTheme.name).toBe('test-orange');
-    expect(r.customTheme.extends).toBe('minimal');
+    expect(r.customTheme.extends).toBe('eluan');
     expect(css.startsWith('[data-theme-custom="test-orange"] {')).toBe(true);
     expect(dark).toBeGreaterThan(0);
     expect(css).toContain('[data-theme-custom="test-orange"][data-mode="Dark"] {');
@@ -454,12 +556,12 @@ describe('dual-mode consumer outputs', () => {
 describe('snapshot: orange theme', () => {
   const result = generateTheme(ORANGE_CONFIG);
 
-  it('primary.500 hex is stable', () => {
-    expect(result.primitives.primary![500].hex).toMatchInlineSnapshot(`"#de2700"`);
+  it('primary.500 is the accent', () => {
+    expect(result.primitives.primary![500].hex).toBe('#ff4a2c');
   });
 
   it('neutral.50 hex is stable', () => {
-    expect(result.primitives.neutral![50].hex).toMatchInlineSnapshot(`"#f6f5f5"`);
+    expect(result.primitives.neutral![50].hex).toMatchInlineSnapshot(`"#fbfbfa"`);
   });
 
   it('error.500 hex is stable', () => {
@@ -470,11 +572,70 @@ describe('snapshot: orange theme', () => {
 describe('snapshot: dual accent theme', () => {
   const result = generateTheme(DUAL_CONFIG);
 
-  it('primary.500 hex is stable', () => {
-    expect(result.primitives.primary![500].hex).toMatchInlineSnapshot(`"#de2700"`);
+  it('primary.500 is the first accent', () => {
+    expect(result.primitives.primary![500].hex).toBe('#ff4a2c');
   });
 
   it('secondary.500 hex is stable', () => {
-    expect(result.primitives.secondary![500].hex).toMatchInlineSnapshot(`"#578384"`);
+    expect(result.primitives.secondary![500].hex).toMatchInlineSnapshot(`"#325e5f"`);
+  });
+});
+
+describe('neutral colour and tint strength', () => {
+  const hueOf = (result: ReturnType<typeof generateTheme>) => result.primitives.neutral![500].oklch.h;
+  const chromaOf = (result: ReturnType<typeof generateTheme>) => result.primitives.neutral![500].oklch.c;
+  const hueGap = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+  it('leaves the greys as they were when neither option is set', () => {
+    const before = generateTheme(ORANGE_CONFIG);
+    const again = generateTheme({ ...ORANGE_CONFIG, neutral: undefined, neutralTint: undefined });
+    expect(again.primitives.neutral).toEqual(before.primitives.neutral);
+    expect(again.css.theme).toBe(before.css.theme);
+  });
+
+  it('tints the greys toward the neutral colour, not the accent', () => {
+    const concrete = generateTheme({ ...ORANGE_CONFIG, neutral: '#909876' });
+    const accentHue = concrete.primitives.primary![500].oklch.h;
+    expect(hueGap(hueOf(concrete), 118.5)).toBeLessThan(3);
+    expect(hueGap(hueOf(concrete), accentHue)).toBeGreaterThan(40);
+    // The neutral colour's own strength, well past the accent-derived cap
+    expect(chromaOf(concrete)).toBeGreaterThan(0.04);
+    // The accent ramp is untouched
+    expect(concrete.primitives.primary).toEqual(generateTheme(ORANGE_CONFIG).primitives.primary);
+  });
+
+  it('neutralTint sets the strength and keeps the hue', () => {
+    const soft = generateTheme({ ...ORANGE_CONFIG, neutral: '#909876', neutralTint: 0.2 });
+    const strong = generateTheme({ ...ORANGE_CONFIG, neutral: '#909876', neutralTint: 1 });
+    expect(chromaOf(soft)).toBeLessThan(chromaOf(strong));
+    expect(hueGap(hueOf(soft), hueOf(strong))).toBeLessThan(3);
+  });
+
+  it('neutralTint alone tints toward the first accent', () => {
+    const result = generateTheme({ ...ORANGE_CONFIG, neutralTint: 0.8 });
+    expect(hueGap(hueOf(result), result.primitives.primary![500].oklch.h)).toBeLessThan(3);
+    expect(chromaOf(result)).toBeGreaterThan(0.04);
+  });
+
+  it('"none" gives pure grey', () => {
+    const result = generateTheme({ ...ORANGE_CONFIG, neutral: 'none' });
+    expect(chromaOf(result)).toBeCloseTo(0, 5);
+  });
+
+  it('still meets the contrast floor at full strength', () => {
+    const result = generateTheme({ ...ORANGE_CONFIG, neutral: '#909876', neutralTint: 1 });
+    expect(result.corrections.every((c) => c.correctedContrast >= c.originalContrast)).toBe(true);
+    expect(result.css.theme).toContain('data-mode="dark"');
+  });
+
+  it('rejects a strength outside 0 to 1 and a neutral that is not a hex', () => {
+    expect(() => generateTheme({ ...ORANGE_CONFIG, neutralTint: 1.5 })).toThrow(/neutralTint/);
+    expect(() => generateTheme({ ...ORANGE_CONFIG, neutralTint: -0.1 })).toThrow(/neutralTint/);
+    expect(() => generateTheme({ ...ORANGE_CONFIG, neutral: 'concrete' })).toThrow(/Invalid hex/);
+  });
+
+  it('changes the input hash only when set', () => {
+    expect(computeInputHash({ ...ORANGE_CONFIG, neutral: '#909876' })).not.toBe(computeInputHash(ORANGE_CONFIG));
+    expect(computeInputHash({ ...ORANGE_CONFIG, neutralTint: 0.5 })).not.toBe(computeInputHash(ORANGE_CONFIG));
   });
 });

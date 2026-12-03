@@ -27,7 +27,18 @@ export type SystemHueName = 'error' | 'warning' | 'success' | 'info';
 
 export type PrimitiveTokens = Partial<Record<ScaleName, Scale>>;
 
-export type TokenRef = `${ScaleName}.${ScaleStepValue}` | 'white' | 'black';
+/** One step of a ramp, e.g. `neutral.200`. */
+export type StepRef = `${ScaleName}.${ScaleStepValue}`;
+
+/**
+ * Two steps of one ramp mixed in OKLCH: `neutral.600/700@80` is 80% of step
+ * 600 and 20% of step 700, what `color-mix(in oklch, A 80%, B)` gives in CSS.
+ * The base theme uses a few such in-between greys (dim's surfaces, dark's
+ * hairlines), and a generated theme has to resolve them to check contrast.
+ */
+export type MixRef = `${ScaleName}.${number}/${number}@${number}`;
+
+export type TokenRef = StepRef | MixRef | 'white' | 'black';
 
 export type SemanticRole = 'bg' | 'fg' | 'border' | 'overlay' | 'decorative';
 
@@ -41,6 +52,13 @@ export type SemanticEntry = {
    * ramp (950 stays put), so dim reads as light mode toned down.
    */
   dim?: TokenRef;
+  /**
+   * The base `eluan` theme already derives this token from the grey ramp (or
+   * from another token), so a generated theme does not restate it: it emits
+   * the ramp and the token follows. It is emitted only when a contrast
+   * correction moved it, and then in every mode.
+   */
+  inherit?: boolean;
   /**
    * The ground token(s) this fg/border must clear `minContrast` on. With
    * several, the hardest of them decides, for text that sits on more than one
@@ -66,10 +84,34 @@ export type GeneratorConfig = {
   /**
    * Contrast floor for every checked fg/border pairing (4.5 = WCAG AA,
    * 7 = AAA). Per-entry `minContrast` values can raise the floor for a token
-   * but never lower it, unless the entry sets `allowBelowDefault`.
+   * but never lower it, unless the entry sets `allowBelowDefault`. The text
+   * on the primary action is one such entry: it stays white down to 3:1,
+   * which is the look, and turns to ink below that.
    */
   minContrast: number;
+  /**
+   * Share of the first accent's chroma the greys keep, capped low. Used only
+   * when neither `neutral` nor `neutralTint` is set.
+   */
   neutralTintRatio: number;
+  /**
+   * The colour the greys are tinted toward, as a hex, when it should not be
+   * the first accent: a warm concrete grey under an orange accent, say.
+   * `'none'` gives pure grey. On its own it also sets the strength: the greys
+   * keep this colour's chroma, up to the maximum `neutralTint` allows.
+   */
+  neutral?: string;
+  /**
+   * How strongly the greys are tinted, 0 (pure grey) to 1 (the strongest tint
+   * that still reads as a neutral). The hue comes from `neutral`, or from the
+   * first accent without it. Overrides `neutralTintRatio`.
+   */
+  neutralTint?: number;
+  /**
+   * One lightness and chroma curve for every ramp, replacing the defaults.
+   * Without it each accent ramp is anchored so its step 500 is the colour as
+   * picked, and the greys follow the look's own curve (`NEUTRAL_CURVE`).
+   */
   curve?: ScaleStep[];
   systemHues?: Partial<Record<SystemHueName, number>>;
   /**
@@ -85,12 +127,6 @@ export type GeneratorConfig = {
    * minimum 0.5.
    */
   dimChroma?: number;
-  /**
-   * How far dim mode's greys move toward the warm teak ramp `minimal`'s dim
-   * uses: 1 takes teak's hue and chroma, 0 keeps the brand-tinted greys.
-   * Default 1.
-   */
-  dimWarmth?: number;
 };
 
 export type AccentClassification = 'normal' | 'low-chroma' | 'extreme-lightness';
@@ -115,7 +151,7 @@ export type GeneratorResult = {
   primitives: PrimitiveTokens;
   /** The primitives dark mode resolves against: `primitives` with the colour ramps lifted by `darkLift`. */
   primitivesDark: PrimitiveTokens;
-  /** The primitives dim mode resolves against: colour ramps toned down by `dimChroma`, neutral warmed by `dimWarmth`. */
+  /** The primitives dim mode resolves against: `primitives` with the colour ramps toned down by `dimChroma`. */
   primitivesDim: PrimitiveTokens;
   semanticMap: SemanticMap;
   corrections: ContrastCorrection[];
@@ -144,6 +180,6 @@ export type GeneratorResult = {
 /** Structurally identical to @eluan/core's `CustomTheme`. */
 export type GeneratedCustomTheme = {
   name: string;
-  extends: 'minimal';
+  extends: 'eluan';
   css: string;
 };

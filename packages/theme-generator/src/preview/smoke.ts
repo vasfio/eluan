@@ -1,24 +1,9 @@
-import type { Mode, PrimitiveTokens, ScaleName, ScaleStepValue, SemanticMap, TokenRef } from '../types.js';
+import type { Mode, PrimitiveTokens, ScaleName, ScaleStepValue, SemanticMap } from '../types.js';
 import { checkContrast } from '../tokens/contrast.js';
 import { contrastGrounds, modeRef } from '../tokens/semanticMap.js';
+import { resolveHex } from '../tokens/refs.js';
 
 const SCALE_STEPS: ScaleStepValue[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-
-function resolveHex(ref: TokenRef, primitives: PrimitiveTokens): string {
-  if (ref === 'white') return '#ffffff';
-  if (ref === 'black') return '#000000';
-  const [scaleName, stepStr] = ref.split('.') as [ScaleName, string];
-  const step = Number(stepStr) as ScaleStepValue;
-  const scale = primitives[scaleName];
-  if (!scale) {
-    throw new Error(`Invalid token reference "${ref}": unknown scale "${scaleName}".`);
-  }
-  const entry = scale[step];
-  if (!entry) {
-    throw new Error(`Invalid token reference "${ref}": scale "${scaleName}" has no step ${stepStr}.`);
-  }
-  return entry.hex;
-}
 
 function textColor(hex: string): string {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -47,10 +32,11 @@ function semanticPairingHTML(
   bgHex: string,
   fgRef: string,
   bgRef: string,
-  mode: string
+  mode: string,
+  floor = 4.5
 ): string {
   const ratio = checkContrast(fgHex, bgHex);
-  const pass = ratio >= 4.5;
+  const pass = ratio >= floor;
   const badge = pass
     ? `<span style="color:#16a34a;font-weight:bold">PASS</span>`
     : `<span style="color:#dc2626;font-weight:bold">FAIL</span>`;
@@ -90,7 +76,7 @@ export function generateSmokeHTML(
         const fgHex = resolveHex(fgRef, source);
         const bgHex = resolveHex(bgRef, source);
         pairingRows.push(
-          semanticPairingHTML(label, fgHex, bgHex, fgRef, bgRef, mode)
+          semanticPairingHTML(label, fgHex, bgHex, fgRef, bgRef, mode, entry.minContrast)
         );
       }
     }

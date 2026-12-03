@@ -3,12 +3,12 @@ import type {
   ContrastCorrection,
   Mode,
   PrimitiveTokens,
-  ScaleName,
   ScaleStepValue,
   SemanticMap,
   TokenRef,
 } from '../types.js';
 import { contrastGrounds, modeRef } from './semanticMap.js';
+import { parseRef, resolveRef as resolveTokenRef } from './refs.js';
 
 const ORDERED_STEPS: ScaleStepValue[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
@@ -21,35 +21,15 @@ function worstContrast(fgHex: string, bgHexes: string[]): number {
   return Math.min(...bgHexes.map((bgHex) => checkContrast(fgHex, bgHex)));
 }
 
-function resolveTokenRef(
-  ref: TokenRef,
-  primitives: PrimitiveTokens
-): string | null {
-  if (ref === 'white') return '#ffffff';
-  if (ref === 'black') return '#000000';
-
-  const [scaleName, stepStr] = ref.split('.') as [ScaleName, string];
-  const step = Number(stepStr) as ScaleStepValue;
-  const scale = primitives[scaleName];
-  if (!scale) return null;
-  const entry = scale[step];
-  if (!entry) return null;
-  return entry.hex;
-}
-
-function parseRef(ref: TokenRef): { scaleName: ScaleName; step: ScaleStepValue } | null {
-  if (ref === 'white' || ref === 'black') return null;
-  const [scaleName, stepStr] = ref.split('.') as [ScaleName, string];
-  return { scaleName, step: Number(stepStr) as ScaleStepValue };
-}
-
 /**
  * Walks the fg's ramp one step at a time from `originalRef` in `direction`
  * ('light' toward the dark steps, for text on a light ground; 'dark' toward
  * the light steps) and takes the first step that passes: the smallest change
  * that fixes the pair, so brand-coloured text stays as close to its brand
- * step as contrast allows. Falls back to neutral, white or black when no step
- * on the ramp passes.
+ * step as contrast allows. A mix starts from whichever of its two steps is
+ * further that way. Falls back to ink (the darkest or lightest grey), then
+ * white or black, when no step on the ramp passes or when the ref is white or
+ * black and has no ramp to walk.
  */
 function shiftFgTowardsContrast(
   originalRef: TokenRef,
@@ -59,52 +39,47 @@ function shiftFgTowardsContrast(
   direction: 'light' | 'dark'
 ): { ref: TokenRef; contrast: number; kind: 'step-shift' | 'hard-fallback' } | null {
   const parsed = parseRef(originalRef);
-  if (!parsed) return null;
+  const scale = parsed ? primitives[parsed.scaleName] : undefined;
+  if (parsed && !scale) return null;
 
-  const { scaleName, step: originalStep } = parsed;
-  const scale = primitives[scaleName];
-  if (!scale) return null;
+  if (parsed && scale) {
+    const { scaleName, steps } = parsed;
+    const indexes = steps.map((step) => ORDERED_STEPS.indexOf(step));
+    // A plain ref walks on from its own step. A mix sits between two, so its
+    // nearer neighbour in the search direction is the first candidate.
+    const mixed = steps.length > 1;
+    const stepsToTry = direction === 'light'
+      ? ORDERED_STEPS.slice(mixed ? Math.max(...indexes) : indexes[0] + 1)
+      : ORDERED_STEPS.slice(0, mixed ? Math.min(...indexes) + 1 : indexes[0]).reverse();
 
-  const index = ORDERED_STEPS.indexOf(originalStep);
-  const stepsToTry = direction === 'light'
-    ? ORDERED_STEPS.slice(index + 1)
-    : ORDERED_STEPS.slice(0, index).reverse();
-
-  for (const step of stepsToTry) {
-    const entry = scale[step];
-    if (!entry) continue;
-    const ratio = worstContrast(entry.hex, bgHexes);
-    if (ratio >= minContrast) {
-      return {
-        ref: `${scaleName}.${step}` as TokenRef,
-        contrast: ratio,
-        kind: 'step-shift',
-      };
+    for (const step of stepsToTry) {
+      const entry = scale[step];
+      if (!entry) continue;
+      const ratio = worstContrast(entry.hex, bgHexes);
+      if (ratio >= minContrast) {
+        return {
+          ref: `${scaleName}.${step}` as TokenRef,
+          contrast: ratio,
+          kind: 'step-shift',
+        };
+      }
     }
   }
 
-  const hardFallbacks: { ref: TokenRef; hex: string }[] = direction === 'light'
-    ? [
-        { ref: 'neutral.950' as TokenRef, hex: resolveTokenRef('neutral.950' as TokenRef, primitives) ?? '#000000' },
-        { ref: 'white', hex: '#ffffff' },
-        { ref: 'black', hex: '#000000' },
-      ]
-    : [
-        { ref: 'neutral.50' as TokenRef, hex: resolveTokenRef('neutral.50' as TokenRef, primitives) ?? '#ffffff' },
-        { ref: 'white', hex: '#ffffff' },
-        { ref: 'black', hex: '#000000' },
-      ];
+  const ink = { ref: 'neutral.950' as TokenRef, hex: resolveTokenRef('neutral.950' as TokenRef, primitives) ?? '#000000' };
+  const paper = { ref: 'neutral.50' as TokenRef, hex: resolveTokenRef('neutral.50' as TokenRef, primitives) ?? '#ffffff' };
+  const white = { ref: 'white' as TokenRef, hex: '#ffffff' };
+  const black = { ref: 'black' as TokenRef, hex: '#000000' };
+  // Both lists hold all four, so text on a mid-tone fill (the accent in dark
+  // mode, say) lands on the same ink it gets in light mode rather than black.
+  const hardFallbacks = direction === 'light' ? [ink, black, paper, white] : [paper, white, ink, black];
 
-  let bestFallback: { ref: TokenRef; contrast: number } | null = null;
+  // In order of preference: the theme's own ink or paper before pure black or white.
   for (const fb of hardFallbacks) {
     const ratio = worstContrast(fb.hex, bgHexes);
-    if (ratio >= minContrast && (!bestFallback || ratio > bestFallback.contrast)) {
-      bestFallback = { ref: fb.ref, contrast: ratio };
+    if (ratio >= minContrast) {
+      return { ref: fb.ref, contrast: ratio, kind: 'hard-fallback' };
     }
-  }
-
-  if (bestFallback) {
-    return { ref: bestFallback.ref, contrast: bestFallback.contrast, kind: 'hard-fallback' };
   }
 
   const whiteRatio = worstContrast('#ffffff', bgHexes);
