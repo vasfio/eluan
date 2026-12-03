@@ -9,7 +9,7 @@ source: packages/core/src/components/navigation-drawer.tsx
 
 ## 1. Overview
 
-NavigationDrawer is an app's primary side navigation. On screens 768px and wider it's a 14rem sidebar that collapses to an icon-only rail; below 768px it becomes a left [Sheet](./sheet.md) behind a menu button, which closes when the user picks an item. `NavigationDrawerLayout` gives you the whole shell: the provider, the sidebar on the page colour, and the content as a raised panel with a bar for the collapse toggle and a scrolling column.
+NavigationDrawer is an app's primary side navigation. On screens 768px and wider it's a 14rem sidebar that collapses to an icon-only rail; below 768px it becomes a left [Sheet](./sheet.md) behind a menu button, which closes when the user picks an item. `NavigationDrawerLayout` gives you the whole shell: the provider, the sidebar and the content both straight on the page colour, with a bar for the collapse toggle and a scrolling column.
 
 ## 2. When to use
 

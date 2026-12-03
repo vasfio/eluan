@@ -88,11 +88,11 @@ function yaml(obj, indent = 0) {
     .join("\n");
 }
 
-const pkg = JSON.parse(readFileSync("packages/tokens/package.json", "utf8"));
 const front = {
   name: accents.length ? `Eluan (${themeName})` : "Eluan",
   description: "Design tokens for apps built with @eluan/core. Token names are the CSS custom properties without the leading dashes.",
-  source: `${source}, with @eluan/tokens ${pkg.version}`,
+  // No package version here: it would go stale on every release.
+  source,
   defaults: { mode: "light", spacing: "standard", curves: "sweeping", typeset: "fluid" },
   colors: { light, dark },
   typography: { families, scale: typeScale },

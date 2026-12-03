@@ -32,7 +32,7 @@ export type StepRef = `${ScaleName}.${ScaleStepValue}`;
 
 /**
  * Two steps of one ramp mixed in OKLCH: `neutral.600/700@80` is 80% of step
- * 600 and 20% of step 700, what `color-mix(in oklch, A 80%, B)` gives in CSS.
+ * 600 and 20% of step 700, what `color-mix(in oklab, A 80%, B)` gives in CSS.
  * The base theme uses a few such in-between greys (dim's surfaces, dark's
  * hairlines), and a generated theme has to resolve them to check contrast.
  */
