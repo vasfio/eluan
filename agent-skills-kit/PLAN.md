@@ -96,6 +96,13 @@ Use `evals/tasks.md`. For each task, run docs-only (A) and with-skill (B) as sep
 | Choice | right component for intent | defensible but not preferred | wrong (custom modal, toast for errors that block) |
 | Accessibility | labels, focus, keyboard, contrast intact | minor gap | broken |
 | Navigation (B only) | read router then only the right files | read extra files | read wrong files or skipped router |
+| Composition (screen tasks) | one type ramp for the page kind, title no more than about twice the body size on an app screen, even rhythm, aligned tiles and numbers, all region states present | one slip (a heading off the ramp, an unaligned column) | content-page type on an app screen, improvised layout, or missing states |
+
+Composition is scored from a render, not from the code. For every task that produces a screen, render the answer in the eval viewer at 1440px and 390px wide, in standard and compact density, and give the scorers the screenshots with the list under "Before you finish" in `SKILL.md`. Run `eluan check --app` (or without `--app` for a content page) on each answer and attach its findings; each finding costs the Tokens or Reuse score a point.
+
+Tasks that start from existing code use the fixture in `evals/fixtures/app/`. Score whether the run read the shared pieces before writing, reused them, and fixed the seeded drift at its source.
+
+Don't tune the skill to the task wording. A worked example that mirrors a prompt makes the score meaningless for that task; when one creeps in, replace the task.
 
 Write the report, propose fixes per failure (file, section, exact line). Each fix becomes a rule, a don't, or a section-15 entry. Keep the tasks as a regression suite. STOP.
 

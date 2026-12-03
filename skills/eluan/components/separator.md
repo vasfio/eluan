@@ -76,7 +76,7 @@ Separator has no size prop. Thickness is fixed at 1px; `orientation` and `varian
 
 ```tsx
 <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-  <Typography variant="heading" as="h2">Billing</Typography>
+  <Typography variant="heading" size="lg" as="h2">Billing</Typography>
   <Separator />
   <Typography>Your plan renews on 1 March.</Typography>
 </div>
@@ -143,7 +143,7 @@ export function AccountSummary() {
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-xs)" }}>
-        <Typography variant="heading" as="h2">Account</Typography>
+        <Typography variant="heading" size="lg" as="h2">Account</Typography>
         <Typography tone="muted">Manage your plan, invoices and team seats.</Typography>
       </div>
 

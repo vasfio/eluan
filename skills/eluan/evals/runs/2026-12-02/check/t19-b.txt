@@ -1,0 +1,5 @@
+$ tsc --noEmit (strict, against the built @eluan/core types)
+exit 0
+
+$ eluan check --app src
+4 file(s) checked, 0 finding(s)

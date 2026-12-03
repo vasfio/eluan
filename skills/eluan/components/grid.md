@@ -159,18 +159,18 @@ export function DashboardOverview() {
       <Grid cols={{ base: 1, l: "minmax(0, 2fr) minmax(0, 1fr)" }} gap="xl" align="start">
         <Card>
           <CardHeader>
-            <CardTitle>Recent invoices</CardTitle>
+            <Typography variant="subheading" as="h3" size="base">Recent invoices</Typography>
           </CardHeader>
           <CardContent>
-            <Typography tone="muted">Two of four paid.</Typography>
+            <Typography size="sm" tone="muted">Two of four paid.</Typography>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Notes</CardTitle>
+            <Typography variant="subheading" as="h3" size="base">Notes</Typography>
           </CardHeader>
           <CardContent>
-            <Typography tone="muted">The billing run moves to Friday this month.</Typography>
+            <Typography size="sm" tone="muted">The billing run moves to Friday this month.</Typography>
           </CardContent>
         </Card>
       </Grid>

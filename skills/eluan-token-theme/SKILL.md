@@ -17,7 +17,7 @@ Components should consume semantic tokens, not primitives, modes, or hex colors.
 
 ## Built-In Axes
 
-- Themes: `minimal` (the only built-in — everything else is a consumer theme via `createTheme()` / `@eluan/theme-generator`)
+- Themes: `eluan` (the only built-in — everything else is a consumer theme via `createTheme()` / `@eluan/theme-generator`)
 - Modes: `light`, `dim`, `dark`
 - Spacing: `compact`, `standard`, `wide`
 - Curves: `sharp`, `slight`, `sweeping`
@@ -28,7 +28,7 @@ Do not reintroduce removed built-in themes such as `industrial-retro`, `lime`, `
 
 When adding or renaming tokens:
 
-1. Add a complete definition in the `minimal` theme block plus every mode/axis that should support the token — custom themes inherit from `minimal`, so a gap there is a gap everywhere.
+1. Add a complete definition in the `eluan` theme block plus every mode/axis that should support the token — custom themes inherit from `eluan`, so a gap there is a gap everywhere.
 2. Update TypeScript exports in `packages/tokens/src/index.ts` when the public API changes.
 3. Update docs and examples that mention the changed token or axis.
 4. Search for the old name across `packages`, `docs`, and `README.md`.
@@ -52,7 +52,7 @@ Token CSS exports:
 
 - `@eluan/tokens/css`
 - `@eluan/tokens/fonts/base`
-- `@eluan/tokens/fonts/minimal`
+- `@eluan/tokens/fonts/eluan`
 - `@eluan/tokens/fonts/all`
 
 Provider-driven apps should normally import `@eluan/core/styles.css` and `@eluan/tokens/css`, then let `EluanProvider` lazy-load active theme fonts.

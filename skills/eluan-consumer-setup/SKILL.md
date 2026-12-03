@@ -26,17 +26,16 @@ In the app entry:
 
 ```tsx
 import "@eluan/core/styles.css"
-import "@eluan/tokens/css"
 
 import { EluanProvider } from "@eluan/core"
 
 export function App() {
   return (
     <EluanProvider
-      defaultTheme="minimal"
+      defaultTheme="eluan"
       defaultMode="light"
       defaultSpacing="standard"
-      defaultCurves="slight"
+      defaultCurves="sweeping"
     >
       <Routes />
     </EluanProvider>
@@ -44,14 +43,31 @@ export function App() {
 }
 ```
 
+`defaultTheme`, `defaultSpacing` and `defaultCurves` are shown with their default values, so they can be left out; without `defaultMode` the Provider follows the OS colour scheme.
+
+`@eluan/core/styles.css` already includes the token CSS; don't import `@eluan/tokens/css` as well.
+
 Import `Header`, `HeaderNavigation`, and `Footer` from `@eluan/core` — either the barrel (`@eluan/core`) or subpaths such as `@eluan/core/header`. Their styles are already covered by `@eluan/core/styles.css`.
+
+## Agent Skill
+
+Right after installing the packages, install the agent skill and commit what it writes:
+
+```bash
+npx @eluan/core skill install        # add --app for an app of dashboards, tables and settings
+```
+
+It copies the skill from `node_modules/@eluan/core` to `.claude/skills/eluan` and adds a block to `CLAUDE.md` (and `AGENTS.md` when present) telling agents to read the skill before any interface work. Without this step agents never see the skill: it isn't read from `node_modules`. Re-run it after every `@eluan/core` upgrade, and use `npx @eluan/core skill status` in CI to catch a stale copy. `npx @eluan/core check src` checks app code against the skill's mechanical rules.
 
 ## Valid Values
 
-- `defaultTheme`: `minimal` (the only built-in) or a custom theme name
+- `defaultTheme`: `eluan` (the only built-in, and the default) or a custom theme name
 - `defaultMode`: `light`, `dim`, `dark`
-- `defaultSpacing`: `compact`, `standard`, `wide`
-- `defaultCurves`: `sharp`, `slight`, `sweeping`
+- `defaultSpacing`: `compact`, `standard` (default), `wide`. Changes spacing and control sizes only, never text size
+- `defaultCurves`: `sharp`, `slight`, `sweeping` (default). Rounds surfaces (cards, tables, dialogs) only; controls are always capsules
+- `defaultTypeset`: `auto` (default: no attribute, fluid type), `app` (whole-pixel scale for app screens), `small`, `medium`, `large` (pin one column of the fluid scale)
+
+There is one look and no style to choose. A theme changes colour and fonts only.
 
 Do not suggest removed themes: `industrial-retro`, `lime`, `bold`, `beige`, `funky`.
 
@@ -62,11 +78,11 @@ Use:
 ```tsx
 import { useEluanTheme } from "@eluan/core"
 
-const { theme, mode, spacing, curves, setTheme, setMode, setSpacing, setCurves } =
+const { theme, mode, spacing, curves, typeset, setTheme, setMode, setSpacing, setCurves, setTypeset } =
   useEluanTheme()
 ```
 
-Do not manually manage the four root attributes inside random React effects unless intentionally integrating with a non-React shell.
+Do not manually manage the root attributes inside random React effects unless intentionally integrating with a non-React shell.
 
 ## SSR Preload
 
@@ -81,10 +97,12 @@ For SSR apps, set attributes before hydration to avoid flash-of-wrong-theme:
     var m = localStorage.getItem("eluan:mode")
     var s = localStorage.getItem("eluan:spacing")
     var c = localStorage.getItem("eluan:curves")
+    var y = localStorage.getItem("eluan:typeset")
     if (t) html.setAttribute("data-theme", t)
     if (m) html.setAttribute("data-mode", m)
     if (s) html.setAttribute("data-spacing", s)
     if (c) html.setAttribute("data-curves", c)
+    if (y && y !== "auto") html.setAttribute("data-typeset", y)
   } catch (e) {}
 })()
 </script>
@@ -101,7 +119,7 @@ import { createTheme, EluanProvider } from "@eluan/core"
 
 const acme = createTheme({
   name: "acme",
-  extends: "minimal", // optional — the only built-in, and the default
+  extends: "eluan", // optional — the only built-in, and the default
   tokens: {
     "--action-primary-bg": "#4f46e5",
     "--action-primary-bg-hover": "#4338ca",
@@ -111,7 +129,9 @@ const acme = createTheme({
 <EluanProvider customThemes={[acme]} defaultTheme="acme" />
 ```
 
-`extends` defaults to `"minimal"`; only set it explicitly for clarity. Overriding every token by hand is almost never the right call — reach for `@eluan/theme-generator` when you want a full brand palette.
+`extends` defaults to `"eluan"`; only set it explicitly for clarity. Overriding every token by hand is almost never the right call — reach for `@eluan/theme-generator` when you want a full brand palette. `generateTheme(…).customTheme` goes straight into `customThemes` and covers light, dim and dark; `createThemeOptions` (`{ tokens, modes: { dim, dark } }`) spreads into `createTheme()`. A generated theme states only the grey ramp (`--color-neutral-0` to `--color-neutral-950`), the primary action and the status and chart colours; the base theme builds every other grey token from the ramp, so don't add them back by hand.
+
+A custom theme changes colour and fonts, never the look. Don't override `--control-*`, `--surface-*`, `--shell-*` or `--elevation-*` in a theme.
 
 ## Scoped Themes and Overlays
 
@@ -140,6 +160,6 @@ Caveat: Radix positions popovers with `position: fixed`, so any container in nor
 - Missing styles: confirm CSS imports are in the app root and package CSS is bundled.
 - White-on-white UI: confirm `data-theme`, `data-mode`, and token CSS are present.
 - Fonts not changing: confirm `EluanProvider` is mounted and not blocked from accessing `document`.
-- Invalid theme: check the `themes` export and the custom theme name. `minimal` is the only built-in; every other name must be registered via `customThemes`.
+- Invalid theme: check the `themes` export and the custom theme name. `eluan` is the only built-in; every other name must be registered via `customThemes`.
 - Overlay ignores a scoped theme (dropdown renders light inside a dark region): the portal escapes the scope — pass `portalContainer` to `EluanProvider` or wrap in `PortalContainerProvider`.
 - Consuming tokens in your own app CSS: reference them as plain CSS custom properties, e.g. `color: var(--container-fg);` and `font-size: var(--font-size-sm);`. Tokens are available anywhere below the element carrying the `data-theme`/`data-mode` attributes.

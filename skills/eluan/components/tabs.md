@@ -230,7 +230,7 @@ export function ProjectDetails({
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-      <Typography variant="title" as="h1">Apollo redesign</Typography>
+      <Typography variant="title" size="xl" as="h1">Apollo redesign</Typography>
       <Tabs defaultValue="overview">
         <TabsList aria-label="Project sections">
           <TabsTrigger value="overview">Overview</TabsTrigger>

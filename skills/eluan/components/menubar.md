@@ -64,7 +64,7 @@ Menubar has no size prop. Text is `--font-size-sm` and padding comes from `--spa
 
 Known issues:
 
-- Separators use `--container-bg-alt`, which is barely visible on the panel in `minimal`. Keep using `MenubarSeparator`; don't draw your own line. <!-- REVIEW: W4 (fix/divider-convergence): menubar.tsx separator uses a background token. -->
+- Separators are a hairline (`--container-bg-alt`, the hairline's shade). Keep using `MenubarSeparator`; don't draw your own line.
 - `MenubarSubContent` has no shadow, so a submenu sits flat on the panel beneath it. Don't add one. <!-- REVIEW: W8 (fix/shadow-tokens): contentShadow is applied only by MenubarContent. -->
 
 ## 7. Content guidelines
@@ -130,7 +130,7 @@ Known issues:
 - Keyboard: Tab reaches the bar as one stop. ArrowLeft and ArrowRight move between triggers and wrap at the ends (`loop`). Enter, Space or ArrowDown opens a menu. Inside a menu, ArrowUp and ArrowDown move, Home and End jump to the ends, typing a letter jumps to a match, Enter or Space selects, ArrowRight opens a submenu or moves to the next menu, ArrowLeft closes a submenu or moves to the previous menu, and Escape closes the menu.
 - Focus: opening moves focus into the menu; Escape returns it to the trigger.
 - Pointer: a click opens a menu; while one is open, pointing at another trigger switches to it. To open on hover from rest, control `value` on `Menubar` and set it from each trigger's `onPointerEnter`, as the docs demo does.
-- Contrast: handled by the theme. Don't override colours. Focus on triggers and items is shown only by the `--interactive-bg-hover` fill, which is faint in `minimal`; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
+- Contrast: handled by the theme. Don't override colours. Focus on triggers and items is shown only by the `--interactive-bg-hover` fill, which is faint by design; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
 
 ## 11. Behaviour
 

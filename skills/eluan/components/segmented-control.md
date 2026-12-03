@@ -173,7 +173,7 @@ export function TasksHeader() {
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-md)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--spacing-md)" }}>
-        <Typography variant="heading" as="h2">
+        <Typography variant="heading" size="lg" as="h2">
           Tasks
         </Typography>
         <SegmentedControl size="sm" value={view} onValueChange={(next) => setView(next as View)}>

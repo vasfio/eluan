@@ -59,7 +59,7 @@ if (!existsSync(skillPath)) {
     if (!headings(skill).includes(h)) errors.push(`SKILL.md: missing section "## ${h}"`);
   }
   // Every file the router links must exist
-  for (const m of skill.matchAll(/`((?:components|foundations|patterns)\/[a-z0-9-]+\.md)`/g)) {
+  for (const m of skill.matchAll(/`((?:components|foundations|patterns|styles)\/[a-z0-9-]+\.md)`/g)) {
     if (!existsSync(join(ROOT, m[1]))) errors.push(`SKILL.md links ${m[1]}, which doesn't exist`);
   }
   // Every component file must be in the router
@@ -134,7 +134,7 @@ if (inventory?.components) {
 }
 
 // Foundations and patterns
-for (const dir of ["foundations", "patterns"]) {
+for (const dir of ["foundations", "patterns", "styles"]) {
   for (const f of listMd(join(ROOT, dir))) {
     const p = join(ROOT, dir, f);
     const text = read(p);

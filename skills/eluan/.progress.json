@@ -51,7 +51,7 @@
       "date": "2026-10-27",
       "output": [
         "scripts/skills/generate-api.mjs (reconciles API tables with the TypeScript types; no unknown props found in 879 rows)",
-        "scripts/skills/export-design-md.mjs → skills/eluan/DESIGN.md (minimal theme; --accent for a generated brand theme)",
+        "scripts/skills/export-design-md.mjs \u2192 skills/eluan/DESIGN.md (minimal theme; --accent for a generated brand theme)",
         "scripts/skills/check-examples.mjs (type-checks the 80 complete examples, strict)",
         "scripts/skills/lib/tokens.mjs (shared by generate-tokens and export-design-md)",
         "scripts/skills/pack.mjs (@eluan/core prepack/postpack; strips REVIEW notes from the shipped copy)",
@@ -61,7 +61,12 @@
       "notes": "check-skills.mjs stays in agent-skills-kit/scripts (PLAN default). Do/Don't snippets without imports aren't type-checked."
     },
     "4": {
-      "status": "pending"
+      "status": "done",
+      "date": "2026-10-30",
+      "output": [
+        "skills/eluan/evals/runs/2026-10-30/report.md (t01 to t15, docs-only vs with-skill)"
+      ],
+      "notes": "t16 and t17 added from the report's fixes. t18 to t21 (app shell, add a screen to the fixture app, chart, landing page) added 2026-12-02 with a rendered Composition criterion and run once with the skill only: skills/eluan/evals/runs/2026-12-02/report.md. No docs-only side and no blind scoring yet."
     },
     "5": {
       "status": "done",
@@ -71,6 +76,18 @@
         "skills/eluan/patterns/navigation.md",
         "skills/eluan/patterns/page-layout.md",
         "skills/eluan/patterns/empty-states.md"
+      ]
+    },
+    "6": {
+      "status": "done",
+      "date": "2026-12-02",
+      "note": "After an app built with the skill came out with content-page type on dashboards, and a later session never loaded the skill.",
+      "output": [
+        "skills/eluan/patterns/app-shell.md",
+        "skills/eluan/patterns/dashboard.md",
+        "skills/eluan/patterns/page-layout.md (app screens vs content pages, type ramp for each)",
+        "packages/core/bin/eluan.mjs (skill install, skill status, check)",
+        "agent-skills-kit/evals/fixtures/app/"
       ]
     }
   }

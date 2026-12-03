@@ -74,7 +74,7 @@ Row has no size prop. `gap` sets the space between children (and between lines w
 
 ```tsx
 <Row justify="between" gap="lg" wrap>
-  <Typography variant="heading" as="h2">Members</Typography>
+  <Typography variant="heading" size="lg" as="h2">Members</Typography>
   <Button>Invite</Button>
 </Row>
 ```
@@ -137,7 +137,7 @@ export function MembersHeader() {
   return (
     <Stack gap="lg">
       <Row justify="between" gap="lg" wrap>
-        <Typography variant="title" as="h1">Members</Typography>
+        <Typography variant="title" size="xl" as="h1">Members</Typography>
         <Row gap="sm">
           <Button variant="outline">Export</Button>
           <Button>Invite</Button>

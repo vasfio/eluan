@@ -28,9 +28,9 @@ Card is a bordered surface that groups content about one thing. It renders a `<d
 
 ## 3. Anatomy
 
-1. **Card**: the container. Background `--container-bg`, 1px border, `--curves-lg` corners, shadow from `elevation`.
+1. **Card**: the container. Background `--container-bg`, `--curves-lg` corners, and an edge and shadow from `elevation`.
 2. **CardHeader** (optional): a column holding the title and description, padded `--spacing-2xl` on all sides.
-3. **CardTitle** (optional): the card's heading text, `--font-size-xl` at weight 600. Renders a `<div>`, not a heading element (see Accessibility).
+3. **CardTitle** (optional): the card's heading text, `--font-size-xl` at weight 600. Renders a `<div>`, not a heading element (see Accessibility). On an app screen that is the size of the page title, so keep CardTitle for the figure in a stat tile and name other cards with `<Typography variant="subheading" as="h3" size="base">` in the CardHeader (see [dashboard.md](../patterns/dashboard.md)).
 4. **CardDescription** (optional): muted supporting text under the title, `--font-size-sm`.
 5. **CardContent**: the body. Padded `--spacing-2xl` on the sides and bottom; no top padding, so it sits under the header (see Rules 3 for cards without one).
 6. **CardFooter** (optional): a row for actions, padded like CardContent. It has no gap between children.
@@ -41,12 +41,11 @@ Card has no `variant` prop. Its look comes from `elevation` and `clickable`.
 
 | Elevation | Use for |
 | --- | --- |
-| `none` | Flat layouts where the border alone separates the card: settings groups, cards on a plain page. |
-| `sm` (default) | Most cards. A slight lift off the page. |
-| `md` | A card that must stand out from a busy background, or the recommended option in a row. |
-| `lg` | Rare. A single prominent card on an otherwise empty area. |
+| `auto` (default) | Almost every card. It lifts one level above the surface it sits in: level 1 on the page, level 2 inside a panel or another card. |
+| `sm`, `md`, `lg` | Pinning level 1, 2 or 3, when one card must stand out from its siblings, such as the recommended option in a row. |
+| `none` | A flat, bordered card that should read as an outline: a drop zone, a placeholder. |
 
-<!-- REVIEW: "Use for" is drafted. Source only says elevation "controls shadow depth"; elevation.md says to use none for flat layouts and a raised level only to separate a surface from a busy background. -->
+The levels are the `--elevation-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so only `elevation="none"` shows the border.
 
 `clickable` makes the whole card respond to hover: a deeper shadow, a 1px lift and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
 
@@ -58,7 +57,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | `--container-bg` surface, border, shadow from `elevation` | Shadows are hardcoded black at low opacity, so raised cards barely show depth in dim and dark modes. Use `elevation="none"` with the border where depth must read in every mode. <!-- REVIEW: W8 (fix/shadow-tokens): card.tsx holds four literal shadows; no shadow tokens exist yet. --> |
+| Default | `--container-bg` surface, edge and shadow from `elevation` | The shadows are cast in the theme's darkest neutral; dark mode adds a hairline and a light on the top edge, so depth reads in every mode. |
 | Hover | `clickable` only: deeper shadow and a 1px upward lift | Non-clickable cards don't react. |
 | Focus | No focus style of its own | A Card is only focusable if you add `tabIndex`; then the browser's default ring shows. Never remove or restyle the focus ring. |
 | Active | `clickable` only: shadow drops back to `md`, lift resets | |
@@ -178,7 +177,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `elevation` | `"none" \| "sm" \| "md" \| "lg"` | `"sm"` | Shadow depth. |
+| `elevation` | `"auto" \| "none" \| "sm" \| "md" \| "lg"` | `"auto"` | Shadow depth. |
 | `clickable` | `boolean` | `false` | Adds a hover shadow, lift and pointer cursor. Adds no role, focus or keyboard handling. |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | Native div attributes: `role`, `aria-*`, `onClick`, `tabIndex`, `onKeyDown`. |
 

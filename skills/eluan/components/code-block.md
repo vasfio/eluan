@@ -164,7 +164,7 @@ const providerCode = `import "@eluan/core/styles.css";
 import { EluanProvider } from "@eluan/core";
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <EluanProvider defaultTheme="minimal">{children}</EluanProvider>;
+  return <EluanProvider>{children}</EluanProvider>;
 }`;
 
 export function InstallSteps() {

@@ -239,7 +239,7 @@ export function OrdersWithDetails({ orderNumber }: { orderNumber: string }) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <Typography variant="title" as="h1">
+            <Typography variant="title" size="xl" as="h1">
               Orders
             </Typography>
             <DrawerTrigger asChild aria-controls="order-details">

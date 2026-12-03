@@ -10,48 +10,54 @@ Eluan's look comes from CSS custom properties in three layers: primitives (raw v
 
 | Attribute | Values | Set with | Controls |
 | --- | --- | --- | --- |
-| `data-theme` | `minimal` or a custom theme name | `defaultTheme`, `setTheme` | every semantic colour and the font families |
+| `data-theme` | `eluan` or a custom theme name | `defaultTheme`, `setTheme` | the grey ramp, the accent, the status colours and the font families |
 | `data-mode` | `light`, `dim`, `dark` | `defaultMode`, `setMode` | which mode aliases the theme resolves against |
-| `data-spacing` | `compact`, `standard`, `wide` | `defaultSpacing`, `setSpacing` | every `--spacing-*` and `--size-*`, and which type step each `--font-size-*` alias picks |
-| `data-curves` | `sharp`, `slight`, `sweeping` | `defaultCurves`, `setCurves` | every `--curves-*` corner radius |
-| `data-typeset` | `small`, `medium`, `large`, or absent | `defaultTypeset`, `setTypeset` | absent keeps type fluid; a value pins the type scale |
+| `data-spacing` | `compact`, `standard`, `wide` | `defaultSpacing`, `setSpacing` | every `--spacing-*` and `--size-*`: the room around text, never the text |
+| `data-curves` | `sharp`, `slight`, `sweeping` (default) | `defaultCurves`, `setCurves` | `--surface-radius` and the `--curves-*` scale. Controls stay capsules |
+| `data-typeset` | `app`, `small`, `medium`, `large`, or absent | `defaultTypeset`, `setTypeset` | absent keeps type fluid; `app` pins the whole-pixel scale for app screens; the others pin one column of the fluid scale |
 
-`minimal` is the only built-in theme. Brand looks are custom themes made with `createTheme()`, usually from `@eluan/theme-generator` output.
+`eluan` is the only built-in theme: concrete greys (a warm, faintly green grey) with blaze orange as the accent. A brand theme is a custom theme made with `createTheme()`, usually from `@eluan/theme-generator` output. It changes colour only. The look (what is flat, raised, lit and recessed; see [look.md](./look.md)) is the same in every theme.
 
-The theme generator controls colour only: one to three accent colours, the neutral tint (how much accent bleeds into the greys) and a minimum contrast ratio (default 4.5). Corner style, density and type scale are Provider axes, not generator output.
+A theme is two decisions: the grey and the accent.
 
-Contrast is checked when the theme is generated. The generator auto-corrects any foreground and background pair that falls below the minimum, moving the foreground the fewest steps along its own ramp that pass, and lists the corrections in its report. That's why you never override colour pairs by hand.
+- **The grey ramp**, `--color-neutral-0` to `--color-neutral-950`. Every mode builds its surfaces, text and borders from it: paper at 50, the hairline at 100, ink at 800, the dark ground at 950. The generator tints it toward a colour you name (`neutral`, a hex or `"none"`; the first accent if you name none) and by how much (`neutralTint`, 0 to 1).
+- **The accent.** The primary action is the colour exactly as picked, in light, dim and dark, with white text on it. Switches, checks, sliders, progress and the focus ring take it from there.
+
+The generator also derives status and chart colours and takes a minimum contrast ratio (default 4.5). Corner style, density and type scale are Provider axes, not generator output.
+
+Contrast is checked when the theme is generated. The generator auto-corrects any foreground and background pair that falls below the minimum, moving the foreground the fewest steps along its own ramp that pass, and lists the corrections in its report. That's why you never override colour pairs by hand. One pair is held to 3:1 instead: white on the accent, which is part of the look (about 3.3:1 on the built-in orange). An accent too light for white gets dark text automatically; the report says when the primary button's text is under the configured minimum.
 
 ## Rules
 
 1. Change the look through the theme or a Provider axis. Never restyle a single component.
 2. Get brand colours from the theme generator. Never hand-pick hex values for semantic tokens.
 3. Never override one token of a foreground and background pair. Regenerate the theme instead, so contrast stays checked.
-4. Use `defaultCurves` for corner style and `defaultSpacing` for density. Don't override `--curves-*` or `--spacing-*` values.
+4. Use `defaultCurves` for corner style and `defaultSpacing` for density. Don't override `--surface-radius`, `--curves-*` or `--spacing-*` values.
 5. Let `EluanProvider` own the `data-*` attributes. Never set them in your own effects.
 6. Use `useEluanTheme()` to read or change theme, mode, spacing, curves and typeset at runtime.
 7. Never add a second built-in theme to the library. Custom themes live in the app.
-8. Give custom themes a unique name that starts with a letter. `minimal` is taken.
+8. Give custom themes a unique name that starts with a letter. `eluan` is taken.
+9. A theme sets colour and fonts. Never use one to change the look: don't override `--control-*`, `--surface-*`, `--shell-*` or `--elevation-*` in a theme.
 
 ## Tokens
 
-These are the theme-level tokens a custom theme most often changes. The full semantic colour set is in [colour.md](./colour.md).
+These are the tokens a custom theme sets: the grey ramp and the fonts, plus the accent (`--action-primary-*`) and the status colours listed in [colour.md](./colour.md).
 
 <!-- tokens:start -->
 | Token | Value (default theme) | Use for |
 | --- | --- | --- |
-| `--color-neutral-0` | `--color-mono-0` → oklch(1.0000 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-50` | `--color-mono-50` → oklch(0.9851 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-100` | `--color-mono-100` → oklch(0.9702 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-200` | `--color-mono-200` → oklch(0.9219 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-300` | `--color-mono-300` → oklch(0.8699 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-400` | `--color-mono-400` → oklch(0.7090 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-500` | `--color-mono-500` → oklch(0.5555 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-600` | `--color-mono-600` → oklch(0.4386 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-700` | `--color-mono-700` → oklch(0.3715 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-800` | `--color-mono-800` → oklch(0.2686 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-900` | `--color-mono-900` → oklch(0.2046 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
-| `--color-neutral-950` | `--color-mono-950` → oklch(0.1448 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-0` | `--color-concrete-0` → oklch(1.0000 0.0000 0.00) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-50` | `--color-concrete-50` → oklch(0.9868 0.0028 128.49) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-100` | `--color-concrete-100` → oklch(0.9522 0.0070 124.45) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-200` | `--color-concrete-200` → oklch(0.8827 0.0165 118.16) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-300` | `--color-concrete-300` → oklch(0.8111 0.0267 118.99) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-400` | `--color-concrete-400` → oklch(0.7378 0.0385 119.16) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-500` | `--color-concrete-500` → oklch(0.6639 0.0492 118.51) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-600` | `--color-concrete-600` → oklch(0.5744 0.0466 119.64) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-700` | `--color-concrete-700` → oklch(0.4767 0.0377 119.25) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-800` | `--color-concrete-800` → oklch(0.3738 0.0284 118.54) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-900` | `--color-concrete-900` → oklch(0.2982 0.0213 119.11) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
+| `--color-neutral-950` | `--color-concrete-950` → oklch(0.2257 0.0152 119.03) | Theme's neutral ramp; modes derive backgrounds and foregrounds from it |
 | `--font-heading` | "Inter Variable" | Headings |
 | `--font-body` | "Inter Variable" | Body text and UI |
 | `--font-mono` | "Paper Mono" | Code and tabular figures |
@@ -62,7 +68,7 @@ These are the theme-level tokens a custom theme most often changes. The full sem
 From the CLI (writes `custom-theme.css` and `create-theme.json` for applying the theme, plus `primitives.json`, `semantic.json`, `theme.css`, `preview.html` and `report.md`, to the output directory):
 
 ```bash
-pnpm dlx @eluan/theme-generator generate --accent "#2F6F5E" --name forest --out ./src/theme
+pnpm dlx @eluan/theme-generator generate --accent "#2F6F5E" --neutral "#7A8C82" --name forest --out ./src/theme
 ```
 
 From code (pure colour maths, runs in Node and the browser):
@@ -77,12 +83,20 @@ const result = generateTheme({
   neutralTintRatio: 0.04,
 });
 
-result.customTheme; // ready for EluanProvider's customThemes: light and dark, layered on minimal
-result.createThemeOptions; // { tokens, modes: { dark } } for createTheme()
+result.customTheme; // ready for EluanProvider's customThemes: light, dim and dark, layered on eluan
+result.createThemeOptions; // { tokens, modes: { dim, dark } } for createTheme()
 result.report; // markdown: warnings and contrast corrections
 ```
 
-Dark-mode colours come out brighter than light-mode ones: the generator lifts the colour ramps dark mode uses (`darkLift`, 0.08 by default) and still checks contrast for every pair. Don't brighten dark colours by hand. Dim mode is generated too: light one step deeper, with toned-down colour and greys warmed to `minimal`'s teak (`dimChroma`, `dimWarmth`). Don't tone dim down by hand either.
+The output is small on purpose: the grey ramp, the primary action and the status and chart colours. Surface, text and border tokens are not in it, because the base theme builds them from the ramp in every mode. Don't add them back by hand.
+
+To tint the greys toward a colour other than the accent, pass `neutral` (and `neutralTint` for strength):
+
+```ts
+generateTheme({ accents: ["#FF5100"], neutral: "#909876", themeName: "brand", minContrast: 4.5, neutralTintRatio: 0.04 });
+```
+
+Status and chart colours come out brighter in dark mode (`darkLift`, 0.08 by default) and quieter in dim (`dimChroma`, 0.8), with contrast still checked for every pair. The primary action is not adjusted: it is the picked colour in every mode. Don't brighten or tone colours by hand.
 
 The accent hex is the one place a raw colour belongs: it's generator input, not a token value. Keep the generator call or its output in the app's source, next to the code that registers the theme. <!-- REVIEW: the repo has no convention for where a generated theme lives in a consumer app; ./src/theme is a suggestion. -->
 
@@ -97,7 +111,7 @@ const { customTheme: forest } = generateTheme({ accents: ["#2F6F5E"], themeName:
 
 export function App({ children }: { children: React.ReactNode }) {
   return (
-    <EluanProvider customThemes={[forest]} defaultTheme="forest" defaultCurves="sweeping">
+    <EluanProvider customThemes={[forest]} defaultTheme="forest">
       {children}
     </EluanProvider>
   );
@@ -106,16 +120,16 @@ export function App({ children }: { children: React.ReactNode }) {
 export function ThemeSwitch() {
   const { theme, setTheme } = useEluanTheme();
   return (
-    <button type="button" onClick={() => setTheme(theme === "forest" ? "minimal" : "forest")}>
+    <button type="button" onClick={() => setTheme(theme === "forest" ? "eluan" : "forest")}>
       Switch theme
     </button>
   );
 }
 ```
 
-The Provider sets `data-theme="minimal"` plus `data-theme-custom="forest"`, injects the theme's CSS once, and applies its dark values whenever `data-mode="dark"`.
+The Provider sets `data-theme="eluan"` plus `data-theme-custom="forest"`, injects the theme's CSS once, and applies its dim and dark values with `data-mode`.
 
-To mix generated colours with tokens of your own (fonts, say), use `createTheme`, which extends `minimal` and takes per-mode overrides under `modes`:
+To mix generated colours with tokens of your own (fonts, say), use `createTheme`, which extends `eluan` and takes per-mode overrides under `modes`:
 
 ```tsx
 import { createTheme } from "@eluan/core";
@@ -130,7 +144,7 @@ export const forest = createTheme({
 });
 ```
 
-Don't apply `result.css.theme` or `createThemeTokens` alone: the first drops `minimal`'s fonts, the second has no dark values.
+Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element.
 
 Dark mode, density and corner style are separate axes:
 
@@ -152,7 +166,8 @@ To theme one region, point an `EluanProvider` at that element with `target`, and
 | If you need… | Use |
 | --- | --- |
 | a brand colour | the theme generator's `customTheme`, registered with `customThemes` |
-| rounder or sharper corners everywhere | `defaultCurves="sweeping"` or `"sharp"` |
+| sharper surfaces everywhere | `defaultCurves="slight"` or `"sharp"` |
+| greys that lean toward a brand colour | the generator's `neutral` and `neutralTint` |
 | a denser or roomier UI | `defaultSpacing="compact"` or `"wide"` |
 | a dark mode toggle | a Switch that calls `setMode` from `useEluanTheme()` |
 | a different font | override `--font-heading` and `--font-body` in `createTheme` |
@@ -166,7 +181,7 @@ To theme one region, point an `EluanProvider` at that element with `target`, and
 ```tsx
 const { customTheme: brand } = generateTheme({ accents: ["#2F6F5E"], themeName: "brand", minContrast: 4.5, neutralTintRatio: 0.04 });
 
-<EluanProvider customThemes={[brand]} defaultTheme="brand" defaultCurves="sweeping">
+<EluanProvider customThemes={[brand]} defaultTheme="brand">
   <App />
 </EluanProvider>;
 ```

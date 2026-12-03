@@ -10,14 +10,14 @@ Eluan is a React design system: 74 components in `@eluan/core`, styled with Styl
 Install: `pnpm add @eluan/core @eluan/tokens`
 Import: `import { Button } from "@eluan/core"`
 
-Set up once at the app entry:
+Set up once at the app entry. An app of app screens (dashboards, tables, settings) also passes `defaultTypeset="app"`, which pins the whole-pixel app type scale; a site of content pages leaves it off.
 
 ```tsx
 import "@eluan/core/styles.css";
 import { EluanProvider } from "@eluan/core";
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <EluanProvider defaultTheme="minimal">{children}</EluanProvider>;
+  return <EluanProvider>{children}</EluanProvider>;
 }
 ```
 
@@ -25,7 +25,7 @@ export function App({ children }: { children: React.ReactNode }) {
 
 These always apply.
 
-1. Use tokens for every colour, space, radius and type value. Never write raw hex, rgb, oklch, px or rem values.
+1. Use tokens for every colour, space, radius and type value. Never write raw hex, rgb, oklch, px or rem values, and never multiply or divide a token with `calc()` to make a value the scale doesn't have.
 2. Use an existing Eluan component before building anything custom. Check the index below first.
 3. Never override focus styles, contrast pairs or keyboard behaviour.
 4. Read a component's file before using it for the first time in a task.
@@ -34,17 +34,49 @@ These always apply.
 7. Never pass `className` or `style` to an Eluan component. Most drop them; the few that forward them (Toast, and parts that are plain Radix re-exports such as the Tabs root, menu Group, Portal and Sub parts, NavigationMenuLink) aren't a supported styling path, and on Toast they replace Eluan's styling. Lay components out with Stack, Row, Grid and Box; put anything those don't cover (position, overflow, a fixed width) on a wrapper element you own.
 8. Use the semantic token layer (`--container-*`, `--interactive-*`, `--action-*`, tone tokens, `--spacing-*`, `--size-*`, `--curves-*`, `--font-size-*`). Never use primitives such as `--color-mono-500` or `--spacing-space-4`.
 9. Import components and theme helpers from `@eluan/core` only. Don't import `@radix-ui/*` primitives or `@eluan/tokens` when Eluan wraps or re-exports them.
-10. Eluan has no shadow or motion tokens yet. Don't add `box-shadow`, transitions or animations; use the component's own props (for example Card `elevation`).
+10. Depth comes from the look, through components: cards are flat, controls are raised, fields are recessed, and overlays carry their own elevation level. Never write a `box-shadow` value. Eluan has no motion tokens yet: don't add transitions or animations.
 
 Lay out with the layout primitives: [Stack](components/stack.md), [Row](components/row.md), [Grid](components/grid.md) and [Box](components/box.md), whose `gap` and `pad` props take `--spacing-*` steps by name, and [Icon](components/icon.md) for icon sizes. For what they don't cover, style your own element with CSS that reads tokens: a stylesheet, CSS modules, StyleX, or an inline style object. Some older examples here lay out with inline-styled `div`s; prefer the primitives.
 
+## The look
+
+Eluan has one look, and nothing selects it: the page is a paper ground, cards and tables lie flat on it behind a hairline, controls are raised capsules, fields are recessed, and the primary action is the one lit thing on the screen. A theme changes the greys and the accent, never the look. Read `foundations/look.md` before you lay anything out; its rules override the general patterns where the two differ.
+
+| Role | What | How it sits |
+| --- | --- | --- |
+| Ground | The page; navigation sits on it | Paper |
+| Flat | Cards, tables, chips, sidebar items | Fill and hairline, no shadow |
+| Raised | Buttons, select triggers, selected segments | Capsule with a soft shadow |
+| Lit | The primary Button, once per view | The accent, with a glow |
+| Recessed | Inputs; tracks of switches, sliders, segmented controls | Inset |
+| Floating | Menus, popovers, toasts, dialogs | Elevation levels 3 and 4 |
+
+Never restyle a component to move it from one role to another.
+
 ## How to work
 
-1. Find the task's intent in the decision tree.
-2. Read the pattern file it points to, if any.
-3. Read each component file you'll use.
-4. Read foundations for any visual choice the components don't settle.
-5. Build. Then check your output against each component's Rules and Don'ts.
+1. Read `foundations/look.md` once per task: it says what is flat, raised, lit and recessed.
+2. In an existing app, read its shell and one existing screen first, and find the module of shared pieces (page header, section, tiles). Reuse them. Don't copy a screen's markup: if a shared piece breaks a rule here, fix that piece.
+3. Find the task's intent in the decision tree.
+4. Read the pattern file it points to, if any. For any page or screen, decide whether it's an app screen or a content page (`patterns/page-layout.md`) before setting text.
+5. Read each component file you'll use.
+6. Read foundations for any visual choice the components don't settle.
+7. Build. Then check your output against each component's Rules and Don'ts.
+8. Run `npx @eluan/core check` on the files you touched and fix what it reports.
+9. Render the screen at a desktop width and look at it before you call it done (see Before you finish).
+
+## Before you finish
+
+Code that compiles and follows the rules can still look wrong. Open the screen in a browser at about 1440px wide, and again at phone width, and check:
+
+1. **Scale.** The page title is the largest text and no more than about twice the size of the body text on an app screen. Nothing in the content dwarfs the navigation and controls beside it.
+2. **One ramp.** Every heading of the same level looks the same on this screen and on the screens next to it.
+3. **Alignment.** Tiles in a row share a height, numbers line up on the right, labels sit on their controls' baseline.
+4. **Rhythm.** The gaps between sections are equal, and larger than the gaps inside a section.
+5. **States.** Each region that loads data has been seen loading, empty and failed, not only full.
+6. **Density and mode.** Switch `data-spacing` to compact and `data-mode` to dark: nothing overlaps, clips or loses contrast.
+
+If you can't render the screen, say so plainly in your summary rather than reporting it as checked.
 
 ## Decision tree
 
@@ -54,7 +86,9 @@ Lay out with the layout primitives: [Stack](components/stack.md), [Row](componen
 | Tell the user something happened | `patterns/feedback.md` | Toast for transient confirmation, Banner for persistent or blocking messages, FormMessage for a field |
 | Ask the user to confirm | `components/dialog.md` | Dialog, never a custom modal |
 | Let the user move between views | `patterns/navigation.md` | Tabs, Header, NavigationMenu, NavigationDrawer, Breadcrumb, Pagination |
-| Lay out a page or show a collection | `patterns/page-layout.md` | Table for comparing, Card for browsing, Accordion for long secondary content |
+| Scaffold an app, or add a screen to one | `patterns/app-shell.md`, then `patterns/page-layout.md` | NavigationDrawerLayout, Stack as `main`, a page header and sections you compose once |
+| Build a dashboard or data screen (figures, charts, tables) | `patterns/dashboard.md` | Card stat tiles in a Grid, Table, SegmentedControl or Select for scope, AspectRatio round a chart |
+| Lay out a content page or show a collection | `patterns/page-layout.md` | Table for comparing, Card for browsing, Accordion for long secondary content |
 | Show that there's nothing yet | `patterns/empty-states.md` | Typography and one Button, composed |
 | Pick a date or time | `components/date-picker.md` | DatePicker, DateRangePicker, DateTimePicker, TimeInput, Calendar |
 | Offer a menu of actions | `components/dropdown-menu.md` | DropdownMenu, ContextMenu, ActionPopover, Menubar |
@@ -155,7 +189,7 @@ Lay out with the layout primitives: [Stack](components/stack.md), [Row](componen
 | `foundations/typography.md` | setting any text style |
 | `foundations/spacing.md` | any margin, padding, gap or fixed size |
 | `foundations/radius.md` | any corner |
-| `foundations/elevation.md` | any shadow or layering (no tokens yet) |
+| `foundations/elevation.md` | any shadow or layering, or a card's elevation |
 | `foundations/motion.md` | any transition or animation (no tokens yet) |
 | `foundations/iconography.md` | adding an icon |
 
@@ -164,3 +198,5 @@ Lay out with the layout primitives: [Stack](components/stack.md), [Row](componen
 Compose from existing components and tokens. Add a code comment `// eluan: composed, no component for {intent}`. Never introduce a new colour, radius, shadow or font.
 
 Known gaps: Eluan has no Alert (use Banner with `position="inline"`), no EmptyState (see `patterns/empty-states.md`), no Link (use Button `variant="link"` with `asChild`, or your router's link), no IconButton (use Button with an `icon*` size) and no List component.
+
+App-level pieces Eluan leaves to you, composed once per app from the patterns: a page header and a section (`patterns/app-shell.md`), a stat tile and a chart frame (`patterns/dashboard.md`). Eluan has no chart component; style your charting library with the `--dataviz-*` tokens.

@@ -205,13 +205,13 @@ export function CheckoutWizard({ onPlaceOrder }: { onPlaceOrder: () => void }) {
       </nav>
 
       <StepperContent step={0} currentStep={current}>
-        <Typography variant="heading">Shipping address</Typography>
+        <Typography variant="heading" size="lg">Shipping address</Typography>
       </StepperContent>
       <StepperContent step={1} currentStep={current}>
-        <Typography variant="heading">Payment method</Typography>
+        <Typography variant="heading" size="lg">Payment method</Typography>
       </StepperContent>
       <StepperContent step={2} currentStep={current}>
-        <Typography variant="heading">Review your order</Typography>
+        <Typography variant="heading" size="lg">Review your order</Typography>
       </StepperContent>
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--spacing-sm)" }}>

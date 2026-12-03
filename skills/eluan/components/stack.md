@@ -130,7 +130,7 @@ export function InviteForm() {
   return (
     <Stack as="section" gap="2xl" pad="xl" aria-labelledby="invite-heading">
       <Stack gap="xs">
-        <Typography variant="heading" as="h2" id="invite-heading">
+        <Typography variant="heading" size="lg" as="h2" id="invite-heading">
           Invite a teammate
         </Typography>
         <Typography tone="muted">They get an email with a sign-up link.</Typography>

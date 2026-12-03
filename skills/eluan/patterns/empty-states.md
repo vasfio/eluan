@@ -8,7 +8,7 @@ name: empty-states
 
 A view has nothing to show: no projects yet, no search results, a cleared inbox, a filter that matches nothing. The router sends "Show that there's nothing yet" here.
 
-Eluan has no EmptyState component. Compose one from Typography, an optional Lucide icon and one Button, and mark it `// eluan: composed, no component for empty state`.
+Eluan has no EmptyState component. Compose one from Stack, Typography, an optional Lucide icon in Icon and one Button, once in your app's shared module, and mark it `// eluan: composed, no component for empty state`.
 
 ## Choosing components
 
@@ -22,14 +22,14 @@ Eluan has no EmptyState component. Compose one from Typography, an optional Luci
 
 ## Structure
 
-A centred column inside the area that would hold the content:
+A centred column inside the area that would hold the content: `<Stack align="center" gap="sm" pad="3xl">`, with `align="center"` on each line of text.
 
-1. Optional icon, decorative, `aria-hidden="true"`, sized `--size-md`, coloured `--container-fg-alt`.
-2. Heading: `Typography variant="subheading"` with the right heading level for the page.
-3. One line of body text: `Typography variant="body" tone="muted"`.
-4. One action, or none.
+1. Optional icon, decorative: a Lucide icon in `<Icon size="md" tone="muted">`.
+2. Heading: `Typography variant="subheading"` with the right heading level for the page. On an app screen add `size="base"` (see the type ramp in [page-layout.md](./page-layout.md)).
+3. One line of text: `Typography tone="muted"`, with `size="sm"` on an app screen.
+4. One action, or none, in a `<Box padY="sm">` so it sits a little apart from the text.
 
-Gap between parts `--spacing-sm`, and `--spacing-lg` before the action. Pad the region with `--spacing-3xl` so it doesn't hug the edges. <!-- REVIEW: no empty-state source in the repo; structure and spacing are drafted. -->
+<!-- REVIEW: no empty-state source in the repo; structure and spacing are drafted. -->
 
 ## Rules
 
@@ -43,31 +43,26 @@ Gap between parts `--spacing-sm`, and `--spacing-lg` before the action. Pad the 
 
 ```tsx
 // eluan: composed, no component for empty state
-import { Button, Typography } from "@eluan/core";
+import { Box, Button, Icon, Stack, Typography } from "@eluan/core";
 import { FolderPlus } from "lucide-react";
 
 export function ProjectsEmptyState({ onCreate }: { onCreate: () => void }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        textAlign: "center",
-        gap: "var(--spacing-sm)",
-        padding: "var(--spacing-3xl)",
-      }}
-    >
-      <FolderPlus aria-hidden="true" style={{ width: "var(--size-md)", height: "var(--size-md)", color: "var(--container-fg-alt)" }} />
-      <Typography variant="subheading" as="h2">No projects yet</Typography>
-      <Typography variant="body" tone="muted">Create a project to start tracking work.</Typography>
-      <div style={{ marginTop: "var(--spacing-lg)" }}>
+    <Stack align="center" gap="sm" pad="3xl">
+      <Icon size="md" tone="muted">
+        <FolderPlus aria-hidden="true" />
+      </Icon>
+      <Typography variant="subheading" as="h2" size="base" align="center">No projects yet</Typography>
+      <Typography size="sm" tone="muted" align="center">Create a project to start tracking work.</Typography>
+      <Box padY="sm">
         <Button type="button" onClick={onCreate}>Create project</Button>
-      </div>
-    </div>
+      </Box>
+    </Stack>
   );
 }
 ```
+
+This one sits on an app screen, so its text takes `size`. On a content page, drop `size` from both lines.
 
 ## Dos and don'ts
 
@@ -81,4 +76,5 @@ export function ProjectsEmptyState({ onCreate }: { onCreate: () => void }) {
 
 ## Common agent mistakes
 
-_Filled from evals._
+- Laying the empty state out with a CSS class or an inline-styled `div` where `Stack align="center"` does it.
+- Declaring a separate empty state in each screen instead of one shared piece that takes the icon, text and action.

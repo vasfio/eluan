@@ -27,7 +27,7 @@ Moving between pages, sections or views: app shells, top bars, sidebars, in-page
 
 ## Structure
 
-- One primary navigation per app: a Header for marketing sites and simple apps, a NavigationDrawer for apps with many sections. Don't stack both as primary nav.
+- One primary navigation per app: a Header for marketing sites and simple apps, a NavigationDrawer for apps with many sections. Don't stack both as primary nav. For the whole frame of an app (sidebar, content column, page header) read [app-shell.md](./app-shell.md).
 - Breadcrumb sits at the top of the content area, above the page title.
 - Tabs sit directly under the heading of the thing they switch, and their panels follow.
 - Pagination sits under the collection it pages, aligned to the end.
@@ -46,6 +46,7 @@ Moving between pages, sections or views: app shells, top bars, sidebars, in-page
 ```tsx
 import {
   Header,
+  Stack,
   Tabs,
   TabsContent,
   TabsList,
@@ -64,8 +65,8 @@ export function ProjectPage({ name }: { name: string }) {
           { label: "Team", href: "/team" },
         ]}
       />
-      <main style={{ padding: "var(--spacing-xl)", display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
-        <Typography variant="title" as="h1">{name}</Typography>
+      <Stack as="main" pad="xl" gap="lg">
+        <Typography variant="title" as="h1" size="xl">{name}</Typography>
         <Tabs defaultValue="overview">
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -76,7 +77,7 @@ export function ProjectPage({ name }: { name: string }) {
           <TabsContent value="activity">Recent changes.</TabsContent>
           <TabsContent value="settings">Project settings.</TabsContent>
         </Tabs>
-      </main>
+      </Stack>
     </>
   );
 }

@@ -9,7 +9,9 @@ export const TOKENS = "packages/tokens/src";
 
 // Returns [{ selector, media, decls: Map }] for top-level rules and rules inside @media.
 function parseCss(text) {
-  const src = text.replace(/\/\*[\s\S]*?\*\//g, "");
+  // Comments and @import lines out first: an @import before the first rule
+  // would otherwise be read as part of that rule's selector
+  const src = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import[^;]+;/g, "");
   const rules = [];
   const walk = (s, media) => {
     let i = 0;
@@ -49,18 +51,31 @@ export const block = (file, selector, media = null) => {
   return r ? r.decls : new Map();
 };
 
+// Every rule in a file whose selector includes `selector`, merged in source order.
+export const blocks = (file, selector, media = null) => {
+  const out = new Map();
+  for (const r of files[file] ?? []) {
+    if (r.selector.includes(selector) && r.media === media) r.decls.forEach((v, k) => out.set(k, v));
+  }
+  return out;
+};
+
 // Default context, in cascade order.
-export function context({ mode = "light", spacing = "standard", curves = "slight", typeset = null } = {}) {
+export function context({ mode = "light", spacing = "standard", curves = "sweeping", typeset = null } = {}) {
   const ctx = new Map();
   const add = (m) => m.forEach((v, k) => ctx.set(k, v));
   add(block("primitives.css", ":root"));
   add(block("modes.css", `[data-mode="${mode}"]`));
   add(block("themes.css", ":root"));
-  add(block("themes.css", '[data-theme="minimal"]'));
+  add(block("themes.css", '[data-theme="eluan"]'));
   add(block("spacing.css", `[data-spacing="${spacing}"]`));
+  add(blocks("curves.css", ":root"));
   add(block("curves.css", `[data-curves="${curves}"]`));
-  add(block("typeset.css", ":root"));
+  // :root in typeset.css is several rules: the fluid scale, then the size aliases
+  add(blocks("typeset.css", ":root"));
   if (typeset) add(block("typeset.css", `[data-typeset="${typeset}"]`));
+  add(blocks("styles.css", ":root"));
+  if (mode === "dark") add(block("styles.css", '[data-mode="dark"]'));
   return ctx;
 }
 
@@ -98,10 +113,18 @@ export const COLOUR_FAMILIES = [
   "destructive", "cautionary", "positive", "informative", "important",
 ];
 
-export const themeNames = [...block("themes.css", '[data-theme="minimal"]').keys()].map((k) => k.slice(2));
+export const themeNames = [...block("themes.css", '[data-theme="eluan"]').keys()].map((k) => k.slice(2));
 export const modeNames = [...block("modes.css", '[data-mode="light"]').keys()].map((k) => k.slice(2));
 export const spacingNames = [...block("spacing.css", '[data-spacing="standard"]').keys()].map((k) => k.slice(2));
-export const curveNames = [...block("curves.css", '[data-curves="slight"]').keys()].map((k) => k.slice(2));
+export const curveNames = [...block("curves.css", '[data-curves="slight"]').keys()]
+  .map((k) => k.slice(2))
+  .filter((n) => n.startsWith("curves-"));
+// --font-size-xs … and their line heights and tracking: the names components use
+export const typeAliasNames = [...blocks("typeset.css", ":root").keys()]
+  .map((k) => k.slice(2))
+  .filter((n) => /^(font-size|line-height|letter-spacing)-(?!step-)/.test(n));
+// The look: what is ground, flat, raised, lit and recessed (styles.css)
+export const lookNames = [...blocks("styles.css", ":root").keys()].map((k) => k.slice(2));
 
 // Family tokens mostly live in themes.css; the few that differ by mode
 // (action-secondary-fg, action-tertiary-fg) are declared per mode in modes.css.
@@ -122,9 +145,17 @@ export const densityValue = (name) => {
 export const curvesValue = (name) => {
   const s = value(name);
   const sharp = value(name, context({ curves: "sharp" }));
-  const sweep = value(name, context({ curves: "sweeping" }));
-  return `${s} (sharp ${sharp}, sweeping ${sweep})`;
+  const slight = value(name, context({ curves: "slight" }));
+  return `${s} (sharp ${sharp}, slight ${slight})`;
 };
+// The surface radius also steps with density: a px value per corner style at standard, then compact and wide
+export const surfaceRadius = (curves = "sweeping", spacing = "standard") => {
+  const ctx = context({ curves, spacing });
+  const px = (n) => parseFloat(value(n, ctx));
+  return `${px("surface-radius-base") + Number(ctx.get("--density-step") ?? 0) * px("surface-radius-step")}px`;
+};
+export const surfaceRadiusValue = () =>
+  `${surfaceRadius("sweeping", "standard")} (sharp ${surfaceRadius("sharp", "standard")}, slight ${surfaceRadius("slight", "standard")}; compact ${surfaceRadius("sweeping", "compact")}, wide ${surfaceRadius("sweeping", "wide")})`;
 export const fluidRange = (name) => [
   value(name, context({ typeset: "small" })),
   value(name, context({ typeset: "large" })),

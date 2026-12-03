@@ -99,7 +99,7 @@ Toast has no size prop. The global stylesheet sets the text to `--font-size-sm`,
 
 ```tsx
 // Root layout
-<EluanProvider defaultTheme="minimal">
+<EluanProvider>
   {children}
   <Toast />
 </EluanProvider>
@@ -194,7 +194,7 @@ import { toast } from "sonner";
 
 export function App({ children }: { children: React.ReactNode }) {
   return (
-    <EluanProvider defaultTheme="minimal">
+    <EluanProvider>
       {children}
       <Toast />
     </EluanProvider>

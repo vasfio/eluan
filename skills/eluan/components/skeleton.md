@@ -163,7 +163,7 @@ export function TeammateList({ teammates }: { teammates: Teammate[] | undefined 
 
   return (
     <section aria-busy={loading} aria-labelledby="teammates-heading">
-      <Typography variant="heading" id="teammates-heading">Teammates</Typography>
+      <Typography variant="heading" size="lg" id="teammates-heading">Teammates</Typography>
       {loading ? (
         <>
           <span role="status" style={visuallyHidden}>Loading teammates…</span>

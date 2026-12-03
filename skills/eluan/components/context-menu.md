@@ -144,7 +144,7 @@ ContextMenu has no size prop. Item text is `--font-size-sm` and padding comes fr
 - Keyboard: the menu opens on the trigger's `contextmenu` event; give keyboard users the visible actions menu (Rule 1). Inside the menu, ArrowUp and ArrowDown move between items, Home and End jump to the ends, typing a letter jumps to a matching item, Enter or Space selects, ArrowRight opens a submenu, ArrowLeft closes it and Escape closes the menu.
 - Focus: opening moves focus into the menu. The menu is modal by default (`modal`), so outside pointer interaction is blocked while it is open.
 - Touch: a 700ms long-press opens the menu; moving the finger cancels it.
-- Contrast: handled by the theme. Don't override colours. The focused item is shown only by its `--interactive-bg-hover` fill, which is faint in `minimal`; don't patch it per menu. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
+- Contrast: handled by the theme. Don't override colours. The focused item is shown only by its `--interactive-bg-hover` fill, which is faint by design; don't patch it per menu. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
 
 ## 11. Behaviour
 

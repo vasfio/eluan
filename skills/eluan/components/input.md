@@ -93,7 +93,7 @@ There's no hover style.
 2. Don't add an icon for `type` search, email, password, tel or url; it's automatic. Pass `icon` to replace it and `icon={false}` to remove it. `icon={null}` does not remove it. <!-- REVIEW: input.tsx resolves `icon ?? autoIcon`, so null falls back to the automatic icon. foundations/iconography.md rule 7 and phone-input.tsx (`icon={null}`) assume null removes it; one of them needs fixing. -->
 3. Read the value with the native `onChange` event. Input has no `onValueChange`.
 4. Mark errors with `aria-invalid={true}` and a FormMessage the Input points to with `aria-describedby`. `validationTone` alone changes only the colour.
-5. Size a custom `icon` yourself: Input renders your node as is. Set its width and height to `--size-xxs` and `aria-hidden="true"`.
+5. Don't size a custom `icon`: Input fits it to the field's icon size (`--size-xxs`). Give it `aria-hidden="true"`.
 6. Keep `trailing` to one small element: an icon, or a Button with `size="iconXs"` and an `aria-label`. It's ignored when `type="password"`.
 7. Never pass `className` or `style`; they're dropped. Input fills its container, so set width on a wrapper.
 
@@ -201,7 +201,7 @@ export function WorkspaceFields({ apiKey }: { apiKey: string }) {
           name="slug"
           required
           textStyle="mono"
-          icon={<Globe aria-hidden="true" style={iconSize} />}
+          icon={<Globe aria-hidden="true" />}
           placeholder="acme-design"
           value={slug}
           onChange={(event) => setSlug(event.target.value)}
