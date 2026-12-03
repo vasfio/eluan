@@ -47,27 +47,27 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | Token | Value (default theme) | Use for |
 | --- | --- | --- |
 | `--container-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Surfaces (cards, panels, popovers): background |
-| `--container-bg-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | A quiet fill inside a surface: table foot, skeleton, avatar, neutral chip, menu separator |
+| `--container-bg-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | A quiet fill inside a surface: table foot, skeleton, avatar, neutral chip, menu separator |
 | `--container-bg-inverse` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Surfaces (cards, panels, popovers): background on an inverse surface |
-| `--container-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Surfaces (cards, panels, popovers): border |
-| `--container-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Surfaces (cards, panels, popovers): subtle border |
-| `--container-border-inverse` | `--foregrounds-tertiary` → color-mix(in oklch, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25)) / dark oklch(0.7378 0.0385 119.16) | Surfaces (cards, panels, popovers): border on an inverse surface |
+| `--container-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Surfaces (cards, panels, popovers): border |
+| `--container-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Surfaces (cards, panels, popovers): subtle border |
+| `--container-border-inverse` | `--foregrounds-tertiary` → color-mix(in oklab, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25)) / dark oklch(0.7378 0.0385 119.16) | Surfaces (cards, panels, popovers): border on an inverse surface |
 | `--container-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Surfaces (cards, panels, popovers): text and icons |
 | `--container-fg-alt` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Surfaces (cards, panels, popovers): muted text and icons |
 | `--container-fg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Surfaces (cards, panels, popovers): text on an inverse surface |
 | `--interactive-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Inputs and selectable items: background |
 | `--interactive-bg-alt` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Inputs and selectable items: subtle alternate background |
-| `--interactive-bg-alt2` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: second alternate background |
+| `--interactive-bg-alt2` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: second alternate background |
 | `--interactive-bg-disabled` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Inputs and selectable items: background when disabled |
 | `--interactive-bg-hover` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Inputs and selectable items: background on hover |
 | `--interactive-bg-active` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | The accent, for a switch, check, radio, slider or progress that is on |
 | `--interactive-bg-selected` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | The accent, for a checked control or the chosen day. Rows use `--item-selected-bg` |
 | `--interactive-bg-inverse` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Inputs and selectable items: background on an inverse surface |
-| `--interactive-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border |
-| `--interactive-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Inputs and selectable items: subtle border |
-| `--interactive-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border when disabled |
+| `--interactive-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border |
+| `--interactive-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Inputs and selectable items: subtle border |
+| `--interactive-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border when disabled |
 | `--interactive-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Inputs and selectable items: text and icons |
-| `--interactive-fg-alt` | `--foregrounds-tertiary` → color-mix(in oklch, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25)) / dark oklch(0.7378 0.0385 119.16) | Inputs and selectable items: muted text and icons |
+| `--interactive-fg-alt` | `--foregrounds-tertiary` → color-mix(in oklab, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25)) / dark oklch(0.7378 0.0385 119.16) | Inputs and selectable items: muted text and icons |
 | `--interactive-fg-readonly` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Inputs and selectable items: text when read-only |
 | `--interactive-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Inputs and selectable items: text when disabled |
 | `--interactive-fg-active` | `--action-primary-fg` → oklch(1.0000 0.0000 0.00) | Text and icons on the accent |
@@ -88,9 +88,9 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--action-secondary-bg-active` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | Secondary (outline) actions: background while pressed |
 | `--action-secondary-bg-selected` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | Secondary (outline) actions: background when selected |
 | `--action-secondary-bg-disabled` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Secondary (outline) actions: background when disabled |
-| `--action-secondary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Secondary (outline) actions: border |
-| `--action-secondary-border-alt` | `--foregrounds-quaternary` → color-mix(in oklch, oklch(0.6639 0.0492 118.51) 65%, oklch(0.5744 0.0466 119.64)) / dark oklch(0.6639 0.0492 118.51) | Secondary (outline) actions: subtle border |
-| `--action-secondary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Secondary (outline) actions: border when disabled |
+| `--action-secondary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Secondary (outline) actions: border |
+| `--action-secondary-border-alt` | `--foregrounds-quaternary` → color-mix(in oklab, oklch(0.6639 0.0492 118.51) 65%, oklch(0.5744 0.0466 119.64)) / dark oklch(0.6639 0.0492 118.51) | Secondary (outline) actions: subtle border |
+| `--action-secondary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Secondary (outline) actions: border when disabled |
 | `--action-secondary-border-inverse` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Secondary (outline) actions: border on an inverse surface |
 | `--action-secondary-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: muted text and icons |
 | `--action-secondary-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Secondary (outline) actions: text when disabled |
@@ -105,9 +105,9 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--action-tertiary-bg-selected` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Tertiary (ghost) actions: background when selected |
 | `--action-tertiary-bg-disabled` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: background when disabled |
 | `--action-tertiary-bg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: background on an inverse surface |
-| `--action-tertiary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklch, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Tertiary (ghost) actions: border |
-| `--action-tertiary-border-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: subtle border |
-| `--action-tertiary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklch, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: border when disabled |
+| `--action-tertiary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Tertiary (ghost) actions: border |
+| `--action-tertiary-border-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: subtle border |
+| `--action-tertiary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: border when disabled |
 | `--action-tertiary-border-inverse` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Tertiary (ghost) actions: border on an inverse surface |
 | `--action-tertiary-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Tertiary (ghost) actions: muted text and icons |
 | `--action-tertiary-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Tertiary (ghost) actions: text when disabled |
@@ -172,7 +172,7 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--important-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Important status: muted text and icons |
 | `--important-fg-inverse` | `--electricviolet-background` → oklch(0.9761 0.0139 304.14) / dark oklch(0.2898 0.1386 301.20) | Important status: text on an inverse surface |
 | `--tooltip-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.3738 0.0284 118.54) | Tooltip background |
-| `--overlay-bg` | `--color-neutral-950` → oklch(0.2257 0.0152 119.03) / dark color-mix(in oklch, oklch(0.2257 0.0152 119.03) 40%, black) | Scrim behind modal overlays |
+| `--overlay-bg` | `--color-neutral-950` → oklch(0.2257 0.0152 119.03) / dark color-mix(in oklab, oklch(0.2257 0.0152 119.03) 40%, black) | Scrim behind modal overlays |
 | `--focus-ring` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | Keyboard focus outline; components draw it, don't restyle it |
 | `--dataviz-1-main` | `--blazeorange-main` → oklch(0.6717 0.2205 37.86) | Charts only: series colour |
 | `--dataviz-1-tint` | `--blazeorange-tint` → oklch(0.9479 0.0381 69.88) / dark oklch(0.4063 0.1389 34.11) | Charts only: series colour |

@@ -45,8 +45,8 @@
    * surface and on the paper ground, with room to spare whatever hue a theme
    * tints its greys. @eluan/theme-generator checks contrast against these
    * same mixes (semanticMap.ts), so keep the two in step. */
-  --foregrounds-tertiary: color-mix(in oklch, var(--color-neutral-600) 65%, var(--color-neutral-700));
-  --foregrounds-quaternary: color-mix(in oklch, var(--color-neutral-500) 65%, var(--color-neutral-600));
+  --foregrounds-tertiary: color-mix(in oklab, var(--color-neutral-600) 65%, var(--color-neutral-700));
+  --foregrounds-quaternary: color-mix(in oklab, var(--color-neutral-500) 65%, var(--color-neutral-600));
   --foregrounds-quinary: var(--color-neutral-400);
   --borders-primary: var(--color-neutral-100);
   --borders-secondary: var(--color-neutral-200);
@@ -64,20 +64,20 @@
   /* Elevation. Shadows are cast in the theme's own darkest neutral, so a
    * generated theme's tint carries into them; nothing here names a hue. */
   --elevation-shade: var(--foregrounds-primary);
-  --elevation-ring: color-mix(in oklch, var(--elevation-shade) 8%, transparent);
-  --elevation-ring-strong: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
-  --elevation-key: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
-  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 5%, transparent);
+  --elevation-ring: color-mix(in oklab, var(--elevation-shade) 8%, transparent);
+  --elevation-ring-strong: color-mix(in oklab, var(--elevation-shade) 13%, transparent);
+  --elevation-key: color-mix(in oklab, var(--elevation-shade) 7%, transparent);
+  --elevation-ambient: color-mix(in oklab, var(--elevation-shade) 5%, transparent);
   --elevation-highlight: transparent;
   /* Controls sit closer to the eye than panels, so their shadows are a touch
    * stronger: a contact shadow, a soft drop, and the inset shade of a well. */
-  --elevation-control-key: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
-  --elevation-control-ambient: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
-  --elevation-thumb-key: color-mix(in oklch, var(--elevation-shade) 24%, transparent);
-  --elevation-thumb-ambient: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
-  --elevation-well-shade: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-control-key: color-mix(in oklab, var(--elevation-shade) 10%, transparent);
+  --elevation-control-ambient: color-mix(in oklab, var(--elevation-shade) 7%, transparent);
+  --elevation-thumb-key: color-mix(in oklab, var(--elevation-shade) 24%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklab, var(--elevation-shade) 13%, transparent);
+  --elevation-well-shade: color-mix(in oklab, var(--elevation-shade) 10%, transparent);
   --elevation-well-ring: transparent;
-  --elevation-field-shade: color-mix(in oklch, var(--elevation-shade) 6%, transparent);
+  --elevation-field-shade: color-mix(in oklab, var(--elevation-shade) 6%, transparent);
   /* Keyboard focus outline — mode-aware for the same reason as --tooltip-bg.
    * The mid-ramp step that clears 3:1 (WCAG 1.4.11) on every page and panel
    * ground while staying distinct from the near-black pressed fill
@@ -186,10 +186,10 @@
 
 [data-mode="Dim"], [data-mode="dim"] {
   /* Light, a step down, on the theme's own ramp. */
-  --backgrounds-primary: color-mix(in oklch, var(--color-neutral-50), var(--color-neutral-100));
-  --backgrounds-secondary: color-mix(in oklch, var(--color-neutral-100) 60%, var(--color-neutral-200));
-  --backgrounds-tertiary: color-mix(in oklch, var(--color-neutral-100) 25%, var(--color-neutral-200));
-  --backgrounds-quaternary: color-mix(in oklch, var(--color-neutral-200), var(--color-neutral-300));
+  --backgrounds-primary: color-mix(in oklab, var(--color-neutral-50), var(--color-neutral-100));
+  --backgrounds-secondary: color-mix(in oklab, var(--color-neutral-100) 60%, var(--color-neutral-200));
+  --backgrounds-tertiary: color-mix(in oklab, var(--color-neutral-100) 25%, var(--color-neutral-200));
+  --backgrounds-quaternary: color-mix(in oklab, var(--color-neutral-200), var(--color-neutral-300));
   --backgrounds-quinary: var(--color-neutral-400);
   --foregrounds-primary: var(--color-neutral-900);
   --foregrounds-secondary: var(--color-neutral-800);
@@ -199,20 +199,20 @@
   --borders-secondary: var(--backgrounds-quaternary);
   /* Elevation: as in light mode. */
   --elevation-shade: var(--foregrounds-primary);
-  --elevation-ring: color-mix(in oklch, var(--elevation-shade) 8%, transparent);
-  --elevation-ring-strong: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
-  --elevation-key: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
-  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 5%, transparent);
+  --elevation-ring: color-mix(in oklab, var(--elevation-shade) 8%, transparent);
+  --elevation-ring-strong: color-mix(in oklab, var(--elevation-shade) 13%, transparent);
+  --elevation-key: color-mix(in oklab, var(--elevation-shade) 7%, transparent);
+  --elevation-ambient: color-mix(in oklab, var(--elevation-shade) 5%, transparent);
   --elevation-highlight: transparent;
   /* Controls sit closer to the eye than panels, so their shadows are a touch
    * stronger: a contact shadow, a soft drop, and the inset shade of a well. */
-  --elevation-control-key: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
-  --elevation-control-ambient: color-mix(in oklch, var(--elevation-shade) 7%, transparent);
-  --elevation-thumb-key: color-mix(in oklch, var(--elevation-shade) 24%, transparent);
-  --elevation-thumb-ambient: color-mix(in oklch, var(--elevation-shade) 13%, transparent);
-  --elevation-well-shade: color-mix(in oklch, var(--elevation-shade) 10%, transparent);
+  --elevation-control-key: color-mix(in oklab, var(--elevation-shade) 10%, transparent);
+  --elevation-control-ambient: color-mix(in oklab, var(--elevation-shade) 7%, transparent);
+  --elevation-thumb-key: color-mix(in oklab, var(--elevation-shade) 24%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklab, var(--elevation-shade) 13%, transparent);
+  --elevation-well-shade: color-mix(in oklab, var(--elevation-shade) 10%, transparent);
   --elevation-well-ring: transparent;
-  --elevation-field-shade: color-mix(in oklch, var(--elevation-shade) 6%, transparent);
+  --elevation-field-shade: color-mix(in oklab, var(--elevation-shade) 6%, transparent);
   --foregrounds-quinary: var(--color-neutral-500);
   --tooltip-bg: var(--backgrounds-primary);
   --overlay-bg: var(--color-neutral-950);
@@ -330,30 +330,30 @@
   --foregrounds-quinary: var(--color-neutral-600);
   /* Hairlines sit between the card and the raised control, so they hold on
    * both; a field's border is a step stronger again. */
-  --borders-primary: color-mix(in oklch, var(--color-neutral-900), var(--color-neutral-800));
-  --borders-secondary: color-mix(in oklch, var(--color-neutral-800), var(--color-neutral-700));
+  --borders-primary: color-mix(in oklab, var(--color-neutral-900), var(--color-neutral-800));
+  --borders-secondary: color-mix(in oklab, var(--color-neutral-800), var(--color-neutral-700));
   /* A tooltip is a raised surface. */
   --tooltip-bg: var(--backgrounds-tertiary);
   /* Near black, so the scrim dims the page rather than lifting it. */
-  --overlay-bg: color-mix(in oklch, var(--color-neutral-950) 40%, black);
+  --overlay-bg: color-mix(in oklab, var(--color-neutral-950) 40%, black);
   /* Elevation. A shadow barely reads on a dark page, so depth comes from a
    * hairline in the foreground colour and a faint light on the top edge, over
    * a deeper shadow in the ramp's darkest step. */
-  --elevation-shade: color-mix(in oklch, var(--color-neutral-950) 30%, black);
-  --elevation-ring: color-mix(in oklch, var(--foregrounds-primary) 9%, transparent);
-  --elevation-ring-strong: color-mix(in oklch, var(--foregrounds-primary) 14%, transparent);
-  --elevation-key: color-mix(in oklch, var(--elevation-shade) 45%, transparent);
-  --elevation-ambient: color-mix(in oklch, var(--elevation-shade) 30%, transparent);
-  --elevation-highlight: color-mix(in oklch, var(--foregrounds-primary) 8%, transparent);
+  --elevation-shade: color-mix(in oklab, var(--color-neutral-950) 30%, black);
+  --elevation-ring: color-mix(in oklab, var(--foregrounds-primary) 9%, transparent);
+  --elevation-ring-strong: color-mix(in oklab, var(--foregrounds-primary) 14%, transparent);
+  --elevation-key: color-mix(in oklab, var(--elevation-shade) 45%, transparent);
+  --elevation-ambient: color-mix(in oklab, var(--elevation-shade) 30%, transparent);
+  --elevation-highlight: color-mix(in oklab, var(--foregrounds-primary) 8%, transparent);
   /* On a dark ground a shadow only reads if it is near black, and a well has
    * to be clearly darker than the page it is cut into. */
-  --elevation-control-key: color-mix(in oklch, black 40%, transparent);
-  --elevation-control-ambient: color-mix(in oklch, black 25%, transparent);
-  --elevation-thumb-key: color-mix(in oklch, black 50%, transparent);
-  --elevation-thumb-ambient: color-mix(in oklch, black 30%, transparent);
-  --elevation-well-shade: color-mix(in oklch, black 45%, transparent);
+  --elevation-control-key: color-mix(in oklab, black 40%, transparent);
+  --elevation-control-ambient: color-mix(in oklab, black 25%, transparent);
+  --elevation-thumb-key: color-mix(in oklab, black 50%, transparent);
+  --elevation-thumb-ambient: color-mix(in oklab, black 30%, transparent);
+  --elevation-well-shade: color-mix(in oklab, black 45%, transparent);
   --elevation-well-ring: var(--elevation-ring);
-  --elevation-field-shade: color-mix(in oklch, black 45%, transparent);
+  --elevation-field-shade: color-mix(in oklab, black 45%, transparent);
   /* One step lighter than in light mode: --foregrounds-quaternary is too
    * close to the white pressed fill here, quinary still clears 3:1. */
   --focus-ring: var(--foregrounds-quinary);
@@ -501,14 +501,14 @@
     inset 0 1px 0 var(--elevation-highlight),
     0 4px 8px -4px var(--elevation-key),
     0 16px 32px -10px var(--elevation-key),
-    0 40px 72px -20px color-mix(in oklch, var(--elevation-shade) 14%, transparent);
+    0 40px 72px -20px color-mix(in oklab, var(--elevation-shade) 14%, transparent);
   --elevation-control:
     0 0 0 1px var(--elevation-ring),
     inset 0 1px 0 var(--elevation-highlight),
     0 1px 2px var(--elevation-control-key),
     0 4px 10px var(--elevation-control-ambient);
   --elevation-control-solid:
-    inset 0 1px 0 color-mix(in oklch, white 22%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
     0 1px 2px var(--elevation-control-key),
     0 4px 10px var(--elevation-control-ambient);
   --elevation-thumb:
