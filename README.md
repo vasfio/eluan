@@ -34,7 +34,7 @@ bun add @eluan/core @eluan/tokens
 // One import — core's styles.css bundles every token layer (primitives, modes,
 // themes, spacing, curves). A separate @eluan/tokens/css import is not needed.
 import "@eluan/core/styles.css"
-import "@eluan/tokens/fonts/minimal" // theme fonts (optional)
+import "@eluan/tokens/fonts/eluan" // theme fonts (optional)
 
 import {
   Button,
@@ -47,7 +47,7 @@ import {
 
 function App() {
   return (
-    <EluanProvider defaultTheme="minimal" defaultMode="light">
+    <EluanProvider defaultTheme="eluan" defaultMode="light">
       <Card>
         <CardHeader>
           <CardTitle>Hello Eluan</CardTitle>
@@ -65,16 +65,18 @@ function App() {
 
 ## Using Eluan with agents
 
-`@eluan/core` ships an agent skill in `skills/eluan`: guidance that tells coding agents which component to use for a task, the rules each one follows, and which tokens to use. Install it for Claude Code:
+`@eluan/core` ships an agent skill: guidance that tells coding agents which component to use for a task, how to lay out an app screen or a content page, the rules each component follows, and which tokens to use. Install it into your project:
 
 ```bash
-cp -r node_modules/@eluan/core/skills/eluan .claude/skills/eluan
+npx @eluan/core skill install        # add --app for an app of dashboards, tables and settings
 ```
 
-For other agents, add one line to `AGENTS.md` (or `CLAUDE.md`):
+That copies the skill to `.claude/skills/eluan` and adds a short block to `CLAUDE.md` (and to `AGENTS.md` if you keep one) telling agents to read it before they touch interface code. Commit both: a skill that only sits in `node_modules` is never read. Run the command again after upgrading `@eluan/core`; `npx @eluan/core skill status` says whether the installed copy is current.
 
-```md
-Before writing UI, read `.claude/skills/eluan/SKILL.md` and follow it.
+Check interface code against the rules a pattern match can prove (raw values, `className` on Eluan components, arithmetic on tokens, hand-sized icons, and with `--app` the app-screen type ramp):
+
+```bash
+npx @eluan/core check src
 ```
 
 The skill's source is [`skills/eluan`](skills/eluan). `pnpm skills:build` regenerates its token tables, component index, API tables and `DESIGN.md`; `pnpm skills:check` validates it and type-checks its examples (build the packages first).
@@ -153,10 +155,10 @@ Activated via HTML data attributes:
 ```html
 <html
   data-mode="light"           <!-- light | dim | dark -->
-  data-theme="minimal"        <!-- minimal | custom theme name -->
+  data-theme="eluan"        <!-- eluan | custom theme name -->
   data-spacing="standard"     <!-- compact | standard | wide -->
-  data-curves="slight"        <!-- sharp | slight | sweeping -->
-  data-typeset="large"        <!-- small | medium | large; omit for fluid type -->
+  data-curves="sweeping"      <!-- sharp | slight | sweeping -->
+  data-typeset="large"        <!-- app | small | medium | large; omit for fluid type -->
 >
 ```
 
@@ -164,7 +166,7 @@ Activated via HTML data attributes:
 
 #### CSS Tokens (`@eluan/tokens/css`)
 
-The main CSS entry point. Imports all token layers (primitives, modes, themes, spacing, typeset, curves) and sets base styles. Only loads the shared Paper Mono font; theme-specific fonts are loaded separately.
+The main CSS entry point. Imports all token layers (primitives, modes, themes, spacing, typeset, curves, the look) and sets base styles. Only loads the shared Paper Mono font; theme-specific fonts are loaded separately.
 
 ```css
 /* In your app's CSS or globals.css */
@@ -185,9 +187,11 @@ var(--viewports-screen-l)          /* 9 viewport breakpoints (xxs-4xl) */
 /* Layer 2: Modes (adapt to data-mode; theme tokens build on these, components don't read them) */
 var(--backgrounds-primary)         /* 5 background levels: primary-quinary */
 var(--foregrounds-primary)         /* 5 foreground levels: primary-quinary */
+var(--borders-primary)             /* 2 border levels: primary (hairline), secondary (field and control border) */
 var(--crimson-main)                /* Per palette: main, background, tint, foreground, shade */
 
 /* Layer 3: Themes (adapt to data-theme) */
+var(--color-neutral-500)           /* The theme's grey ramp, 0-950; every mode builds its surfaces, text and borders from it */
 var(--container-bg)                /* Container: bg, bg-alt, bg-inverse, border, border-alt, border-inverse, fg, fg-alt, fg-inverse */
 var(--interactive-fg)              /* Interactive: 18 state variants */
 var(--action-primary-bg)           /* Action Primary: 11 variants */
@@ -204,15 +208,25 @@ var(--dataviz-1-main)              /* Data Viz: 8 color series x 3 variants each
 /* Semantic spacing (adapt to data-spacing) */
 var(--spacing-xxs)                 /* 9 levels: xxs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl */
 
-/* Semantic curves (adapt to data-curves) */
-var(--curves-sm)                   /* 6 levels: xxs, xs, sm, md, lg, xl */
+/* Curves (adapt to data-curves) */
+var(--surface-radius)              /* Cards, tables, dialogs, panels: what data-curves governs */
+var(--control-radius)              /* Buttons, inputs, selects: always a capsule, whatever data-curves says */
+var(--curves-sm)                   /* Small inner parts. 6 levels: xxs, xs, sm, md, lg, xl */
+
+/* The look (fixed; follows the theme and mode, not an axis) */
+var(--shell-ground)                /* The page: paper */
+var(--surface-bg)                  /* Flat surfaces, with --surface-border */
+var(--control-bg)                  /* Raised controls, with --control-shadow */
+var(--control-field-bg)            /* Recessed fields; --control-well-bg for tracks */
+var(--item-selected-bg)            /* A chosen row or item, with --item-selected-fg */
+var(--focus-ring)                  /* Keyboard focus outline: the accent */
 
 /* Fluid typeset (follows the viewport, or pins to data-typeset) */
 var(--font-size-step-0)            /* 10 steps: step-6 ... step-0 ... step-neg3 */
 var(--line-height-step-0)          /* one per step */
 var(--letter-spacing-step-0)       /* one per step, in em */
 
-/* Font-size aliases (data-spacing picks which typeset step each one selects) */
+/* Font-size aliases (each points at one typeset step, the same in every density) */
 var(--font-size-base)              /* 9 levels: xs, sm, base, lg, xl, 2xl, 3xl, 4xl, 5xl */
 
 /* Fonts (set per theme) */
@@ -227,7 +241,7 @@ Fonts are split per theme so you only ship the fonts your app actually uses. Onl
 
 ```css
 /* Static import: pick the one matching your theme */
-@import "@eluan/tokens/fonts/minimal";         /* Inter (heading + body) */
+@import "@eluan/tokens/fonts/eluan";         /* Inter (heading + body) */
 
 /* Special imports */
 @import "@eluan/tokens/fonts/base";            /* Paper Mono only (already in /css) */
@@ -238,7 +252,7 @@ Fonts are split per theme so you only ship the fonts your app actually uses. Onl
 
 | Theme | Heading Font | Body Font | Mono Font |
 |-------|-------------|-----------|-----------|
-| `minimal` | Inter | Inter | Paper Mono |
+| `eluan` | Inter | Inter | Paper Mono |
 
 Custom themes inherit these unless they override `--font-heading` / `--font-body` / `--font-mono`; load those faces yourself.
 
@@ -267,7 +281,7 @@ The default export provides all tokens as typed JavaScript constants, useful for
 import {
   // -- Enums & Types --
   modes,                // ["light", "dim", "dark"] as const
-  themes,               // ["minimal"] as const
+  themes,               // ["eluan"] as const
   spacingScales,        // ["compact", "standard", "wide"] as const
   curveScales,          // ["sharp", "slight", "sweeping"] as const
   colorPalettes,        // ["blazeorange", "bluechill", ...21 total] as const
@@ -352,10 +366,10 @@ bun add @eluan/core @eluan/tokens
 import "@eluan/core/styles.css"
 
 // 2. Import fonts for your theme
-import "@eluan/tokens/fonts/minimal"
+import "@eluan/tokens/fonts/eluan"
 
 // 3. Set data attributes on your root element
-// <html data-mode="light" data-theme="minimal" data-spacing="standard" data-curves="slight">
+// <html data-mode="light" data-theme="eluan" data-spacing="standard" data-curves="sweeping">
 ```
 
 ### Peer Dependencies
@@ -415,7 +429,7 @@ Components reference design tokens directly through CSS variables. Use plain CSS
     backgroundColor: "var(--container-bg)",
     color: "var(--container-fg)",
     padding: "var(--spacing-md)",
-    borderRadius: "var(--curves-lg)",
+    borderRadius: "var(--surface-radius)",
   }}
 />
 ```
@@ -559,7 +573,7 @@ function MyComponent() {
 
 ## `@eluan/theme-generator`
 
-A published CLI (and programmatic API) that generates a complete, accessibility-checked Eluan theme — primitive scales plus a semantic light/dark token map — from one to three accent colors. Contrast is validated (and auto-corrected) against a configurable minimum ratio.
+A published CLI (and programmatic API) that generates an accessibility-checked Eluan theme from one to three accent colors and a grey: a tinted grey ramp, the accent as picked, and status and chart colors for light, dim and dark mode. Contrast is validated (and auto-corrected) against a configurable minimum ratio.
 
 ### Install
 
@@ -577,7 +591,7 @@ npx eluan-theme generate --accent "#FF4A2C" --name ocean --out ./tokens
 npx eluan-theme generate
 ```
 
-Flags: `--accent <hex>` (1–3, repeat the flag for multiple), `--name`, `--out`, `--min-contrast` (default `4.5`), `--neutral-tint`, `--config <path>`. A `eluan-theme.config.json` in the project root is picked up automatically; CLI flags override it.
+Flags: `--accent <hex>` (1–3, repeat the flag for multiple), `--name`, `--out`, `--min-contrast` (default `4.5`), `--neutral <hex|none>` (the colour the greys are tinted toward; defaults to the first accent), `--neutral-tint` (tint strength, `0`–`1`), `--dark-lift` (default `0.08`), `--dim-chroma` (default `0.8`), `--config <path>`. A `eluan-theme.config.json` in the project root is picked up automatically; CLI flags override it.
 
 ### Programmatic
 
@@ -591,9 +605,14 @@ const result = generateTheme({
   neutralTintRatio: 0.04,
 })
 
-result.css.theme          // drop-in CSS for both modes
-result.createThemeTokens  // light-mode token map for createTheme()
+result.customTheme        // { name, extends: "eluan", css }: pass to <EluanProvider customThemes={[…]} />
+result.createThemeOptions // { tokens, modes: { dim, dark } }: spread into createTheme() from @eluan/core
+result.css.theme          // standalone CSS for every mode, scoped to [data-theme="ocean"]
 ```
+
+A generated theme is small on purpose. It states the grey ramp (`--color-neutral-0` to `--color-neutral-950`), the primary action tokens, and the status and chart colors, per mode. Step 500 of the accent ramp is the color you picked (when its OKLCH lightness is between 0.45 and 0.90), and the primary button uses it unchanged in light, dim and dark. The grey-derived tokens (`--container-*`, `--interactive-*`, the Outline, Ghost and Secondary button tokens, `--backgrounds-*`, `--foregrounds-*`) are not in the output: the base `eluan` theme builds them from the ramp. If you need every token's value for a mode, `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
+
+Options: `accents` (1 to 3), `neutral` (a hex or `"none"`: the color the greys are tinted toward; defaults to the first accent), `neutralTint` (strength, 0 to 1), `neutralTintRatio` (default `0.04`, used when neither of the previous two is set), `minContrast` (default `4.5`), `darkLift` (default `0.08`; brightens status and chart colors in dark, not the primary action) and `dimChroma` (default `0.8`; quiets status and chart colors in dim). See the [package README](packages/theme-generator) for the details.
 
 ### In the browser
 
@@ -602,7 +621,7 @@ The programmatic entry imports nothing from Node, so it works in a client compon
 ```tsx
 "use client"
 
-import { generateTheme, compileCreateThemeTokens } from "@eluan/theme-generator"
+import { generateTheme } from "@eluan/theme-generator"
 
 const result = generateTheme({
   accents: [userPickedHex],
@@ -611,14 +630,14 @@ const result = generateTheme({
   neutralTintRatio: 0.04,
 })
 
-// Inject the compiled CSS…
+// Inject the compiled CSS (put data-mode on the same element as data-theme)…
 const style = document.createElement("style")
 style.textContent = result.css.theme
 document.head.append(style)
 document.documentElement.dataset.theme = "live"
 
-// …or take the token maps straight to createTheme()
-const dark = compileCreateThemeTokens(result.semanticMap, result.primitives, "dark")
+// …or take the token maps for every mode straight to createTheme()
+const { tokens, modes } = result.createThemeOptions // modes: { dim, dark }
 ```
 
 Generation is synchronous and takes a couple of milliseconds; debounce it if you drive it from a live color input. Only the `eluan-theme` CLI touches the filesystem.
@@ -633,9 +652,11 @@ Control the color scheme. Set via `data-mode` on the root element.
 
 | Mode | Description |
 |------|-------------|
-| `light` | Bright backgrounds (white/mono-0), dark foregrounds (mono-950). Default. |
-| `dim` | Warm beige tones (teak palette). Reduced contrast, earthy feel. |
-| `dark` | Dark backgrounds (mono-800+), light foregrounds (mono-0+). |
+| `light` | White cards on a paper ground (step 50 of the grey ramp), ink text (step 800). Default. |
+| `dim` | A soft light mode: the same grey ramp, read deeper. It has no ramp or palette of its own. |
+| `dark` | Ground at step 950, cards at 900, raised controls at 800, light text. |
+
+All three are built from the theme's one grey ramp, `--color-neutral-0` to `--color-neutral-950` (in the built-in theme these alias `--color-concrete-*`). Each mode also sets `--borders-primary` (the hairline) and `--borders-secondary` (the border of a field or control).
 
 ### Themes
 
@@ -643,29 +664,54 @@ Control the visual identity. Set via `data-theme` on the root element.
 
 | Theme | Character | Heading Font | Body Font |
 |-------|-----------|-------------|-----------|
-| `minimal` | Minimal, typographic | Inter | Inter |
+| `eluan` | Concrete greys (a warm, faintly green grey ramp) with blaze orange `#FF5100` as the accent | Inter | Inter |
 
-`minimal` is the only built-in theme. Everything else is yours: `createTheme()` from `@eluan/core` overrides tokens on top of it, and [`@eluan/theme-generator`](packages/theme-generator) builds a whole accessible token set from your accent colors.
+`eluan` is the only built-in theme. Everything else is yours: `createTheme()` from `@eluan/core` overrides tokens on top of it, and [`@eluan/theme-generator`](packages/theme-generator) builds an accessible theme from your accent colors.
+
+A theme changes color only, never the look. There is one look and no style to choose; it comes from tokens:
+
+- The page is a paper ground (`--shell-ground`).
+- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--surface-bg`, `--surface-border`).
+- Controls (buttons, select triggers, the selected segment) are raised capsules (`--control-bg`, `--control-shadow`).
+- The primary button is the one lit thing: the accent, with a glow. It is the accent as picked, the same color in light, dim and dark, with white text (about 3.3:1 on the built-in orange, an intentional exception to the 4.5:1 text floor).
+- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--control-field-*`, `--control-well-*`).
+- Menus, popovers, toasts and dialogs float on elevation levels.
+
+Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring (`--focus-ring`) take the accent. A selected row, tree node, page or pressed toggle is quiet instead: `--item-selected-bg` and `--item-selected-fg`.
 
 ### Spacing Scales
 
 Control information density. Set via `data-spacing` on the root element.
 
-| Scale | Character | Semantic range (xxs - 4xl) |
-|-------|-----------|---------------------------|
-| `compact` | Tight, dense | 0px - 32px |
-| `standard` | Balanced | 2px - 80px |
-| `wide` | Spacious, breathable | 4px - 160px |
+| Scale | Character | Semantic range (xxs - 4xl) | Control height (`--size-lg`) |
+|-------|-----------|---------------------------|------------------------------|
+| `compact` | Tight, dense | 0px - 32px | 28px |
+| `standard` | Balanced | 2px - 64px | 36px |
+| `wide` | Spacious, breathable | 4px - 80px | 44px |
+
+Density changes spacing (`--spacing-*`) and sizes (`--size-*`) only. It does not change text: font size, line height and tracking belong to the typeset axis.
 
 ### Curve Scales
 
-Control border radius. Set via `data-curves` on the root element.
+Control how round surfaces are. Set via `data-curves` on the root element.
 
-| Scale | Character | Semantic range (xxs - xl) |
-|-------|-----------|--------------------------|
-| `sharp` | All square corners | 0 everywhere |
-| `slight` | Subtle rounding | 1px - 16px |
-| `sweeping` | Moderate rounding | 4px - 40px |
+| Scale | Surface radius (`--surface-radius`, standard density) | `--curves-*` range (xxs - xl) |
+|-------|------------------------------------------------------|-------------------------------|
+| `sharp` | 6px | 1px - 8px |
+| `slight` | 12px | 1px - 14px |
+| `sweeping` (default) | 20px | 2px - 24px |
+
+`--surface-radius` is for cards, tables, dialogs and panels; it steps down in compact and up in wide. The `--curves-*` scale is for small inner parts. Controls are always capsules (`--control-radius`), whatever the curves setting.
+
+### Typeset
+
+Control type size. Set via `data-typeset` on the root element, or leave it off for fluid type.
+
+| Value | Behavior |
+|-------|-----------|
+| absent (`defaultTypeset="auto"`, the default) | Fluid: every step follows the viewport |
+| `small` / `medium` / `large` | Pins one column of the fluid scale |
+| `app` | Whole-pixel scale for app screens: 11, 12, 13, 14, 16, 20, 24, 28, 32, 40px |
 
 ### Color Palettes (Layer 1)
 
@@ -730,7 +776,7 @@ const styles = stylex.create({
   base: {
     backgroundColor: "var(--container-bg)",
     color: "var(--container-fg)",
-    borderRadius: "var(--curves-md)",
+    borderRadius: "var(--surface-radius)",
     padding: "var(--spacing-md)",
   },
 })
