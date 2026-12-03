@@ -1,5 +1,14 @@
 # @eluan/core
 
+## 0.7.1
+
+### Patch Changes
+
+- 4985a24: Tinted greys keep their tint where two of them are mixed. The tokens mixed colours with `color-mix(in oklch, …)`, and a browser drops the hue of a low-chroma colour given as hex in that space, so a generated theme's dark hairlines, dim surfaces and quiet fills drifted toward pink. Every mix is now `color-mix(in oklab, …)`, and the generator resolves mixes the same way. The built-in theme looks the same.
+- 4f36a4c: Agent skill: the app shell, Card and NavigationDrawer pages describe the look as it ships. The shell is one ground with no raised content panel, and a card is flat by default. The token export no longer names a package version, which went stale on each release, and the packages include their changelog.
+- Updated dependencies [4985a24]
+  - @eluan/tokens@0.6.1
+
 ## 0.7.0
 
 ### Minor Changes
