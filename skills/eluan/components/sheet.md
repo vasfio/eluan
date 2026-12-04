@@ -45,12 +45,12 @@ Sheet is a modal panel that slides in from one edge of the screen. It's built on
 
 1. **Sheet**: the root. Holds open state; renders nothing itself.
 2. **SheetTrigger**: opens the sheet. Wrap a Button with `asChild`. Focus returns here on close.
-3. **SheetContent**: the panel. Renders the portal, the scrim (`--overlay-bg` at 80% opacity) and the panel (`--container-bg`, a `--container-border` edge on the inner side, `--spacing-lg` padding, `--spacing-md` gap between children). Adds a close button (X icon, "Close" for screen readers) in the top-right corner, first in the DOM.
+3. **SheetContent**: the panel. Renders the portal, the scrim (`--overlay-bg` at 80% opacity) and the panel (`--container-bg`, a `--container-border` edge on the inner side, `--spacing-lg` padding). Stacks its children in a column from the top, `--spacing-md` apart, the same way Drawer does. Adds a close button (X icon, "Close" for screen readers) in the top-right corner, first in the DOM.
 4. **SheetHeader**: a column holding the title and description, `--spacing-xs` apart.
 5. **SheetTitle**: required. Renders an `h2` and names the sheet.
 6. **SheetDescription**: a `p` in `--font-size-sm` that describes the sheet to screen readers.
-7. **Body**: your content.
-8. **SheetFooter**: the button row.
+7. **Body**: your content, placed straight inside SheetContent: a form, fields, a list.
+8. **SheetFooter**: the button row. Its auto top margin pins it to the bottom of a `left` or `right` sheet; in a `top` or `bottom` sheet it follows the body.
 9. **SheetClose**: closes the sheet. Wrap the Cancel Button with `asChild`.
 10. **SheetOverlay**, **SheetPortal**: exported, but SheetContent already renders both. Don't add them yourself.
 
@@ -181,7 +181,7 @@ SheetTitle uses `--interactive-fg` and SheetDescription `--interactive-fg-alt`, 
 ## 11. Behaviour
 
 - Responsive: `left` and `right` sheets take 75% of the width on small screens and stop at 24rem from 640px. Below 640px the header centres its text and the footer stacks its buttons with the last one on top.
-- Overflow and truncation: the panel doesn't scroll. Content taller than the viewport is cut off at the bottom edge. Keep left and right sheets to what fits, or wrap the body in a [ScrollArea](./scroll-area.md) with a bounded height. <!-- REVIEW: sheet.tsx sets no overflow on the panel; scroll composition drafted. Not in the fix plan. -->
+- Overflow and truncation: a `left` or `right` panel scrolls when its content is taller than the viewport; the footer then sits after the body rather than pinned. To keep the footer in view while only the body scrolls, wrap the body in a [ScrollArea](./scroll-area.md) with a bounded height. `top` and `bottom` sheets don't scroll; keep them short.
 - Motion: the panel slides in from its edge and the scrim fades in over 300ms, and both reverse on close. Under `prefers-reduced-motion: reduce` the animation is near instant. Don't add your own.
 - Dismissal: Escape, a click on the scrim, the close button or a SheetClose all close it and fire `onOpenChange(false)`.
 - Portal: SheetContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one sheet. See `../foundations/theming.md`.
