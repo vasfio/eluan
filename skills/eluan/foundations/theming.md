@@ -100,7 +100,7 @@ generateTheme({ accents: ["#FF5100"], neutral: "#909876", themeName: "brand", mi
 
 Status and chart colours come out brighter in dark mode (`darkLift`, 0.08 by default) and quieter in dim (`dimChroma`, 0.8), with contrast still checked for every pair. The primary action is not adjusted: it is the picked colour in every mode. Don't brighten or tone colours by hand.
 
-The accent hex is the one place a raw colour belongs: it's generator input, not a token value. Keep the generator call or its output in the app's source, next to the code that registers the theme. <!-- REVIEW: the repo has no convention for where a generated theme lives in a consumer app; ./src/theme is a suggestion. -->
+The accent hex is the one place a raw colour belongs: it's generator input, not a token value. Keep the generator call or its output in the app's source, next to the code that registers the theme. If you ship `customTheme.css` as a static stylesheet, `npx @eluan/core check` leaves the custom properties inside its `[data-theme-custom="…"]` blocks alone, since that block is the theme; raw colours anywhere else are still reported. <!-- REVIEW: the repo has no convention for where a generated theme lives in a consumer app; ./src/theme is a suggestion. -->
 
 ## Applying and switching a theme
 

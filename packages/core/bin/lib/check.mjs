@@ -197,10 +197,79 @@ function checkScript(text, options, add) {
   tokenFindings(text, add);
 }
 
+/** Splits a selector list on its top-level commas. */
+function selectorList(selector) {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let from = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const c = selector[i];
+    if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === "," && depth === 0) {
+      parts.push(selector.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  parts.push(selector.slice(from).trim());
+  return parts.filter(Boolean);
+}
+
+/**
+ * Whether the innermost style rule in `stack` (skipping at-rules such as
+ * @media and @layer) is a custom theme block: every selector in its list
+ * names `[data-theme-custom`. A nested rule that only compounds onto its
+ * parent (`&[data-mode="dark"]`) is one when its parent is.
+ */
+function inThemeBlock(stack, end = stack.length) {
+  for (let i = end - 1; i >= 0; i--) {
+    if (stack[i].startsWith("@")) continue;
+    const list = selectorList(stack[i]);
+    if (list.length === 0) return false;
+    if (list.every((selector) => selector.includes("[data-theme-custom"))) return true;
+    if (list.every((selector) => /^&(?![\s>+~]|$)/.test(selector))) return inThemeBlock(stack, i);
+    return false;
+  }
+  return false;
+}
+
+/** For each line of a stylesheet, whether it starts inside a custom theme block. */
+function themeBlockLines(clean) {
+  const lines = [false];
+  const stack = [];
+  let prelude = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (c === '"' || c === "'") {
+      for (i++; i < clean.length && clean[i] !== c && clean[i] !== "\n"; i++) if (clean[i] === "\\") i++;
+      if (clean[i] === "\n") i--;
+    } else if (c === "{") {
+      stack.push(clean.slice(prelude, i).trim());
+      prelude = i + 1;
+    } else if (c === "}") {
+      stack.pop();
+      prelude = i + 1;
+    } else if (c === ";") {
+      prelude = i + 1;
+    } else if (c === "\n") {
+      lines.push(inThemeBlock(stack));
+    }
+  }
+  return lines;
+}
+
 function checkStyles(text, add) {
   const clean = text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+  // A generated theme pasted in as CSS sets custom properties to raw colours
+  // under [data-theme-custom="…"]. That block is the theme, so those are fine.
+  const themeBlock = themeBlockLines(clean);
   let offset = 0;
-  for (const line of clean.split("\n")) {
+  for (const [index, line] of clean.split("\n").entries()) {
     const start = offset;
     offset += line.length + 1;
     if (/^\s*@(?:media|container|import|supports|layer)\b/.test(line)) continue;
@@ -212,6 +281,7 @@ function checkStyles(text, add) {
       continue;
     }
     if (prop.startsWith("--") && !/var\(/.test(value) && COLOUR.test(value)) {
+      if (themeBlock[index]) continue;
       add(start, "raw-colour", `${prop} is set to a raw colour. Point it at a semantic token, or change the theme.`);
       continue;
     }
