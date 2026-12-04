@@ -41,6 +41,11 @@ export interface ButtonProps
   asChild?: boolean
   attachment?: ButtonAttachment
   fullWidth?: boolean
+  /**
+   * Has no visible effect: every button is already a capsule
+   * (`--control-radius`) in every corner style, so `"round"` and `"default"`
+   * render the same. Kept so existing code keeps compiling.
+   */
   shape?: ButtonShape
   textAlign?: ButtonTextAlign
   variant?: ButtonVariant
@@ -297,6 +302,8 @@ const styles = stylex.create({
   fullWidth: {
     width: "100%",
   },
+  // Same radius as `base`: buttons are capsules already, so `shape="round"`
+  // changes nothing. Kept for API stability.
   round: {
     borderRadius: "var(--control-radius)",
   },

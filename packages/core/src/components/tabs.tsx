@@ -20,10 +20,10 @@ export type TabsContentProps = Omit<
 >
 
 const styles = stylex.create({
-  // Styled from the generic semantic tokens (interactive / container / curves /
-  // spacing), not a private --tabs-* family: a flat pill with an underlaid
-  // track and a subtly raised active cap. Custom themes restyle it by moving
-  // those semantic tokens, which is the same lever every other component uses.
+  // Styled from the shared control tokens (the --control-well-* track and the
+  // --control-bg / --control-shadow cap, as SegmentedControl uses), not a
+  // private --tabs-* family: a recessed capsule track with a raised active
+  // cap. Custom themes restyle it by moving those shared tokens.
   list: {
     alignItems: "stretch",
     backgroundColor: "var(--control-well-bg)",

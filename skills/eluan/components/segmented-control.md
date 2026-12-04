@@ -28,8 +28,8 @@ SegmentedControl shows a few options as segments in a recessed track, with the s
 ## 3. Anatomy
 
 1. **Root** (`SegmentedControl`): holds the value. Inline by default; stretches to its container with `fullWidth`.
-2. **Track**: the recessed background behind the segments, with `--spacing-xs` padding and gap and `--curves-md` corners.
-3. **Segment** (`SegmentedControlItem`): a button with a short label. Unselected segments show `--interactive-fg-alt` text on the track; the selected segment is raised on `--interactive-bg` with `--interactive-fg` text. Segment corners are inset to sit inside the track's.
+2. **Track**: the recessed control well behind the segments: `--control-well-bg` with the `--control-well-shadow` inset, 3px padding, a `--spacing-xxs` gap and `--control-radius` (capsule) corners.
+3. **Segment** (`SegmentedControlItem`): a button with a short label. Unselected segments show `--control-well-fg` text on the track; the selected segment is raised on `--control-bg` with `--control-shadow` and `--interactive-fg` text. Segments are capsules too (`--control-radius`).
 
 ## 4. Variants
 
@@ -51,7 +51,7 @@ SegmentedControl has no variants. `size` and `fullWidth` control its look.
 | Default | Muted labels on the recessed track | |
 | Hover | An unselected segment's text darkens to `--interactive-fg` | No fill change. |
 | Focus | 1px outline in `--focus-ring`, 1px offset, on the segment | Never remove or restyle the focus ring. |
-| Selected | Raised segment on `--interactive-bg`, `--interactive-fg` text | `data-state="active"`. |
+| Selected | Raised segment on `--control-bg` with `--control-shadow`, `--interactive-fg` text, weight 500 | `data-state="active"`. |
 | Disabled | `--interactive-fg-disabled` text, no pointer events | `disabled` on the root disables every segment; `disabled` on an item disables one. |
 
 ## 7. Content guidelines

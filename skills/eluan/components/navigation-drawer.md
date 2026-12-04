@@ -9,7 +9,7 @@ source: packages/core/src/components/navigation-drawer.tsx
 
 ## 1. Overview
 
-NavigationDrawer is an app's primary side navigation. On screens 768px and wider it's a 14rem sidebar that collapses to an icon-only rail; below 768px it becomes a left [Sheet](./sheet.md) behind a menu button, which closes when the user picks an item. `NavigationDrawerLayout` gives you the whole shell: the provider, the sidebar and the content both straight on the page colour, with a bar for the collapse toggle and a scrolling column.
+NavigationDrawer is an app's primary side navigation. On screens 768px and wider it's a 14rem sidebar (13 to 15rem with density) that collapses to an icon-only rail; below 768px it becomes a left [Sheet](./sheet.md) behind a menu button, which closes when the user picks an item. `NavigationDrawerLayout` gives you the whole shell: the provider, the sidebar and the content both straight on the page colour, with a bar for the collapse toggle and a scrolling column.
 
 ## 2. When to use
 
@@ -29,12 +29,12 @@ NavigationDrawer is an app's primary side navigation. On screens 768px and wider
 
 1. **Provider** (`NavigationDrawerProvider`): holds the collapsed state, the phone breakpoint check and the phone sheet's open state. Every other part reads it.
 2. **Layout** (`NavigationDrawerLayout`, optional): provider + sidebar + main column. Puts a `NavigationDrawerToggle` in a `--size-xl` bar above your content, outside the sidebar, so it stays visible when collapsed. Fills its parent's height.
-3. **Drawer** (`NavigationDrawer`): on desktop an `<aside>`, 14rem wide or a rail when collapsed. It has no border. On its own it sits on `--container-bg`; inside NavigationDrawerLayout it sits straight on the page colour. On phones, a menu button fixed at the top-left that opens a left Sheet wrapping the children in a `<nav>`.
+3. **Drawer** (`NavigationDrawer`): on desktop an `<aside>`, `calc(14rem + var(--density-step) * 1rem)` wide (13, 14 or 15rem across compact, default and wide density) or a rail when collapsed. It has no border. On its own it sits on `--container-bg`; inside NavigationDrawerLayout it sits straight on the page colour. On phones, a menu button fixed at the top-left that opens a left Sheet wrapping the children in a `<nav>`.
 4. **Header** (`NavigationDrawerHeader`): a `--size-xl` row for the logo or app name, with no border. Its children are hidden while collapsed.
 5. **Content** (`NavigationDrawerContent`): the scrolling middle area for groups and items, padded `--spacing-md`. The scrollbar appears on hover.
 6. **Footer** (`NavigationDrawerFooter`): pinned to the bottom, with no border, for the account, help or sign out.
 7. **Group** (`NavigationDrawerGroup`): a column of items with an optional `label`, rendered as an `<h4>` at `--font-size-xs`, weight 600.
-8. **Item** (`NavigationDrawerItem`): a link row, `--size-md` tall, `--font-size-sm` at weight 500 in `--interactive-fg-alt`. A `--size-xxs` icon slot, then the label, which truncates with an ellipsis. Use `asChild` to render your router's link.
+8. **Item** (`NavigationDrawerItem`): a link row, halfway between `--size-md` and `--size-lg` tall, `--font-size-sm` at weight 400 in `--interactive-fg-alt`, with `--control-radius` (capsule) corners. A `--size-xxs` icon slot, then the label, which truncates with an ellipsis. Use `asChild` to render your router's link.
 9. **Toggle** (`NavigationDrawerToggle`): a ghost `iconSm` Button with a chevron that collapses or expands the drawer. Renders nothing on phones.
 10. **Hook** (`useNavigationDrawer`): reads `collapsed`, `setCollapsed`, `isMobile`, `mobileOpen` and `setMobileOpen`.
 
@@ -44,7 +44,7 @@ NavigationDrawer has no variant prop. Its look changes with state: expanded, col
 
 ## 5. Sizes
 
-NavigationDrawer has no size prop. Expanded it is 14rem wide; collapsed it is one `--size-md` item plus `--spacing-md` on each side. Items and bars use `--size-*` tokens, so they follow the density axis.
+NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) * 1rem` wide (13rem compact, 14rem default, 15rem wide); collapsed it is one item square (halfway between `--size-md` and `--size-lg`) plus `--spacing-md` on each side. Items and bars use `--size-*` tokens, so they follow the density axis.
 
 ## 6. States
 
@@ -53,7 +53,7 @@ NavigationDrawer has no size prop. Expanded it is 14rem wide; collapsed it is on
 | Default | Item text `--interactive-fg-alt`, no fill | |
 | Hover | `--interactive-bg-hover` fill, `--interactive-fg` text | |
 | Focus | 1px ring drawn as a `box-shadow` in `--focus-ring` | Never remove or restyle the focus ring. |
-| Active | A raised chip: `--container-bg` fill, `--interactive-fg` text and `--elevation-control`, unchanged on hover | `active` is visual only; also set `aria-current="page"` (Rule 3). |
+| Active | A flat capsule: `--nav-active-bg` fill (the hairline colour), `--nav-active-shadow` (none by default), `--interactive-fg` text at weight 500, unchanged on hover | `active` is visual only; also set `aria-current="page"` (Rule 3). |
 | Collapsed | A rail of square icon items; labels and header contents removed; group labels fade to transparent but keep their space | Item labels are removed from the DOM, so give items an `aria-label` (Rule 4). |
 | Phone | Menu button at the top-left; the drawer opens as a left Sheet | Picking an item closes the sheet, even when a client-side router prevents the native navigation. |
 
