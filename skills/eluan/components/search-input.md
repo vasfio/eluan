@@ -35,7 +35,7 @@ SearchInput earns its place over `<Input type="search">` through the clear butto
 3. **Clear button**: a delete icon at the trailing edge while the field has a value, named "Clear search".
 4. **Loading spinner**: replaces the clear button while `loading`.
 
-**CommandSearch**: the same field and icon, plus a **shortcut hint**: a `<kbd>` showing ⌘ and `shortcutKey` at the trailing edge.
+**CommandSearch**: the same field, icon, clear button and spinner, plus a **shortcut hint**: a `<kbd>` showing ⌘ and `shortcutKey` at the trailing edge while the field is empty.
 
 **AutocompleteSearch**
 
@@ -154,7 +154,7 @@ No size prop. The field is `--size-lg` tall, from Input, and follows density.
 - Responsive: fills its container's width. Size it with a wrapper.
 - Overflow and truncation: option labels and descriptions stay on one line and truncate with an ellipsis. Keep the distinguishing part at the start.
 - Clearing (button or Escape) empties the field, calls `onValueChange("")` and `onClear`, and cancels a pending debounced search.
-- CommandSearch doesn't wire SearchInput's behaviour: it drops `onValueChange`, and `onSearch`, `onClear`, `loading`, `showClearButton`, `searchOnEnter` and `debounceMs` do nothing. Read its value with `onInput` or a `ref`. <!-- REVIEW: source bug, not in the fix plan; command-search spreads SearchInputProps straight onto Input. -->
+- CommandSearch is SearchInput plus the shortcut: `value`, `onValueChange`, `onSearch`, `onClear`, `loading`, `showClearButton`, `searchOnEnter` and `debounceMs` all work the same way. The ⌘ hint shows while the field is empty; once it has a value the clear button (or the spinner while `loading`) takes its place. With `showClearButton={false}` the hint stays.
 - AutocompleteSearch filtering: by default a case-insensitive substring match on `label`, `value` and `description`, capped at `maxResults`. With `showAllOnFocus`, focusing shows the options before typing. When the server already filtered the results, pass them as `options` with `filterFn={() => true}`.
 - AutocompleteSearch selection puts the option's `label` in the field and calls `onValueChange(label)` and `onSelect(option)`.
 - AutocompleteSearch's list is positioned under the field inside the component, not in a portal. An ancestor with `overflow: hidden` clips it; give it room. It scrolls when long and closes on a click outside.
@@ -184,7 +184,7 @@ No size prop. The field is `--size-lg` tall, from Input, and follows density.
 | --- | --- | --- | --- |
 | `shortcutKey` | `string` | `"K"` | The key that, with ⌘ or Ctrl, focuses the field. |
 | `showShortcut` | `boolean` | `true` | Shows the ⌘ hint at the trailing edge. |
-| `...props` | SearchInput props | | Only native input attributes take effect (see Behaviour). |
+| `...props` | SearchInput props | | Every SearchInput prop, with the same behaviour. |
 
 ### AutocompleteSearch
 

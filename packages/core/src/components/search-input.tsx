@@ -20,9 +20,17 @@ export interface SearchInputProps
   debounceMs?: number
 }
 
-const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
+// Internal: SearchInput plus a trailing element shown while the field has
+// nothing else at its trailing edge (no spinner, no clear button). CommandSearch
+// uses it for its shortcut hint, so it inherits every SearchInput behaviour.
+interface SearchFieldProps extends SearchInputProps {
+  idleTrailing?: React.ReactNode
+}
+
+const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
   (
     {
+      idleTrailing,
       value,
       onValueChange,
       onSearch,
@@ -104,7 +112,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
       >
         <Delete aria-hidden="true" {...stylex.props(styles.trailingIcon)} />
       </button>
-    ) : undefined
+    ) : idleTrailing
 
     return (
       <Input
@@ -120,6 +128,11 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
     )
   }
 )
+SearchField.displayName = "SearchField"
+
+const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
+  (props, ref) => <SearchField ref={ref} {...props} />
+)
 SearchInput.displayName = "SearchInput"
 
 export interface CommandSearchProps extends SearchInputProps {
@@ -128,7 +141,7 @@ export interface CommandSearchProps extends SearchInputProps {
 }
 
 const CommandSearch = React.forwardRef<HTMLInputElement, CommandSearchProps>(
-  ({ shortcutKey = "K", showShortcut = true, onValueChange: _onChange, ...props }, ref) => {
+  ({ shortcutKey = "K", showShortcut = true, ...props }, ref) => {
     const inputRef = React.useRef<HTMLInputElement | null>(null)
 
     React.useEffect(() => {
@@ -152,7 +165,9 @@ const CommandSearch = React.forwardRef<HTMLInputElement, CommandSearchProps>(
       </kbd>
     ) : undefined
 
-    return <Input type="search" ref={combinedRef} trailing={shortcutEl} {...props} />
+    // The hint holds the trailing edge until the field has a value; then the
+    // clear button (or the loading spinner) takes its place, as in SearchInput.
+    return <SearchField ref={combinedRef} idleTrailing={shortcutEl} {...props} />
   }
 )
 CommandSearch.displayName = "CommandSearch"

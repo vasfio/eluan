@@ -46,7 +46,7 @@ There's no `variant` prop. Pick the presentation:
 | Inline `Command` | A palette on the page or inside a Popover. Draws its own border and shadow. |
 | `Dialog` with `DialogContent layout="command"` | What CommandDialog is built from: no padding and no close button. Compose it yourself only when you need Command props that CommandDialog doesn't pass through (`shouldFilter`, `filter`, `loop`, `label`, `value`). The inner Command then keeps its own border and the compact row padding. <!-- REVIEW: dialog.tsx and command.tsx verified; when to compose by hand is drafted, and the scale context that removes the border isn't exported. --> |
 
-`CommandSearch` in [SearchInput](./search-input.md) is not part of Command: it is an Input with a Cmd+K hint that focuses itself on Cmd/Ctrl+K, with no list.
+`CommandSearch` in [SearchInput](./search-input.md) is not part of Command: it is a SearchInput with a Cmd+K hint that focuses itself on Cmd/Ctrl+K, with no list.
 
 `CommandEmpty` has a `tone`: `default`, or `muted` (`--interactive-fg-alt`, less padding) for a compact picker.
 
