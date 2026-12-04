@@ -14,10 +14,15 @@ export {
 } from './color/darkLift.js';
 export { buildDimPrimitives, toneDownScale, DEFAULT_DIM_CHROMA, MIN_DIM_CHROMA } from './color/dim.js';
 export { generateSystemScales, DEFAULT_SYSTEM_HUES } from './color/systemHues.js';
-export { generateNeutralScale, generateTintedNeutralScale, MAX_NEUTRAL_CHROMA } from './color/neutral.js';
+export {
+  generateNeutralScale,
+  generateTintedNeutralScale,
+  MAX_NEUTRAL_CHROMA,
+  DEFAULT_NEUTRAL_TINT_RATIO,
+} from './color/neutral.js';
 export { buildSemanticMap, contrastGrounds, dimRef, modeRef, withDimRefs } from './tokens/semanticMap.js';
 export { buildPrimitives } from './tokens/primitives.js';
-export { checkContrast, autoCorrect } from './tokens/contrast.js';
+export { checkContrast, autoCorrect, DEFAULT_MIN_CONTRAST, MAX_CONTRAST } from './tokens/contrast.js';
 export { parseRef, resolveRef } from './tokens/refs.js';
 export {
   compilePrimitivesJSON,

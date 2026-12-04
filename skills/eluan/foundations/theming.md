@@ -88,6 +88,8 @@ result.createThemeOptions; // { tokens, modes: { dim, dark } } for createTheme()
 result.report; // markdown: warnings and contrast corrections
 ```
 
+`minContrast` (the contrast floor, 1 to 21) and `neutralTintRatio` are optional and default to 4.5 and 0.04; the examples here pass them to show the values.
+
 The output is small on purpose: the grey ramp, the primary action and the status and chart colours. Surface, text and border tokens are not in it, because the base theme builds them from the ramp in every mode. Don't add them back by hand.
 
 To tint the greys toward a colour other than the accent, pass `neutral` (and `neutralTint` for strength):

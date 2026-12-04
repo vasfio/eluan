@@ -55,8 +55,8 @@ import { generateTheme } from "@eluan/theme-generator"
 const result = generateTheme({
   accents: ["#FF4A2C"],       // 1–3 hex accents
   themeName: "ocean",
-  minContrast: 4.5,
-  neutralTintRatio: 0.04,
+  minContrast: 4.5,           // optional; contrast floor, 1–21 (default 4.5, WCAG AA)
+  neutralTintRatio: 0.04,     // optional; grey tint as a share of the accent's chroma (default 0.04)
   darkLift: 0.08,             // optional; brighter dark-mode colours (0 turns it off)
   dimChroma: 0.8,             // optional; toned-down dim-mode colours (1 turns it off)
 })

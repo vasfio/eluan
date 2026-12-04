@@ -7,7 +7,7 @@ import type {
 import { ANCHOR_LIGHTNESS_RANGE, DEFAULT_CURVE, NEUTRAL_CURVE, anchorCurve, validateCurve } from '../color/curves.js';
 import { generateScale } from '../color/scale.js';
 import { generateSystemScales } from '../color/systemHues.js';
-import { generateNeutralScale, generateTintedNeutralScale } from '../color/neutral.js';
+import { DEFAULT_NEUTRAL_TINT_RATIO, generateNeutralScale, generateTintedNeutralScale } from '../color/neutral.js';
 import { validateNeutral } from '../input/validate.js';
 
 export function buildPrimitives(
@@ -79,7 +79,7 @@ function buildNeutral(
   }
 
   if (neutral === undefined && neutralTint === undefined) {
-    return generateNeutralScale(primary.oklch.h, primary.oklch.c, config.neutralTintRatio, curve);
+    return generateNeutralScale(primary.oklch.h, primary.oklch.c, config.neutralTintRatio ?? DEFAULT_NEUTRAL_TINT_RATIO, curve);
   }
 
   if (neutral === 'none') {

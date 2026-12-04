@@ -8,6 +8,8 @@ import { generateTheme } from '../generate.js';
 import { generateSmokeHTML } from '../preview/smoke.js';
 import { compilePrimitivesJSON, compileSemanticJSON } from '../compile/css.js';
 import { normalizeHex } from '../input/validate.js';
+import { DEFAULT_MIN_CONTRAST } from '../tokens/contrast.js';
+import { DEFAULT_NEUTRAL_TINT_RATIO } from '../color/neutral.js';
 import type { GeneratorConfig } from '../types.js';
 
 type ConfigFile = {
@@ -147,8 +149,8 @@ async function runInteractive(): Promise<GeneratorConfig & { outDir: string }> {
   return {
     accents,
     themeName: nameResponse.themeName,
-    minContrast: 4.5,
-    neutralTintRatio: 0.04,
+    minContrast: DEFAULT_MIN_CONTRAST,
+    neutralTintRatio: DEFAULT_NEUTRAL_TINT_RATIO,
     outDir: outResponse.outDir,
   };
 }
@@ -190,10 +192,10 @@ function parseCliArgs(): (GeneratorConfig & { outDir: string }) | null {
   const themeName = (values.name as string | undefined) ?? config?.name ?? 'custom';
   const minContrast = values['min-contrast']
     ? parseFloat(values['min-contrast'] as string)
-    : (config?.minContrast ?? 4.5);
+    : (config?.minContrast ?? DEFAULT_MIN_CONTRAST);
   const neutralTintRatio = values['neutral-tint-ratio']
     ? parseFloat(values['neutral-tint-ratio'] as string)
-    : (config?.neutralTintRatio ?? 0.04);
+    : (config?.neutralTintRatio ?? DEFAULT_NEUTRAL_TINT_RATIO);
   const neutral = (values.neutral as string | undefined) ?? config?.neutral;
   const neutralTint = values['neutral-tint']
     ? parseFloat(values['neutral-tint'] as string)

@@ -10,6 +10,12 @@ import type {
 import { contrastGrounds, modeRef } from './semanticMap.js';
 import { parseRef, resolveRef as resolveTokenRef } from './refs.js';
 
+/** Contrast floor used when `GeneratorConfig.minContrast` is left out: WCAG AA for body text. */
+export const DEFAULT_MIN_CONTRAST = 4.5;
+
+/** Largest contrast ratio WCAG defines: black on white. */
+export const MAX_CONTRAST = 21;
+
 const ORDERED_STEPS: ScaleStepValue[] = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 export function checkContrast(fgHex: string, bgHex: string): number {

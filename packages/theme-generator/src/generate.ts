@@ -8,10 +8,11 @@ import type {
 import { validateAccents, type ValidationWarning } from './input/validate.js';
 import { buildPrimitives } from './tokens/primitives.js';
 import { buildSemanticMap } from './tokens/semanticMap.js';
-import { autoCorrect, checkContrast } from './tokens/contrast.js';
+import { autoCorrect, checkContrast, DEFAULT_MIN_CONTRAST, MAX_CONTRAST } from './tokens/contrast.js';
 import { resolveRef } from './tokens/refs.js';
 import { buildDarkPrimitives, DEFAULT_DARK_LIFT, MAX_DARK_LIFT } from './color/darkLift.js';
 import { buildDimPrimitives, DEFAULT_DIM_CHROMA, MIN_DIM_CHROMA } from './color/dim.js';
+import { DEFAULT_NEUTRAL_TINT_RATIO } from './color/neutral.js';
 import {
   compilePrimitivesCSS,
   compileModeCSS,
@@ -60,8 +61,9 @@ function fnv1a64(input: string): bigint {
 export function computeInputHash(config: GeneratorConfig): string {
   const input = JSON.stringify({
     accents: config.accents,
-    minContrast: config.minContrast,
-    neutralTintRatio: config.neutralTintRatio,
+    // Defaults filled in, so leaving them out fingerprints the same as passing them
+    minContrast: config.minContrast ?? DEFAULT_MIN_CONTRAST,
+    neutralTintRatio: config.neutralTintRatio ?? DEFAULT_NEUTRAL_TINT_RATIO,
     systemHues: config.systemHues,
     curve: config.curve,
     // Only when set, so configs that predate these options keep their fingerprint
@@ -89,8 +91,20 @@ function primaryTextContrast(
   return { ref: fg.light, contrast: checkContrast(fgHex, bgHex) };
 }
 
+/** `GeneratorConfig` with the defaulted fields filled in. */
+type ResolvedConfig = GeneratorConfig & { minContrast: number; neutralTintRatio: number };
+
+function resolveConfig(config: GeneratorConfig): ResolvedConfig {
+  const minContrast = config.minContrast ?? DEFAULT_MIN_CONTRAST;
+  if (!Number.isFinite(minContrast) || minContrast < 1 || minContrast > MAX_CONTRAST) {
+    throw new Error(`minContrast must be between 1 and ${MAX_CONTRAST}, got ${config.minContrast}.`);
+  }
+  const neutralTintRatio = config.neutralTintRatio ?? DEFAULT_NEUTRAL_TINT_RATIO;
+  return { ...config, minContrast, neutralTintRatio };
+}
+
 function buildReport(
-  config: GeneratorConfig,
+  config: ResolvedConfig,
   warnings: ValidationWarning[],
   corrections: ContrastCorrection[],
   primitives: PrimitiveTokens,
@@ -184,7 +198,8 @@ function buildReport(
   return lines.join('\n');
 }
 
-export function generateTheme(config: GeneratorConfig): GeneratorResult {
+export function generateTheme(input: GeneratorConfig): GeneratorResult {
+  const config = resolveConfig(input);
   const { accents: accentInputs, warnings } = validateAccents(config.accents);
   const inputHash = computeInputHash(config);
 
