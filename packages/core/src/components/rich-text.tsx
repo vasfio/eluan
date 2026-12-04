@@ -1,6 +1,12 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
-import { useEditor, useEditorState, EditorContent, type Editor } from "@tiptap/react"
+import {
+  useEditor,
+  useEditorState,
+  EditorContent,
+  type ChainedCommands,
+  type Editor,
+} from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"
 import Placeholder from "@tiptap/extension-placeholder"
 import {
@@ -54,6 +60,26 @@ interface RichTextToolbarProps {
   disabled?: boolean
 }
 
+const idleToolbarState = {
+  isEditable: false,
+  isBold: false,
+  canBold: false,
+  isItalic: false,
+  canItalic: false,
+  isStrike: false,
+  canStrike: false,
+  isCode: false,
+  canCode: false,
+  isH1: false,
+  isH2: false,
+  isH3: false,
+  isBulletList: false,
+  isOrderedList: false,
+  isBlockquote: false,
+  canUndo: false,
+  canRedo: false,
+}
+
 const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => {
   // Subscribe to editor state so the toolbar re-renders on every transaction.
   // In TipTap v3, `useEditor` no longer auto-re-renders on transactions for
@@ -85,43 +111,50 @@ const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => 
     },
   })
 
-  if (!editor || !state) return null
+  // The editor is created after mount (`immediatelyRender: false`), so it is
+  // null on the server and on the first client render. Draw the same toolbar
+  // with every control disabled until then, so nothing shifts when it arrives.
+  const current = state ?? idleToolbarState
 
   // When the editor is not editable, every toolbar control must be truly
   // disabled — the Toggle's :disabled style sets pointer-events: none and the
   // disabled foreground colour, which also suppresses hover backgrounds.
-  const isDisabled = disabled || !state.isEditable
+  const isDisabled = disabled || !editor || !current.isEditable
+
+  const run = (command: (chain: ChainedCommands) => ChainedCommands) => () => {
+    if (editor) command(editor.chain().focus()).run()
+  }
 
   return (
     <div {...stylex.props(styles.toolbar)}>
       <ToolbarButton
-        pressed={state.isBold}
-        onPressedChange={() => editor.chain().focus().toggleBold().run()}
-        disabled={isDisabled || !state.canBold}
+        pressed={current.isBold}
+        onPressedChange={run((chain) => chain.toggleBold())}
+        disabled={isDisabled || !current.canBold}
         tooltip="Bold"
       >
         <Bold {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isItalic}
-        onPressedChange={() => editor.chain().focus().toggleItalic().run()}
-        disabled={isDisabled || !state.canItalic}
+        pressed={current.isItalic}
+        onPressedChange={run((chain) => chain.toggleItalic())}
+        disabled={isDisabled || !current.canItalic}
         tooltip="Italic"
       >
         <Italic {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isStrike}
-        onPressedChange={() => editor.chain().focus().toggleStrike().run()}
-        disabled={isDisabled || !state.canStrike}
+        pressed={current.isStrike}
+        onPressedChange={run((chain) => chain.toggleStrike())}
+        disabled={isDisabled || !current.canStrike}
         tooltip="Strikethrough"
       >
         <Strikethrough {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isCode}
-        onPressedChange={() => editor.chain().focus().toggleCode().run()}
-        disabled={isDisabled || !state.canCode}
+        pressed={current.isCode}
+        onPressedChange={run((chain) => chain.toggleCode())}
+        disabled={isDisabled || !current.canCode}
         tooltip="Code"
       >
         <Code {...stylex.props(styles.icon)} />
@@ -130,30 +163,24 @@ const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => 
       <Separator orientation="vertical" variant="toolbar" />
 
       <ToolbarButton
-        pressed={state.isH1}
-        onPressedChange={() =>
-          editor.chain().focus().toggleHeading({ level: 1 }).run()
-        }
+        pressed={current.isH1}
+        onPressedChange={run((chain) => chain.toggleHeading({ level: 1 }))}
         disabled={isDisabled}
         tooltip="Heading 1"
       >
         <Heading1 {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isH2}
-        onPressedChange={() =>
-          editor.chain().focus().toggleHeading({ level: 2 }).run()
-        }
+        pressed={current.isH2}
+        onPressedChange={run((chain) => chain.toggleHeading({ level: 2 }))}
         disabled={isDisabled}
         tooltip="Heading 2"
       >
         <Heading2 {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isH3}
-        onPressedChange={() =>
-          editor.chain().focus().toggleHeading({ level: 3 }).run()
-        }
+        pressed={current.isH3}
+        onPressedChange={run((chain) => chain.toggleHeading({ level: 3 }))}
         disabled={isDisabled}
         tooltip="Heading 3"
       >
@@ -163,24 +190,24 @@ const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => 
       <Separator orientation="vertical" variant="toolbar" />
 
       <ToolbarButton
-        pressed={state.isBulletList}
-        onPressedChange={() => editor.chain().focus().toggleBulletList().run()}
+        pressed={current.isBulletList}
+        onPressedChange={run((chain) => chain.toggleBulletList())}
         disabled={isDisabled}
         tooltip="Bullet List"
       >
         <List {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isOrderedList}
-        onPressedChange={() => editor.chain().focus().toggleOrderedList().run()}
+        pressed={current.isOrderedList}
+        onPressedChange={run((chain) => chain.toggleOrderedList())}
         disabled={isDisabled}
         tooltip="Ordered List"
       >
         <ListOrdered {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
-        pressed={state.isBlockquote}
-        onPressedChange={() => editor.chain().focus().toggleBlockquote().run()}
+        pressed={current.isBlockquote}
+        onPressedChange={run((chain) => chain.toggleBlockquote())}
         disabled={isDisabled}
         tooltip="Quote"
       >
@@ -188,7 +215,7 @@ const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => 
       </ToolbarButton>
       <ToolbarButton
         pressed={false}
-        onPressedChange={() => editor.chain().focus().setHorizontalRule().run()}
+        onPressedChange={run((chain) => chain.setHorizontalRule())}
         disabled={isDisabled}
         tooltip="Horizontal Rule"
       >
@@ -199,16 +226,16 @@ const RichTextToolbar = ({ editor, disabled = false }: RichTextToolbarProps) => 
 
       <ToolbarButton
         pressed={false}
-        onPressedChange={() => editor.chain().focus().undo().run()}
-        disabled={isDisabled || !state.canUndo}
+        onPressedChange={run((chain) => chain.undo())}
+        disabled={isDisabled || !current.canUndo}
         tooltip="Undo"
       >
         <Undo {...stylex.props(styles.icon)} />
       </ToolbarButton>
       <ToolbarButton
         pressed={false}
-        onPressedChange={() => editor.chain().focus().redo().run()}
-        disabled={isDisabled || !state.canRedo}
+        onPressedChange={run((chain) => chain.redo())}
+        disabled={isDisabled || !current.canRedo}
         tooltip="Redo"
       >
         <Redo {...stylex.props(styles.icon)} />
@@ -250,6 +277,10 @@ const RichText = React.forwardRef<HTMLDivElement, RichTextProps>(
     ref
   ) => {
     const editor = useEditor({
+      // Create the editor after mount. Rendering it during the first render
+      // breaks hydration under server rendering, and tiptap warns unless this
+      // is set explicitly.
+      immediatelyRender: false,
       extensions: [
         StarterKit.configure({
           heading: {
@@ -344,6 +375,11 @@ const proseMirrorStyles = `
 .eluan-rich-text-content .ProseMirror {
   min-height: var(--min-height);
   outline: none;
+}
+.eluan-rich-text-content:empty::before {
+  content: "";
+  display: block;
+  min-height: var(--min-height);
 }
 .eluan-rich-text-content .ProseMirror h1 {
   font-size: var(--font-size-3xl);
