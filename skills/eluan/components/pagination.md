@@ -57,7 +57,7 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | No fill, `--interactive-fg` text | |
-| Hover | `--interactive-bg-hover` fill | The hover text colour points at an undefined token (`interactive-fg-hover`), so the text keeps its inherited colour. No action needed. <!-- REVIEW: W3 (fix/dead-rules): pagination.tsx hover color uses an undefined token; likely meant --interactive-fg. --> |
+| Hover | `--interactive-bg-hover` fill | The text keeps `--interactive-fg`. |
 | Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
 | Active | `--interactive-bg-selected` fill and border, `--interactive-fg-selected` text | Sets `aria-current="page"`. |
 | Disabled | No disabled state | On the first page, leave out `PaginationPrevious`; on the last, leave out `PaginationNext`. <!-- REVIEW: drafted; source has no disabled styling and stories always render both. --> |

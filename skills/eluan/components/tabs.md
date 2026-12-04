@@ -9,7 +9,7 @@ source: packages/core/src/components/tabs.tsx
 
 ## 1. Overview
 
-Tabs show one panel at a time from a set of peer views on the same page, chosen from a row of tab triggers. It wraps Radix Tabs: a pill-shaped list on `--interactive-bg-alt` with the active tab raised on `--container-bg`, and panels that swap in place without changing the URL.
+Tabs show one panel at a time from a set of peer views on the same page, chosen from a row of tab triggers. It wraps Radix Tabs: a pill-shaped list on the recessed control well (`--control-well-bg`) with the active tab raised on `--control-bg`, and panels that swap in place without changing the URL.
 
 ## 2. When to use
 
@@ -30,8 +30,8 @@ Tabs show one panel at a time from a set of peer views on the same page, chosen 
 ## 3. Anatomy
 
 1. **Root** (`Tabs`): holds the selected value. Renders a `<div>`.
-2. **List** (`TabsList`): the row of triggers. An inline pill on `--interactive-bg-alt` with `--curves-md` radius and `--spacing-xs` padding. It sizes to its triggers; it doesn't stretch.
-3. **Trigger** (`TabsTrigger`): one tab, `--font-size-sm` at weight 500, `--interactive-fg-alt` text. The active trigger sits on a `--container-bg` cap with `--interactive-fg` text.
+2. **List** (`TabsList`): the row of triggers. An inline pill on `--control-well-bg` with the `--control-well-shadow` inset, `--control-radius` (capsule) corners and `--spacing-xs` padding. It sizes to its triggers; it doesn't stretch.
+3. **Trigger** (`TabsTrigger`): one tab, `--font-size-sm` at weight 500, `--control-well-fg` text. The active trigger sits on a `--control-bg` cap with `--control-shadow` and `--interactive-fg` text.
 4. **Content** (`TabsContent`): the panel for one trigger, `--spacing-sm` below the list. Only the active panel is rendered.
 
 ## 4. Variants
@@ -46,10 +46,10 @@ Tabs has no size prop. Triggers use `--font-size-sm` and `--spacing-sm` padding,
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Inactive trigger, `--interactive-fg-alt` text on the list | |
+| Default | Inactive trigger, `--control-well-fg` text on the list | |
 | Hover | No visible change | The hover rule repeats the resting colour, so inactive tabs give no hover feedback. Don't add your own. <!-- REVIEW: W3 (fix/dead-rules): tabs.tsx trigger :hover sets the resting colour; needs a real hover treatment (design call). --> |
 | Focus | 1px outline in `--focus-ring`, 1px offset, on triggers and panels | Never remove or restyle the focus ring. |
-| Active | `--container-bg` cap, `--interactive-fg` text, a faint shadow | Exactly one trigger is active. |
+| Active | `--control-bg` cap, `--interactive-fg` text, `--control-shadow` | Exactly one trigger is active. |
 | Disabled | `--interactive-fg-disabled` text, no pointer events | Arrow keys skip disabled triggers. |
 
 ## 7. Content guidelines

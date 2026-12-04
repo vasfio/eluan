@@ -86,14 +86,15 @@ export type GeneratorConfig = {
    * 7 = AAA). Per-entry `minContrast` values can raise the floor for a token
    * but never lower it, unless the entry sets `allowBelowDefault`. The text
    * on the primary action is one such entry: it stays white down to 3:1,
-   * which is the look, and turns to ink below that.
+   * which is the look, and turns to ink below that. Between 1 and 21.
+   * Default 4.5.
    */
-  minContrast: number;
+  minContrast?: number;
   /**
    * Share of the first accent's chroma the greys keep, capped low. Used only
-   * when neither `neutral` nor `neutralTint` is set.
+   * when neither `neutral` nor `neutralTint` is set. Default 0.04.
    */
-  neutralTintRatio: number;
+  neutralTintRatio?: number;
   /**
    * The colour the greys are tinted toward, as a hex, when it should not be
    * the first accent: a warm concrete grey under an orange accent, say.
@@ -160,6 +161,11 @@ export type GeneratorResult = {
     lightMode: string;
     dimMode: string;
     darkMode: string;
+    /**
+     * Every mode as one stylesheet scoped to `[data-theme="<name>"][data-mode]`,
+     * for pages without EluanProvider. Apply it at the root element: nested,
+     * only the ramp-built greys follow it (see README).
+     */
     theme: string;
   };
   /** Light-mode token map for `createTheme({ tokens })`. Kept for compatibility; prefer `createThemeOptions`. */

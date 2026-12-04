@@ -50,8 +50,8 @@ Menus run actions. Pickers choose a value. Pick by what happens when the user ch
 2. **Trigger** (`DropdownMenuTrigger`): the control that opens the menu. Use `asChild` around a [Button](./button.md).
 3. **Content** (`DropdownMenuContent`): the floating panel, portalled to the nearest `PortalContainerProvider` container or `document.body`. `--container-bg` surface, `--container-border` border, `--curves-md` radius, `--spacing-xs` padding, minimum width 8rem, 4px from the trigger.
 4. **Item** (`DropdownMenuItem`): one action row. `--font-size-sm` text, padded `--spacing-xs` by `--spacing-sm`, with a `--spacing-sm` gap between an icon and the label.
-5. **Checkbox item** (`DropdownMenuCheckboxItem`): an item with a checkbox box on the trailing edge, drawn to match [Checkbox](./checkbox.md).
-6. **Radio group and radio item** (`DropdownMenuRadioGroup`, `DropdownMenuRadioItem`): single choice among items, with a radio ring on the trailing edge, drawn to match [RadioGroup](./radio-group.md).
+5. **Checkbox item** (`DropdownMenuCheckboxItem`): an item with a checkbox box on the trailing edge, drawn to match [Checkbox](./checkbox.md), kept at least `--spacing-sm` from the label.
+6. **Radio group and radio item** (`DropdownMenuRadioGroup`, `DropdownMenuRadioItem`): single choice among items, with a radio ring on the trailing edge, drawn to match [RadioGroup](./radio-group.md), kept at least `--spacing-sm` from the label.
 7. **Label** (`DropdownMenuLabel`): a non-interactive heading for a group, weight 600.
 8. **Separator** (`DropdownMenuSeparator`): a 1px line between groups, running edge to edge.
 9. **Shortcut** (`DropdownMenuShortcut`): trailing hint text at `--font-size-xs` and 60% opacity. Display only; it binds no keys.

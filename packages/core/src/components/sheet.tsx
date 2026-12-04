@@ -127,7 +127,11 @@ const styles = stylex.create({
     borderColor: "var(--container-border)",
     borderStyle: "solid",
     boxShadow: "var(--elevation-4)",
-    display: "grid",
+    // A column, like Drawer: header and body stack from the top and
+    // SheetFooter's auto top margin pins it to the bottom of a side sheet.
+    // A top or bottom sheet is as tall as its content, so nothing stretches.
+    display: "flex",
+    flexDirection: "column",
     gap: "var(--spacing-md)",
     padding: "var(--spacing-lg)",
     position: "fixed",
@@ -172,6 +176,7 @@ const styles = stylex.create({
     height: "100%",
     left: 0,
     top: 0,
+    overflowY: "auto",
     width: "75%",
     "[data-state=closed]": {
       animationName: slideOutLeft,
@@ -192,6 +197,7 @@ const styles = stylex.create({
     height: "100%",
     right: 0,
     top: 0,
+    overflowY: "auto",
     width: "75%",
     "[data-state=closed]": {
       animationName: slideOutRight,
@@ -274,6 +280,7 @@ const styles = stylex.create({
     display: "flex",
     flexDirection: "column-reverse",
     gap: "var(--spacing-xs)",
+    marginTop: "auto",
     "@media (min-width: 640px)": {
       flexDirection: "row",
       justifyContent: "flex-end",

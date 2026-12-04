@@ -28,7 +28,7 @@ Card is a bordered surface that groups content about one thing. It renders a `<d
 
 ## 3. Anatomy
 
-1. **Card**: the container. Background `--container-bg`, `--curves-lg` corners, and an edge and shadow from `elevation`.
+1. **Card**: the container. Background `--container-bg`, `--surface-radius` corners (set by the corner style and density), and an edge and shadow from `elevation`.
 2. **CardHeader** (optional): a column holding the title and description, padded `--spacing-2xl` on all sides.
 3. **CardTitle** (optional): the card's heading text, `--font-size-xl` at weight 600. Renders a `<div>`, not a heading element (see Accessibility). On an app screen that is the size of the page title, so keep CardTitle for the figure in a stat tile and name other cards with `<Typography variant="subheading" as="h3" size="base">` in the CardHeader (see [dashboard.md](../patterns/dashboard.md)).
 4. **CardDescription** (optional): muted supporting text under the title, `--font-size-sm`.

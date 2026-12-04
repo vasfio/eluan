@@ -55,7 +55,7 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Sheet sliding in from the right (default side) with a profile edit form, header, and footer with save action.",
+        story: "Sheet sliding in from the right (default side) with a header, a profile edit form as the body, and a footer. Header and body stack from the top; the footer sits at the bottom of the panel.",
       },
     },
   },
@@ -65,76 +65,66 @@ export const Default: Story = {
         <Button variant="ghost">Open Sheet</Button>
       </SheetTrigger>
       <SheetContent>
+        <SheetHeader>
+          <SheetTitle>Edit profile</SheetTitle>
+          <SheetDescription>
+            Make changes to your profile here. Click save when you&apos;re done.
+          </SheetDescription>
+        </SheetHeader>
         <div
           style={{
             display: "flex",
             flexDirection: "column",
-            height: "100%",
+            gap: "var(--spacing-md)",
           }}
         >
-          <SheetHeader>
-            <SheetTitle>Edit profile</SheetTitle>
-            <SheetDescription>
-              Make changes to your profile here. Click save when you&apos;re done.
-            </SheetDescription>
-          </SheetHeader>
           <div
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: "var(--spacing-md)",
-              marginTop: "var(--spacing-md)",
+              gap: "var(--spacing-xs)",
             }}
           >
-            <div
+            <label
+              htmlFor="name"
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--spacing-xs)",
+                fontSize: "var(--font-size-sm)",
+                fontWeight: 500,
+                color: "var(--interactive-fg)",
               }}
             >
-              <label
-                htmlFor="name"
-                style={{
-                  fontSize: "var(--font-size-sm)",
-                  fontWeight: 500,
-                  color: "var(--interactive-fg)",
-                }}
-              >
-                Name
-              </label>
-              <Input id="name" defaultValue="John Doe" />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "var(--spacing-xs)",
-              }}
-            >
-              <label
-                htmlFor="username"
-                style={{
-                  fontSize: "var(--font-size-sm)",
-                  fontWeight: 500,
-                  color: "var(--interactive-fg)",
-                }}
-              >
-                Username
-              </label>
-              <Input id="username" defaultValue="@johndoe" />
-            </div>
+              Name
+            </label>
+            <Input id="name" defaultValue="John Doe" />
           </div>
-          <div style={{ flex: 1 }} />
-          <SheetFooter>
-            <SheetClose asChild>
-              <Button variant="ghost">Cancel</Button>
-            </SheetClose>
-            <SheetClose asChild>
-              <Button type="submit">Save changes</Button>
-            </SheetClose>
-          </SheetFooter>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--spacing-xs)",
+            }}
+          >
+            <label
+              htmlFor="username"
+              style={{
+                fontSize: "var(--font-size-sm)",
+                fontWeight: 500,
+                color: "var(--interactive-fg)",
+              }}
+            >
+              Username
+            </label>
+            <Input id="username" defaultValue="@johndoe" />
+          </div>
         </div>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="ghost">Cancel</Button>
+          </SheetClose>
+          <SheetClose asChild>
+            <Button type="submit">Save changes</Button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   ),
@@ -144,7 +134,7 @@ export const Left: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Sheet that slides in from the left edge using `side=\"left\"`.",
+        story: "Sheet that slides in from the left edge using `side=\"left\"`, with its footer pinned to the bottom.",
       },
     },
   },
@@ -158,6 +148,14 @@ export const Left: Story = {
           <SheetTitle>Left Sheet</SheetTitle>
           <SheetDescription>This sheet opens from the left.</SheetDescription>
         </SheetHeader>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="ghost">Cancel</Button>
+          </SheetClose>
+          <SheetClose asChild>
+            <Button>Done</Button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   ),
@@ -167,7 +165,7 @@ export const Top: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Sheet that slides in from the top edge using `side=\"top\"`.",
+        story: "Sheet that slides in from the top edge using `side=\"top\"`. It is as tall as its content, footer included.",
       },
     },
   },
@@ -181,6 +179,14 @@ export const Top: Story = {
           <SheetTitle>Top Sheet</SheetTitle>
           <SheetDescription>This sheet opens from the top.</SheetDescription>
         </SheetHeader>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="ghost">Cancel</Button>
+          </SheetClose>
+          <SheetClose asChild>
+            <Button>Done</Button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   ),
@@ -190,7 +196,7 @@ export const Bottom: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Sheet that slides in from the bottom edge using `side=\"bottom\"`.",
+        story: "Sheet that slides in from the bottom edge using `side=\"bottom\"`. It is as tall as its content, footer included.",
       },
     },
   },
@@ -204,6 +210,55 @@ export const Bottom: Story = {
           <SheetTitle>Bottom Sheet</SheetTitle>
           <SheetDescription>This sheet opens from the bottom.</SheetDescription>
         </SheetHeader>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="ghost">Cancel</Button>
+          </SheetClose>
+          <SheetClose asChild>
+            <Button>Done</Button>
+          </SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+}
+
+export const LongContent: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "A side sheet whose body is taller than the viewport. The panel scrolls; the footer follows the body.",
+      },
+    },
+  },
+  render: () => (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="ghost">Open long sheet</Button>
+      </SheetTrigger>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>Activity</SheetTitle>
+          <SheetDescription>Every change to this record.</SheetDescription>
+        </SheetHeader>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "var(--spacing-sm)",
+          }}
+        >
+          {Array.from({ length: 40 }, (_, index) => (
+            <p key={index} style={{ margin: 0, fontSize: "var(--font-size-sm)" }}>
+              Change {index + 1}: status updated.
+            </p>
+          ))}
+        </div>
+        <SheetFooter>
+          <SheetClose asChild>
+            <Button variant="ghost">Close</Button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   ),

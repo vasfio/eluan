@@ -82,10 +82,11 @@ export interface TypographyProps
   /** Font family override; each variant already picks a sensible one. */
   family?: TypographyFamily
   /**
-   * Size the text by the spacing density instead of a fixed step, so it
-   * re-flows with `data-spacing` like the components around it. Reads the
-   * `--font-size-*`, `--line-height-*` and `--letter-spacing-*` aliases
-   * together. Takes precedence over `step`.
+   * Size the text from the `--font-size-*` aliases (with their
+   * `--line-height-*` and `--letter-spacing-*`), the names components use, so
+   * it sits on the same scale as the controls around it. The aliases are the
+   * same in every density; the typeset axis sets the scale. Takes precedence
+   * over `step`.
    */
   size?: TypographySize
   /**
@@ -229,7 +230,8 @@ const weightStyles = {
   black: styles.weightBlack,
 } satisfies Record<TypographyWeight, stylex.StyleXStyles>
 
-/* Density-aware sizes — size, line height and tracking still travel together. */
+/* Alias sizes (--font-size-* and friends): the same in every density; the
+   typeset axis sets the scale. Size, line height and tracking travel together. */
 const sizeStyles = stylex.create({
   xs: {
     fontSize: "var(--font-size-xs)",

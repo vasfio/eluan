@@ -88,6 +88,8 @@ result.createThemeOptions; // { tokens, modes: { dim, dark } } for createTheme()
 result.report; // markdown: warnings and contrast corrections
 ```
 
+`minContrast` (the contrast floor, 1 to 21) and `neutralTintRatio` are optional and default to 4.5 and 0.04; the examples here pass them to show the values.
+
 The output is small on purpose: the grey ramp, the primary action and the status and chart colours. Surface, text and border tokens are not in it, because the base theme builds them from the ramp in every mode. Don't add them back by hand.
 
 To tint the greys toward a colour other than the accent, pass `neutral` (and `neutralTint` for strength):
@@ -98,7 +100,7 @@ generateTheme({ accents: ["#FF5100"], neutral: "#909876", themeName: "brand", mi
 
 Status and chart colours come out brighter in dark mode (`darkLift`, 0.08 by default) and quieter in dim (`dimChroma`, 0.8), with contrast still checked for every pair. The primary action is not adjusted: it is the picked colour in every mode. Don't brighten or tone colours by hand.
 
-The accent hex is the one place a raw colour belongs: it's generator input, not a token value. Keep the generator call or its output in the app's source, next to the code that registers the theme. <!-- REVIEW: the repo has no convention for where a generated theme lives in a consumer app; ./src/theme is a suggestion. -->
+The accent hex is the one place a raw colour belongs: it's generator input, not a token value. Keep the generator call or its output in the app's source, next to the code that registers the theme. If you ship `customTheme.css` as a static stylesheet, `npx @eluan/core check` leaves the custom properties inside its `[data-theme-custom="…"]` blocks alone, since that block is the theme; raw colours anywhere else are still reported. <!-- REVIEW: the repo has no convention for where a generated theme lives in a consumer app; ./src/theme is a suggestion. -->
 
 ## Applying and switching a theme
 
@@ -144,7 +146,7 @@ export const forest = createTheme({
 });
 ```
 
-Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element.
+Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element, and that element must be the root (`<html>`). On a nested element only the ramp-built greys (`--backgrounds-*`, `--foregrounds-*`, `--borders-*`) follow the theme; `--container-*`, `--interactive-*` and the other grey tokens keep the root theme's values. To theme one region, register `customTheme` in `customThemes` on a scoped `EluanProvider` (with `target`) instead.
 
 Dark mode, density and corner style are separate axes:
 

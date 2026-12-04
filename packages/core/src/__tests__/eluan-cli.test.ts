@@ -91,6 +91,69 @@ describe("eluan check", () => {
     expect(rules("header.tsx", screen, { app: true })).toEqual(["app-type-ramp", "app-type-ramp"])
   })
 
+  it("leaves raw colours on custom properties in a generated theme block alone", () => {
+    const css = `
+      [data-theme-custom="lime"] {
+        --color-neutral-0: #ffffff;
+        --action-primary-bg: #b3e200;
+      }
+      /* the dark block */
+      [data-theme-custom="lime"][data-mode="dark"],
+      [data-theme-custom="lime"] [data-mode="dark"] {
+        --action-primary-bg: rgb(179 226 0);
+      }
+      @layer theme {
+        @media (prefers-color-scheme: dark) {
+          [data-theme-custom="lime"]:not([data-mode]) {
+            --action-primary-bg: #b3e200;
+          }
+        }
+      }
+      [data-theme-custom="lime"] {
+        &[data-mode="dim"] {
+          --action-primary-bg: #a0cc00;
+        }
+      }`
+    expect(rules("globals.css", css)).toEqual([])
+  })
+
+  it("still flags raw colours outside a theme block, and on normal properties inside one", () => {
+    const css = `
+      :root { --brand: #b3e200; }
+      :root {
+        --brand: #b3e200;
+      }
+      .card {
+        --card-bg: #ffffff;
+      }
+      [data-mode="dark"] {
+        --card-bg: #111111;
+      }
+      [data-theme-custom="lime"], .card {
+        --card-bg: #ffffff;
+      }
+      [data-theme-custom="lime"] {
+        --action-primary-bg: #b3e200;
+        color: #ffffff;
+        .card {
+          --card-bg: #ffffff;
+        }
+      }
+      .after {
+        --card-bg: #000000;
+      }`
+    const findings = checkSource("globals.css", css) as Finding[]
+    expect(findings.map((finding) => [finding.line, finding.rule])).toEqual([
+      [4, "raw-colour"],
+      [7, "raw-colour"],
+      [10, "raw-colour"],
+      [13, "raw-colour"],
+      [17, "raw-colour"],
+      [19, "raw-colour"],
+      [23, "raw-colour"],
+    ])
+  })
+
   it("skips a finding that carries an eluan-ignore reason", () => {
     const css = `
       /* eluan-ignore: the map tile server needs a pixel size */

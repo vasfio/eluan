@@ -1,6 +1,12 @@
 import type { Scale, ScaleStep } from '../types.js';
 import { generateScale } from './scale.js';
 
+/**
+ * Share of the first accent's chroma the greys keep when
+ * `GeneratorConfig.neutralTintRatio` is left out.
+ */
+export const DEFAULT_NEUTRAL_TINT_RATIO = 0.04;
+
 /** Cap on the grey ramp's chroma when it is derived from an accent and a ratio. */
 const ABSOLUTE_CHROMA_CEILING = 0.02;
 

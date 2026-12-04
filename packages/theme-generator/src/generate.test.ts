@@ -180,6 +180,21 @@ describe('minContrast floor semantics', () => {
     expect(lax.corrections).toEqual(aa.corrections);
   });
 
+  it('defaults to 4.5:1 and a 0.04 tint ratio when both are left out', () => {
+    const { minContrast: _m, neutralTintRatio: _n, ...bare } = ORANGE_CONFIG;
+    const defaulted = generateTheme(bare);
+    expect(defaulted).toEqual(generateTheme(ORANGE_CONFIG));
+    expect(computeInputHash(bare)).toBe(computeInputHash(ORANGE_CONFIG));
+    expect(defaulted.report).toContain('**Min contrast:** 4.5:1');
+  });
+
+  it('rejects a minContrast outside 1 to 21', () => {
+    for (const minContrast of [0, -4.5, 0.5, 22, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => generateTheme({ ...ORANGE_CONFIG, minContrast })).toThrow(/minContrast must be between 1 and 21/);
+    }
+    expect(() => generateTheme({ ...ORANGE_CONFIG, minContrast: 21 })).not.toThrow();
+  });
+
   it('allowBelowDefault entries keep their own tier under a stricter floor', () => {
     const aa = generateTheme(ORANGE_CONFIG);
     const aaa = generateTheme({ ...ORANGE_CONFIG, minContrast: 7 });

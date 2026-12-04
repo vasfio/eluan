@@ -117,7 +117,7 @@ There's no error state. Show a FormMessage below the editor.
 
 - Responsive: fills its container's width; the toolbar wraps onto more lines when narrow.
 - Overflow: the editing area grows with its content and has no maximum height.
-- The toolbar renders nothing until TipTap has created the editor, which can shift layout on first render.
+- Server rendering: TipTap creates the editor after mount (`immediatelyRender: false`), so the server and the first client render draw the toolbar with every button disabled and an empty editing area held at `minHeight`. Content, placeholder and enabled buttons appear once the editor exists, without shifting the layout. Safe in Next.js and other SSR frameworks with no extra setup.
 - `value` is synced in: when it differs from the editor's HTML, the content is replaced. `disabled` switches editing on and off live.
 - Content styles: headings use `--font-size-3xl`, `--font-size-2xl` and `--font-size-xl`; lists, quotes, inline code and rules have their own spacing and borders. These come from a CSS string injected once per page.
 - StarterKit also enables underline (⌘/Ctrl+U), links, code blocks and markdown-style shortcuts (for example `# ` for a heading), none of which have toolbar buttons. Expect `<u>`, `<a>` and `<pre>` in the output and allow for them when sanitising and rendering. <!-- REVIEW: from TipTap StarterKit 3.x, not Eluan source. -->
@@ -142,7 +142,7 @@ Takes no other props: no `id`, `name`, `aria-*`, `className` or `style`. `ref` r
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `editor` | `Editor \| null` | | A TipTap editor instance; renders nothing while `null`. |
+| `editor` | `Editor \| null` | | A TipTap editor instance. While `null` the toolbar still renders, with every button disabled. |
 | `disabled` | `boolean` | `false` | Disables every button. Buttons also disable when the editor isn't editable. |
 <!-- api:end -->
 

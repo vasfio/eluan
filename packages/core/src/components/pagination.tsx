@@ -224,7 +224,6 @@ const paginationLinkStyles = stylex.create({
     color: "var(--interactive-fg)",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg-hover)",
     },
   },
   edge: {

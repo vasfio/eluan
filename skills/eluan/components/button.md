@@ -175,7 +175,7 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 | `size` | `"default" \| "sm" \| "lg" \| "icon" \| "iconSm" \| "iconXs" \| "iconInline"` | `"default"` | Height and padding; `icon*` sizes are square for icon-only buttons. |
 | `align` | `"center" \| "start"` | `"center"` | Horizontal alignment of the content. |
 | `attachment` | `"none" \| "start" \| "end"` | `"none"` | Flattens one edge to sit flush against an adjacent control. |
-| `shape` | `"default" \| "round"` | `"default"` | `"round"` makes a pill. |
+| `shape` | `"default" \| "round"` | `"default"` | No visible effect: every button is already a capsule, so both values render the same. Kept for compatibility; don't set it. |
 | `textAlign` | `"center" \| "left"` | `"center"` | Text alignment inside the button. |
 | `fullWidth` | `boolean` | `false` | Stretches to the container width. |
 | `asChild` | `boolean` | `false` | Renders the child element with Button's props and styles (Radix Slot). |

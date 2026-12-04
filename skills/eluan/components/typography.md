@@ -57,7 +57,7 @@ Typography is the front door to Eluan's fluid type scale. One `variant` picks a 
 
 The variant sets the size. `step` moves any variant to another of the ten steps (`"6"` to `"neg3"`) and swaps size, line height and letter spacing together, keeping the variant's family, weight and element. Sizes are fluid between 480px and 1024px viewports. Pick a variant first; reach for `step` only when no variant fits.
 
-Steps don't change with the spacing density. For app UI text that should move with `data-spacing` like the controls beside it (table cells, form hints, toolbar labels), use `size` instead: `"xs"` to `"5xl"`, the `--font-size-*` aliases, one step lower in compact and one higher in wide. `size` takes precedence over `step`.
+For app UI text that should sit on the same scale as the controls beside it (table cells, form hints, toolbar labels), use `size` instead: `"xs"` to `"5xl"`, the `--font-size-*` aliases that components use. Neither steps nor sizes change with the spacing density (`data-spacing` changes the room around text, never the text); the typeset axis sets the scale. `size` takes precedence over `step`.
 
 On an app screen (a dashboard, a table view, settings, anything inside an app shell) every heading takes `size`, so it sits on the scale of the controls and tables beside it: `title` with `size="xl"`, `heading` with `size="lg"`, `subheading` with `size="base"`, body text with `size="sm"`. Without `size`, the variants are content-page sizes, for marketing pages, docs and articles. With the app typeset pinned those four are 20, 16, 14 and 13 pixels, and `title`, `heading` and `subheading` are semibold: their default weight reads `--font-weight-heading`, 500 on the fluid scale and 600 on the app typeset. The full table is in [page-layout.md](../patterns/page-layout.md).
 
@@ -88,7 +88,7 @@ Typography has no interactive states. With `asChild` around a link or button, th
 4. Keep heading levels in order: one `h1`, then `h2` sections, then `h3`. Don't skip a level to get a smaller look; change the variant instead. <!-- REVIEW: level-order rule drafted to match page-layout.md rule 3. -->
 5. Use `tone="inverse"` only on a `--container-bg-inverse` surface.
 6. Don't wrap other components' text in Typography. Typography always sets a colour, so it overrides the colour a Button, Badge or Banner gives its content.
-7. If you style text yourself, apply all three tokens of one step together, for example `--font-size-step-1`, `--line-height-step-1` and `--letter-spacing-step-1` (or, density-aware, `--font-size-sm`, `--line-height-sm` and `--letter-spacing-sm`). Never write a font size, line height or letter spacing in px, rem or em.
+7. If you style text yourself, apply all three tokens of one step together, for example `--font-size-step-1`, `--line-height-step-1` and `--letter-spacing-step-1` (or the component aliases `--font-size-sm`, `--line-height-sm` and `--letter-spacing-sm`). Never write a font size, line height or letter spacing in px, rem or em.
 8. Change fonts only in the theme. Use `family` to pick `heading`, `body` or `mono`, never a font name.
 9. An app of app screens pins `defaultTypeset="app"` on EluanProvider. Don't pin `small`, `medium` or `large` unless a region must not resize (for example a fixed-size canvas).
 10. Never pass `className` or `style`; they're dropped, even through a cast.
@@ -160,7 +160,7 @@ Typography has no interactive states. With `asChild` around a link or button, th
 | `as` | `"h1" \| "h2" \| "h3" \| "h4" \| "h5" \| "h6" \| "p" \| "span" \| "div" \| "blockquote" \| "figcaption"` | variant's element | Element override; keeps the variant's look. |
 | `asChild` | `boolean` | `false` | Renders the child element with the styles (Radix Slot). |
 | `step` | `"6" \| "5" \| "4" \| "3" \| "2" \| "1" \| "0" \| "neg1" \| "neg2" \| "neg3"` | variant's step | Moves to another step; size, line height and letter spacing change together. |
-| `size` | `"xs" \| "sm" \| "base" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "5xl"` | | Density-aware size: reads `--font-size-*` with its `--line-height-*` and `--letter-spacing-*`, so the text moves a step with `data-spacing`. Takes precedence over `step`. |
+| `size` | `"xs" \| "sm" \| "base" \| "lg" \| "xl" \| "2xl" \| "3xl" \| "4xl" \| "5xl"` | | Alias size: reads `--font-size-*` with its `--line-height-*` and `--letter-spacing-*`, the scale components use. The same in every density. Takes precedence over `step`. |
 | `tone` | `"default" \| "muted" \| "inverse" \| "inherit" \| "positive" \| "destructive" \| "interactive" \| "interactive-muted"` | `"default"` | `--container-fg`, `--container-fg-alt` or `--container-fg-inverse`; `positive` and `destructive` for status text; `interactive` and `interactive-muted` for text on a control you build; `inherit` takes the parent's colour, for text inside a Banner, Button or link. |
 | `weight` | `"thin" \| "extralight" \| "light" \| "normal" \| "medium" \| "semibold" \| "bold" \| "extrabold" \| "black"` | variant's weight | Weight override, 100 to 900. |
 | `family` | `"heading" \| "body" \| "mono"` | variant's family | Reads `--font-heading`, `--font-body` or `--font-mono`. |

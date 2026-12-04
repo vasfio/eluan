@@ -150,7 +150,10 @@ const styles = stylex.create({
   subContent: {
     boxShadow: "var(--elevation-4)",
   },
+  // The same gap as a plain item's icon and shortcut slots, so a label that
+  // fills the menu's width never runs into the indicator.
   checkboxItem: {
+    gap: "var(--spacing-sm)",
     justifyContent: "space-between",
     transitionDuration: "150ms",
     transitionProperty: "background-color, color",
@@ -163,6 +166,7 @@ const styles = stylex.create({
     },
   },
   radioItem: {
+    gap: "var(--spacing-sm)",
     justifyContent: "space-between",
     ":hover": {
       backgroundColor: "var(--interactive-bg-hover)",

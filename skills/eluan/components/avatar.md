@@ -245,7 +245,6 @@ export function AccountMenu({ unread }: { unread: number }) {
             type="button"
             variant="ghost"
             size="iconInline"
-            shape="round"
             aria-label={unread > 0 ? `Account menu, ${unread} unread notifications` : "Account menu"}
           >
             <Avatar>

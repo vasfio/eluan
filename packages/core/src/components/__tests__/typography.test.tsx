@@ -146,7 +146,7 @@ describe("Typography", () => {
     expect(seen.size).toBe(tones.length);
   });
 
-  describe("density-aware size", () => {
+  describe("alias size", () => {
     const classesOf = (ui: ReactElement) => {
       const { unmount } = render(ui);
       const classes = [...screen.getByText("Sized").classList].sort().join(" ");
