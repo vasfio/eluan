@@ -160,6 +160,11 @@ export type GeneratorResult = {
     lightMode: string;
     dimMode: string;
     darkMode: string;
+    /**
+     * Every mode as one stylesheet scoped to `[data-theme="<name>"][data-mode]`,
+     * for pages without EluanProvider. Apply it at the root element: nested,
+     * only the ramp-built greys follow it (see README).
+     */
     theme: string;
   };
   /** Light-mode token map for `createTheme({ tokens })`. Kept for compatibility; prefer `createThemeOptions`. */

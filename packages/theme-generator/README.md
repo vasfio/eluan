@@ -65,7 +65,7 @@ result.customTheme        // { name, extends, css }: pass to <EluanProvider cust
 result.createThemeOptions // { tokens, modes: { dim, dark } }: spread into createTheme() from @eluan/core
 result.report             // markdown report: warnings, contrast corrections
 result.css.theme          // standalone CSS for every mode, scoped to [data-theme="ocean"]
-result.createThemeTokens  // light-mode token map only (kept for compatibility)
+result.createThemeTokens  // light-mode token map only, the same object as createThemeOptions.tokens (kept for compatibility)
 ```
 
 ### What a theme states
@@ -78,7 +78,7 @@ A generated theme is small on purpose. It states:
 
 Every grey token (`--container-*`, `--interactive-*`, Outline, Ghost and Secondary buttons) is left to the base theme. The generator still models them: `result.semanticMap` holds every token with `inherit: true` on the ones the theme leaves alone, and the contrast pass checks them against your ramp. If a correction has to move one, the theme states it in all three modes and the report lists it. `compileResolvedTokens(result.semanticMap, primitives, mode)` returns every token's value for a mode, stated or not, for swatches and audits. Pass that mode's primitives: `result.primitives`, `result.primitivesDim` or `result.primitivesDark`.
 
-`customTheme` and `createThemeOptions` cover light, dim and dark mode and layer on top of the built-in `eluan` theme, so its fonts and everything else stay in place. `css.theme` is the same theme as a stylesheet scoped to `[data-theme="ocean"]`, for pages that don't use `EluanProvider`. Load it after `@eluan/tokens`, and put `data-mode` on the same element as `data-theme`: its selectors need both.
+`customTheme` and `createThemeOptions` cover light, dim and dark mode and layer on top of the built-in `eluan` theme, so its fonts and everything else stay in place. `css.theme` is the same theme as a stylesheet scoped to `[data-theme="ocean"]`, for pages that don't use `EluanProvider`. Load it after `@eluan/tokens`, and put `data-mode` on the same element as `data-theme`: its selectors need both. Apply it at the root (`<html>`): on a nested element only the greys built straight from the ramp (`--backgrounds-*`, `--foregrounds-*`, `--borders-*`) follow it, while `--container-*`, `--interactive-*` and the other grey tokens keep the root theme's values, because `@eluan/tokens` derives them on `:root` and `[data-theme="eluan"]` only. To theme one region, register `customTheme` in `customThemes` on a scoped `EluanProvider` (with `target`) instead.
 
 ### Neutral colour and tint strength
 

@@ -144,7 +144,7 @@ export const forest = createTheme({
 });
 ```
 
-Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element.
+Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element, and that element must be the root (`<html>`). On a nested element only the ramp-built greys (`--backgrounds-*`, `--foregrounds-*`, `--borders-*`) follow the theme; `--container-*`, `--interactive-*` and the other grey tokens keep the root theme's values. To theme one region, register `customTheme` in `customThemes` on a scoped `EluanProvider` (with `target`) instead.
 
 Dark mode, density and corner style are separate axes:
 
