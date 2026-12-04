@@ -1,6 +1,6 @@
 import React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
-import { DatePicker } from "./date-picker"
+import { DatePicker, DateRangePicker } from "./date-picker"
 
 const meta: Meta<typeof DatePicker> = {
   title: "Components/Date Picker",
@@ -138,6 +138,28 @@ export const WideTrigger: Story = {
     return (
       <div style={{ maxWidth: 440 }}>
         <DatePicker value={date} onValueChange={setDate} />
+      </div>
+    )
+  },
+}
+
+export const Range: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "DateRangePicker: two months side by side from 640px. The popover keeps 8px from the viewport edges and scrolls if the viewport is too short for it.",
+      },
+    },
+  },
+  render: function RangeStory() {
+    const [range, setRange] = React.useState<{
+      from: Date | undefined
+      to: Date | undefined
+    }>({ from: undefined, to: undefined })
+    return (
+      <div style={{ maxWidth: 288 }}>
+        <DateRangePicker value={range} onValueChange={setRange} />
       </div>
     )
   },

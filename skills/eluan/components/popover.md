@@ -77,7 +77,7 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 1. Use `PopoverTrigger asChild` around a Button.
 2. Give PopoverContent an `aria-label`, or an `aria-labelledby` pointing at its heading. It has the `dialog` role and no name of its own. <!-- REVIEW: drafted; Radix gives the content role="dialog" without a label. -->
 3. To close after saving, control it: pass `open` and `onOpenChange` and set `open` to `false`. There's no PopoverClose part.
-4. Keep it short. The panel has no maximum height and doesn't scroll.
+4. Keep it short. The panel stops at the viewport edge and scrolls past that, which is a fallback, not a layout.
 5. Never use a Popover as an action menu; DropdownMenu brings menu roles and arrow-key navigation.
 6. Never pass `className` or `style` to Popover parts; they're dropped. Lay out content with your own wrapper inside PopoverContent.
 
@@ -137,8 +137,8 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 
 ## 11. Behaviour
 
-- Placement: below the trigger and centred on it by default (`side="bottom"`, `align="center"`, `sideOffset={4}`). It flips and shifts to stay inside the viewport.
-- Overflow and truncation: no maximum height and no scroll. Long content runs off-screen.
+- Placement: below the trigger and centred on it by default (`side="bottom"`, `align="center"`, `sideOffset={4}`). It flips and shifts to stay inside the viewport, keeping 8px (`collisionPadding={8}`) from its edges.
+- Overflow and truncation: the panel is never taller than the room Radix measures between the trigger and the viewport edge, less the collision padding. Content taller than that scrolls inside the panel.
 - Motion: appears and disappears without animation. Don't add your own.
 - Dismissal: Escape, a click outside or a second click on the trigger close it and fire `onOpenChange(false)`.
 - Portal: PopoverContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one popover. See `../foundations/theming.md`.
@@ -170,7 +170,7 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 | `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred side of the trigger. |
 | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along that side. |
 | `sideOffset` | `number` | `4` | Distance from the trigger in px. |
-| `collisionPadding` | `number \| Partial<Record<Side, number>>` | `0` | Space to keep from the viewport edges. |
+| `collisionPadding` | `number \| Partial<Record<Side, number>>` | `8` | Space to keep from the viewport edges. |
 | `container` | `HTMLElement \| null` | nearest `PortalContainerProvider`, then `document.body` | Element to portal into. |
 | `onOpenAutoFocus` | `(event: Event) => void` | | `preventDefault()` to keep focus on the trigger. |
 | `onCloseAutoFocus` | `(event: Event) => void` | | `preventDefault()` to stop focus returning to the trigger. |

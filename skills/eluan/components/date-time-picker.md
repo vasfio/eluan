@@ -125,7 +125,7 @@ No size prop. The trigger is a default-size Button (`--size-lg` tall) and always
 - The popover stays open after a date pick; it closes on Escape or a click outside.
 - The calendar always opens on the current month, even when the value is in another month. <!-- REVIEW: source oddity, not in the fix plan; datetime-picker.tsx passes no defaultMonth, so Calendar falls back to today. -->
 - Responsive: the trigger fills its container; the popover matches the trigger's width (never narrower than the calendar), so a wider trigger stretches the grid.
-- Overflow and truncation: the trigger text doesn't wrap. Leave room for the full date and time.
+- Overflow and truncation: the trigger text doesn't wrap. Leave room for the full date and time. The popover keeps 8px from the viewport edges and, where the viewport is too short for the calendar and time fields, stops at the edge and scrolls (see [Popover](./popover.md)).
 - Motion: none of its own. Don't add any.
 
 ## 12. API

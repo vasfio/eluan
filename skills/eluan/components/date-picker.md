@@ -138,7 +138,7 @@ No size prop. The trigger is a default-size Button (`--size-lg` tall) and always
 - Picking a range: the first click selects a one-day range; the next click before or after it extends the range.
 - Opening month: DateRangePicker opens on the month of `value.from`. DatePicker always opens on the current month, even when its value is in another month. <!-- REVIEW: source oddity, not in the fix plan; DatePicker passes no defaultMonth, so Calendar falls back to today. -->
 - Clearing: clicking the selected date again clears it. DatePicker then calls `onValueChange(undefined)` and closes.
-- Overflow and truncation: the trigger text doesn't wrap. Give a range picker room for both dates.
+- Overflow and truncation: the trigger text doesn't wrap. Give a range picker room for both dates. The popover keeps 8px from the viewport edges and, where the viewport is too short for the calendar, stops at the edge and scrolls (see [Popover](./popover.md)).
 - Motion: none of its own. Don't add any.
 
 ## 12. API

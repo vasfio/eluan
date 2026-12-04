@@ -1,3 +1,4 @@
+import * as stylex from "@stylexjs/stylex";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
@@ -33,4 +34,31 @@ describe("Popover", () => {
     await userEvent.click(screen.getByText("Open"));
     expect(screen.queryByText("Popover content")).not.toBeInTheDocument();
   });
+});
+
+// StyleX is atomic: an element carries a declaration exactly when it carries
+// that declaration's class.
+const probe = stylex.create({
+  fit: {
+    maxHeight: "var(--radix-popover-content-available-height)",
+    overflowY: "auto",
+  },
+});
+const fitClasses = (stylex.props(probe.fit).className ?? "").split(" ").filter(Boolean);
+
+describe("Popover viewport fit", () => {
+  it.each(["default", "calendar", "calendarSingle", "matchTrigger"] as const)(
+    "caps the %s layout at the available height and scrolls past it",
+    (layout) => {
+      render(
+        <Popover open>
+          <PopoverTrigger>Open</PopoverTrigger>
+          <PopoverContent layout={layout}>Popover content</PopoverContent>
+        </Popover>
+      );
+      const content = screen.getByText("Popover content");
+      expect(fitClasses).toHaveLength(2);
+      for (const cls of fitClasses) expect(content).toHaveClass(cls);
+    }
+  );
 });

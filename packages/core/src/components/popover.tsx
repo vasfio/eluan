@@ -29,7 +29,11 @@ const styles = stylex.create({
     borderWidth: 1,
     boxShadow: "var(--elevation-3)",
     color: "var(--interactive-fg)",
+    // Never taller than the room Radix measured between the trigger and the
+    // viewport edge (collision padding already taken off); scroll beyond it.
+    maxHeight: "var(--radix-popover-content-available-height)",
     outlineStyle: "none",
+    overflowY: "auto",
     padding: "var(--spacing-md)",
     width: "18rem",
     zIndex: 50,
@@ -51,10 +55,12 @@ const styles = stylex.create({
   },
 })
 
+// `collisionPadding` is a number of pixels because Radix measures in them. 8
+// is the default HoverCard uses too.
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   PopoverContentProps
->(({ align = "center", container, layout = "default", sideOffset = 4, ...props }, ref) => {
+>(({ align = "center", collisionPadding = 8, container, layout = "default", sideOffset = 4, ...props }, ref) => {
   const portalContainer = usePortalContainer()
   return (
     <PopoverPrimitive.Portal container={container ?? portalContainer}>
@@ -62,6 +68,7 @@ const PopoverContent = React.forwardRef<
         ref={ref}
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         {...props}
         {...stylex.props(
           styles.content,
