@@ -1,5 +1,12 @@
 # @eluan/theme-generator
 
+## 0.5.2
+
+### Patch Changes
+
+- 54e2bc4: `minContrast` and `neutralTintRatio` are optional in `generateTheme`, defaulting to 4.5 and 0.04 (the CLI's defaults, now exported as `DEFAULT_MIN_CONTRAST` and `DEFAULT_NEUTRAL_TINT_RATIO`). Leaving `minContrast` out used to fail every contrast check silently and turn all checked text black or white. A config that omits them gives the same theme and input hash as one that passes the defaults. A `minContrast` outside 1 to 21, or not a finite number, now throws.
+- 3cb8d7e: The README and the `css.theme` type docs say that `css.theme` must be applied at the root element: nested, only the ramp-built greys follow it, and `--container-*` and `--interactive-*` keep the root theme's values. The README also notes that `createThemeTokens` is the same object as `createThemeOptions.tokens`.
+
 ## 0.5.1
 
 ### Patch Changes

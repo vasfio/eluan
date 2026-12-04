@@ -1,5 +1,18 @@
 # @eluan/core
 
+## 0.7.2
+
+### Patch Changes
+
+- 19b9c6d: `eluan check` no longer reports custom properties set to raw colours inside a `[data-theme-custom="…"]` rule, so a generated theme shipped as a static stylesheet yields no findings. Every selector in the rule's list has to name `[data-theme-custom`; `@media` and `@layer` around it, and nested `&[…]` rules inside it, are followed. Normal properties with a raw colour in that block, and custom properties with a raw colour in any other rule, are still reported.
+- 8e7a770: `CommandSearch` now behaves like `SearchInput`. It dropped `onValueChange`, so a controlled `value` made the field read-only, and `onSearch`, `onClear`, `loading`, `showClearButton`, `searchOnEnter` and `debounceMs` did nothing. It now shares SearchInput's implementation: controlled and uncontrolled use both work, Enter runs `onSearch`, Escape clears. The ⌘ hint shows while the field is empty; once it has a value the clear button (or the spinner while `loading`) takes its place.
+- 963119a: Prop docs match what the components do. `Typography`'s `size` reads the `--font-size-*` aliases, which are the same in every density; it no longer claims to follow `data-spacing`. `Button`'s `shape` has no visible effect, since every button is already a capsule; it stays for compatibility.
+- 6e1725b: DropdownMenuCheckboxItem and DropdownMenuRadioItem keep a `--spacing-sm` gap between the label and the checkbox or radio indicator, the same gap a plain item puts between its icon, label and shortcut. A long label at the menu's minimum width no longer touches the indicator.
+- dc20606: Pagination no longer points its hover text colour at `--interactive-fg-hover`, a token that doesn't exist. Hovered page links keep `--interactive-fg`.
+- c44b359: PopoverContent keeps 8px from the viewport edges by default (`collisionPadding={8}`, as HoverCard already does) and is never taller than the room Radix measures between the trigger and the viewport edge, scrolling past it. DatePicker, DateRangePicker and DateTimePicker popovers no longer sit flush against or run past the edge of the viewport.
+- 5a9da7e: RichText creates its TipTap editor after mount (`immediatelyRender: false`), so it no longer logs TipTap's SSR warning under server rendering. Until the editor exists the toolbar renders with every button disabled and the editing area keeps its `minHeight`, so nothing shifts when it arrives. RichTextToolbar also renders, disabled, while its `editor` is `null`.
+- 75e8ee4: SheetContent stacks its children in a column instead of grid rows that shared the panel height. In a left or right sheet the header and body sit at the top and SheetFooter is pinned to the bottom, and a panel taller than the viewport scrolls. Top and bottom sheets stay as tall as their content.
+
 ## 0.7.1
 
 ### Patch Changes
