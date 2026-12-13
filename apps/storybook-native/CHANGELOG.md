@@ -1,5 +1,13 @@
 # @eluan/storybook-native
 
+## 1.0.7
+
+### Patch Changes
+
+- Updated dependencies [22a316e]
+  - @eluan/tokens@0.7.0
+  - @eluan/native@0.1.0
+
 ## 1.0.6
 
 ### Patch Changes
