@@ -43,7 +43,7 @@ Quick, quiet, physical. Eluan's look already says what things are made of, and m
 
 `--ease-bubble` is a damped spring (damping ratio 0.6: about 9% overshoot, one visible rebound) drawn with `linear()`; browsers without `linear()` get the `cubic-bezier` fallback, a single smaller overshoot. The `linear()` points are generated from the spring equation; see the comment in `motion.css`. Under reduced motion and `data-motion="none"` the bubble durations and stretch go to 0 and the mark scale to 1.
 
-Nothing eases in. Spinners and progress use `linear`.
+Nothing eases in. Spinners turn on `linear`.
 
 ## Recipes
 
@@ -96,11 +96,11 @@ Nothing eases in. Spinners and progress use `linear`.
 | --- | --- |
 | state | Input and variants, Textarea, Select trigger, nav items, Table rows, Breadcrumb, links, Badge |
 | press | Button, Toggle, ToggleGroup, Pagination, Stepper buttons, clickable Card, NumberInput steppers |
-| slide | Progress, chevrons, Drawer and NavigationDrawer collapse (width) |
+| slide | Progress, Video's progress fill, chevrons, Drawer and NavigationDrawer collapse (width) |
 | bubble | Switch, SegmentedControl, Tabs, Checkbox tick, RadioGroup dot |
 | pop | DropdownMenu, Select, Popover, ActionPopover, MultiSelect, DatePicker, DateTimePicker, Menubar, NavigationMenu, HoverCard |
 | tip | Tooltip |
-| rise | Dialog, AlertDialog |
+| rise | Dialog |
 | sheet | Sheet, NavigationDrawer on small screens |
 | collapse | Accordion, Collapsible, TreeView |
 | swap | CodeBlock copy, PasswordInput reveal |

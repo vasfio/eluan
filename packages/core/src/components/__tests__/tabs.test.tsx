@@ -214,4 +214,54 @@ describe("Tabs", () => {
       expect(indicator()!.className).not.toBe(animatedClass);
     });
   });
+
+  describe("asChild", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    const AsChildTabs = ({ listRef }: { listRef?: React.Ref<HTMLDivElement> }) => (
+      <Tabs defaultValue="a">
+        <TabsList asChild ref={listRef}>
+          <nav data-testid="custom-list">
+            <TabsTrigger value="a">A</TabsTrigger>
+            <TabsTrigger value="b">B</TabsTrigger>
+          </nav>
+        </TabsList>
+        <TabsContent value="a">A content</TabsContent>
+        <TabsContent value="b">B content</TabsContent>
+      </Tabs>
+    );
+
+    it("renders the consumer's element as the tablist without throwing", async () => {
+      const listRef = React.createRef<HTMLDivElement>();
+      render(<AsChildTabs listRef={listRef} />);
+      const list = screen.getByRole("tablist");
+      expect(list.tagName).toBe("NAV");
+      expect(list).toBe(screen.getByTestId("custom-list"));
+      expect(listRef.current).toBe(list);
+      expect(screen.getAllByRole("tab")).toHaveLength(2);
+      screen.getAllByRole("tab").forEach((tab) => expect(list).toContainElement(tab));
+
+      await userEvent.click(screen.getByRole("tab", { name: "B" }));
+      expect(screen.getByText("B content")).toBeVisible();
+    });
+
+    it("draws the indicator inside the consumer's element and moves it", async () => {
+      stubTabLayout();
+      render(<AsChildTabs />);
+      const list = screen.getByRole("tablist");
+      const indicator = list.querySelector<HTMLElement>(":scope > [data-tabs-indicator]");
+      expect(indicator).not.toBeNull();
+      expect(indicator!.style.left).toBe("0px");
+
+      await userEvent.click(screen.getByRole("tab", { name: "B" }));
+      await waitFor(() =>
+        expect(
+          list.querySelector<HTMLElement>("[data-tabs-indicator]")!.style.left
+        ).toBe("100px")
+      );
+    });
+  });
 });

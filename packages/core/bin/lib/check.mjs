@@ -9,7 +9,9 @@
 // list covers that.
 //
 // A finding is skipped when its line, or the line above, carries a comment
-// with `eluan-ignore:` and a reason.
+// with `eluan-ignore:` and a reason. A motion finding on a value that runs
+// over several lines is also skipped by an ignore on (or above) the line its
+// property starts on.
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -189,8 +191,217 @@ function curveAdvice(name, args) {
   return `Eluan has no stepped curve. ${CURVE_ADVICE}`;
 }
 
+// Where a script's text is code, a string or a template literal, so the
+// motion rules can tell a CSS declaration from a JS expression.
+const CODE = 0;
+const QUOTED = 1;
+const TEMPLATE = 2;
+const REGEX = 3;
+// A `/` after one of these (or at the start) begins a regex literal, not a
+// division. `<` and `}` are left out: in JSX they precede `/>` and `</tag>`.
+const REGEX_AFTER = new Set(["", "(", ",", "=", ":", "[", "!", "&", "|", "?", "{", ";", "+", "-", "*", "%", "~", "^"]);
+const REGEX_AFTER_WORD = /\b(?:return|typeof|case|do|else|in|of|void|yield|await|delete|new|throw)$/;
+
+/**
+ * A script's text with its comments blanked (newlines kept, so indexes and
+ * line numbers still match the original) and, for each index, whether it is
+ * code, a quoted string, a template literal's text or a regex literal.
+ * Quoted strings and regex literals stop at a line end, so a stray quote in
+ * JSX text can't swallow the rest of the file.
+ */
+function scanScript(text) {
+  const out = text.split("");
+  const ctx = new Uint8Array(text.length);
+  // Each open template literal's `${` depth: a `}` at depth 0 returns to it.
+  const templates = [];
+  let braces = 0;
+  let mode = CODE;
+  let quote = "";
+  let lastSignificant = "";
+  const blank = (from, to) => {
+    for (let k = from; k < to; k++) if (out[k] !== "\n") out[k] = " ";
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (mode === QUOTED || mode === REGEX) {
+      ctx[i] = mode;
+      if (ch === "\\") {
+        ctx[i + 1] = mode;
+        i++;
+      } else if (ch === "\n") mode = CODE;
+      else if (mode === QUOTED && ch === quote) mode = CODE;
+      else if (mode === REGEX && ch === "[") {
+        for (i++; i < text.length && text[i] !== "]" && text[i] !== "\n"; i++) {
+          ctx[i] = REGEX;
+          if (text[i] === "\\") ctx[++i] = REGEX;
+        }
+        ctx[i] = REGEX;
+      } else if (mode === REGEX && ch === "/") mode = CODE;
+      if (mode === CODE) lastSignificant = "a";
+      continue;
+    }
+    if (mode === TEMPLATE) {
+      ctx[i] = TEMPLATE;
+      if (ch === "\\") {
+        ctx[i + 1] = TEMPLATE;
+        i++;
+      } else if (ch === "`") {
+        mode = CODE;
+        lastSignificant = "a";
+      } else if (ch === "$" && text[i + 1] === "{") {
+        ctx[i + 1] = TEMPLATE;
+        i++;
+        templates.push(braces);
+        braces = 0;
+        mode = CODE;
+        lastSignificant = "{";
+      }
+      continue;
+    }
+    // Code.
+    if (ch === "/" && text[i + 1] === "/") {
+      const end = text.indexOf("\n", i);
+      const stop = end === -1 ? text.length : end;
+      blank(i, stop);
+      i = stop - 1;
+      continue;
+    }
+    if (ch === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      const stop = end === -1 ? text.length : end + 2;
+      blank(i, stop);
+      i = stop - 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      mode = QUOTED;
+      quote = ch;
+      ctx[i] = QUOTED;
+      continue;
+    }
+    if (ch === "`") {
+      mode = TEMPLATE;
+      ctx[i] = TEMPLATE;
+      continue;
+    }
+    if (ch === "/") {
+      const before = text.slice(Math.max(0, i - 12), i).trimEnd();
+      if (REGEX_AFTER.has(lastSignificant) || REGEX_AFTER_WORD.test(before)) {
+        mode = REGEX;
+        ctx[i] = REGEX;
+        continue;
+      }
+    }
+    if (ch === "{") braces++;
+    else if (ch === "}") {
+      if (braces === 0 && templates.length > 0) {
+        braces = templates.pop();
+        mode = TEMPLATE;
+        ctx[i] = TEMPLATE;
+        continue;
+      }
+      braces--;
+    }
+    if (!/\s/.test(ch)) lastSignificant = /[\w$]/.test(ch) ? "a" : ch;
+  }
+  return { code: out.join(""), ctx };
+}
+
+/** The end of the bracket that opens at `open` (one past it), counting only code. */
+function closeBracket(code, ctx, open) {
+  const pairs = { "{": "}", "(": ")", "[": "]", "<": ">" };
+  const opener = code[open];
+  const closer = pairs[opener];
+  let depth = 0;
+  for (let i = open; i < code.length; i++) {
+    if (ctx && ctx[i] !== CODE) continue;
+    if (code[i] === opener) depth++;
+    else if (code[i] === closer && --depth === 0) return i + 1;
+  }
+  return code.length;
+}
+
+/**
+ * The spans of a script's `interface` bodies and `type` aliases: a key
+ * there (`transition: "all" | "colors"`) is a type, not a style.
+ */
+function typeRanges(code, ctx) {
+  const ranges = [];
+  const re = /\b(interface|type)\s+[A-Za-z_$][\w$]*\s*/g;
+  for (const match of code.matchAll(re)) {
+    if (ctx[match.index] !== CODE) continue;
+    if (match.index > 0 && /[\w$.]/.test(code[match.index - 1])) continue;
+    let i = match.index + match[0].length;
+    if (code[i] === "<") i = closeBracket(code, ctx, i);
+    if (match[1] === "interface") {
+      const open = code.indexOf("{", i);
+      if (open === -1) continue;
+      ranges.push([match.index, closeBracket(code, ctx, open)]);
+      continue;
+    }
+    while (/\s/.test(code[i] ?? "")) i++;
+    if (code[i] !== "=" || code[i + 1] === "=") continue;
+    let depth = 0;
+    let j = i + 1;
+    for (; j < code.length; j++) {
+      if (ctx[j] !== CODE) continue;
+      const c = code[j];
+      if (c === "{" || c === "(" || c === "[") depth++;
+      else if (c === "}" || c === ")" || c === "]") {
+        if (--depth < 0) break;
+      } else if (depth === 0 && c === ";") break;
+      else if (depth === 0 && c === "\n") {
+        const before = code.slice(i + 1, j).trimEnd();
+        const after = code.slice(j).trimStart();
+        // The alias goes on when its line ends mid-type (`=`, `|`, `=>`, an
+        // open `<` …) or the next line continues it (`| B`, `> `).
+        if (before === "" || /(?:=>|[=|&,(<{?:])$/.test(before) || /^(?:[|&?:]|>(?!=))/.test(after)) continue;
+        break;
+      }
+    }
+    ranges.push([match.index, j]);
+  }
+  return ranges;
+}
+
+/**
+ * The spans of `@media (prefers-reduced-motion: reduce)` blocks, in a
+ * stylesheet or in CSS or StyleX keys inside a script. Durations there are
+ * the reduced-motion reset, not motion.
+ */
+function reducedMotionRanges(code) {
+  const ranges = [];
+  const re = /@media\b([^{};\n]*)\{/g;
+  for (const match of code.matchAll(re)) {
+    if (!/prefers-reduced-motion\s*:\s*reduce/.test(match[1]) || /\bnot\b/.test(match[1])) continue;
+    const open = match.index + match[0].length - 1;
+    ranges.push([match.index, closeBracket(code, null, open)]);
+  }
+  return ranges;
+}
+
+const inRanges = (ranges, index) => ranges.some(([from, to]) => index >= from && index < to);
+
+/** `text` with every `var( … )` (nested parentheses and all) replaced by a space. */
+function stripVars(text) {
+  let out = "";
+  let i = 0;
+  for (const match of text.matchAll(/\bvar\(/g)) {
+    if (match.index < i) continue;
+    out += text.slice(i, match.index) + " ";
+    let depth = 0;
+    let j = match.index + 3;
+    for (; j < text.length; j++) {
+      if (text[j] === "(") depth++;
+      else if (text[j] === ")" && --depth === 0) break;
+    }
+    i = j + 1;
+  }
+  return out + text.slice(i);
+}
+
 /** The value after a property's colon: its string literals, or the plain text up to the end of the declaration. */
-function motionValues(text, from, css) {
+function motionValues(text, from, css, context) {
   let i = from;
   while (i < text.length && (text[i] === " " || text[i] === "\t")) i++;
   const readString = (at) => {
@@ -200,7 +411,12 @@ function motionValues(text, from, css) {
     return { index: at, value: text.slice(at + 1, j), end: j + 1 };
   };
   const ch = text[i];
-  if (!css && (ch === '"' || ch === "'" || ch === "`")) return [readString(i)];
+  if (!css && (ch === '"' || ch === "'" || ch === "`")) {
+    const string = readString(i);
+    // `"all" | "colors"`: a union type, not a value.
+    if (/^\s*\|/.test(text.slice(string.end, string.end + 40))) return [];
+    return [string];
+  }
   if (!css && ch === "{") {
     // A StyleX condition object: { default: "150ms", ":hover": "200ms" }
     const found = [];
@@ -216,6 +432,9 @@ function motionValues(text, from, css) {
     }
     return found;
   }
+  // A JS expression (`transition: isOpen`), or JSX text that reads like CSS:
+  // only a stylesheet, or CSS text inside a string, has bare values.
+  if (!css && context === CODE) return [];
   // CSS, or CSS text inside a template literal: up to the end of the declaration.
   const end = text.slice(i).search(css ? /[;{}]/ : /[;{}\n`"']/);
   return [{ index: i, value: text.slice(i, end === -1 ? text.length : i + end) }];
@@ -226,35 +445,41 @@ function motionValues(text, from, css) {
  * `transition: all`. Token values (`var(--duration-*)` …), `0s`, `ease` and
  * `linear` pass.
  */
-function motionFindings(text, file, css, add) {
+function motionFindings(text, file, css, add, ctx = null) {
   if (TOKEN_FILE.test(file)) return;
+  const reduced = reducedMotionRanges(text);
+  const types = ctx ? typeRanges(text, ctx) : [];
   for (const match of text.matchAll(MOTION_PROP)) {
+    if (inRanges(reduced, match.index) || inRanges(types, match.index)) continue;
+    const colon = match.index + match[0].length - 1;
+    const context = ctx ? ctx[colon] : CODE;
+    // A key inside a regex literal is no declaration.
+    if (context === REGEX) continue;
     const base = match[1];
     const suffix = (match[2] ?? "").replace(/^-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase()).toLowerCase();
     const prop = `${base}${match[2] ?? ""}`;
-    for (const { index, value } of motionValues(text, match.index + match[0].length, css)) {
-      let bare = value.replace(/\$\{[^}]*\}/g, " ");
-      for (let prev = ""; prev !== bare; ) {
-        prev = bare;
-        bare = bare.replace(/var\([^()]*\)/g, " ");
-      }
+    for (const { index, value } of motionValues(text, match.index + match[0].length, css, context)) {
+      // An ignore on the property's own line covers a value that wraps.
+      const flag = (rule, message) => add(index, rule, message, match.index);
+      const bare = stripVars(value.replace(/\$\{[^}]*\}/g, " "));
       const shown = value.replace(/\s+/g, " ").trim();
       if (base === "transition" && (suffix === "" || suffix === "property")) {
         if (bare.split(",").some((part) => part.trim().split(/\s+/)[0] === "all")) {
-          add(index, "no-transition-all", `${prop}: ${shown} animates every property, layout included. Name what moves: opacity, scale or translate, and the colours.`);
+          flag("no-transition-all", `${prop}: ${shown} animates every property, layout included. Name what moves: opacity, scale or translate, and the colours.`);
         }
       }
       if (suffix === "property") continue;
       for (const duration of bare.matchAll(DURATION)) {
         const ms = parseFloat(duration[1]) * (duration[2] === "s" ? 1000 : 1);
-        if (ms === 0) continue;
-        add(index, "raw-motion", `${prop}: ${shown} has a literal duration (${duration[0]}). ${durationAdvice(ms, base, suffix)}`);
+        // 0, and the 0.01ms of a reduced-motion reset, is no animation.
+        if (ms <= 1) continue;
+        flag("raw-motion", `${prop}: ${shown} has a literal duration (${duration[0]}). ${durationAdvice(ms, base, suffix)}`);
         break;
       }
       const fn = bare.match(CURVE_FN);
       const keyword = bare.match(CURVE_KEYWORD);
-      if (fn) add(index, "raw-motion", `${prop}: ${shown} has a literal curve (${fn[1]}()). ${curveAdvice(fn[1], fn[2])}`);
-      else if (keyword) add(index, "raw-motion", `${prop}: ${shown} has a literal curve (${keyword[1]}). ${curveAdvice(keyword[1], "")}`);
+      if (fn) flag("raw-motion", `${prop}: ${shown} has a literal curve (${fn[1]}()). ${curveAdvice(fn[1], fn[2])}`);
+      else if (keyword) flag("raw-motion", `${prop}: ${shown} has a literal curve (${keyword[1]}). ${curveAdvice(keyword[1], "")}`);
     }
   }
 }
@@ -314,7 +539,10 @@ function checkScript(text, options, add, file) {
   }
 
   tokenFindings(text, add);
-  motionFindings(text, file, false, add);
+  // Comments are blanked for the motion rules (an ignore is still read from
+  // the original lines), and each index knows whether it is code or a string.
+  const { code, ctx } = scanScript(text);
+  motionFindings(code, file, false, add, ctx);
 }
 
 /** Splits a selector list on its top-level commas. */
@@ -427,9 +655,11 @@ export function checkSource(file, text, options = {}) {
   const findings = [];
   const lines = text.split("\n");
   const seen = new Set();
-  const add = (index, rule, message) => {
+  const ignoredAt = (line) => [lines[line - 1], lines[line - 2]].some((l) => l && /eluan-ignore:\s*\S/.test(l));
+  // `anchor`: where the finding's property starts, when that is an earlier line.
+  const add = (index, rule, message, anchor = index) => {
     const line = lineOf(text, index);
-    const ignored = [lines[line - 1], lines[line - 2]].some((l) => l && /eluan-ignore:\s*\S/.test(l));
+    const ignored = ignoredAt(line) || ignoredAt(lineOf(text, anchor));
     const key = `${line}:${rule}:${message}`;
     if (ignored || seen.has(key)) return;
     seen.add(key);

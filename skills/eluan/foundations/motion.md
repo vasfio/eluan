@@ -16,10 +16,10 @@ Components bring their own motion. Don't animate them again:
 | SegmentedControl, Tabs | the selected pill bubbles: it stretches towards the new choice, leading edge first, and lands on a small spring. A resize puts it in place without animating |
 | Switch | the thumb lands on a small spring, and stretches `--motion-bubble-stretch` towards its far side while pressed |
 | RadioGroup, Checkbox | the dot or tick springs in from `--motion-bubble-mark-scale` and leaves with a quick fade |
-| Progress | the fill slides to its new value |
+| Progress, Video's progress bar | the fill slides to its new value |
 | DropdownMenu, Select, Popover, ActionPopover, MultiSelect, date pickers, Menubar, NavigationMenu, HoverCard | pop from the trigger: grow from `--motion-pop-scale`, travel `--motion-shift`, fade; leave faster |
 | Tooltip | waits 400ms for the first tip, then moves between triggers at once for 300ms (`skipDelayDuration`) |
-| Dialog, AlertDialog | rise from the centre while the scrim fades |
+| Dialog | rises from the centre while the scrim fades |
 | Sheet, NavigationDrawer on phones | slide in from an edge |
 | Drawer, NavigationDrawer on desktop | open and close by width, so the content beside them reflows |
 | Accordion, Collapsible, TreeView | open in place; the text fades with the height |

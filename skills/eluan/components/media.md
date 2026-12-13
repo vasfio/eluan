@@ -156,7 +156,7 @@ Media has no size prop. Image and Video fill their container's width; height com
 
 - Responsive: both fill their container's width. Ratio presets keep their shape at any width; `auto` follows the image.
 - Overflow and truncation: presets crop the image's edges (`object-fit: cover`). There's no setting for `contain`; use `ratio="auto"` instead.
-- Motion: Image's loading spinner turns every 0.8s and keeps turning, slower, under reduced motion. Video's controls fade in and out over 150ms and their buttons press in when pushed; the progress fill follows playback with no transition. Don't add your own.
+- Motion: Image's loading spinner turns every 0.8s and keeps turning, slower, under reduced motion. Video's controls fade in and out over 150ms and their buttons press in when pushed; the progress fill glides between playback updates (the same slide as Progress). Don't add your own.
 - Fullscreen: the fullscreen button toggles the browser's fullscreen mode on the `<video>` element.
 - Native attributes pass through: `loading="lazy"`, `srcSet` and `sizes` on Image; `autoPlay`, `muted`, `loop`, `playsInline` and `preload` on Video.
 

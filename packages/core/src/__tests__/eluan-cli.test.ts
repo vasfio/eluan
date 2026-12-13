@@ -233,6 +233,151 @@ describe("eluan check", () => {
     expect(rules("src/motion.css", css)).toEqual(["raw-motion", "raw-motion"])
   })
 
+  it("doesn't read comments in a script as motion", () => {
+    const screen = `
+      // transition: all 0.3s ease-in-out
+      /**
+       * Fades in, like animation: fade 200ms ease-in.
+       *   transition-duration: 150ms
+       */
+      const url = "https://example.com" // animation-duration: 2s
+      const re = /\\/\\/ transition: all 1s/
+      export const Panel = () => <div style={{ transition: "opacity var(--duration-sm) var(--ease-out)" }} />`
+    expect(rules("panel.tsx", screen)).toEqual([])
+    // A comment is blanked, but a string that looks like one is not.
+    const real = `
+      const css = "transition: all 1s // not a comment"
+      const Glow = styled.div\`
+        /* a comment in CSS text */
+        animation: glow 400ms linear infinite; // ${"$"}{note}
+      \``
+    expect(rules("glow.tsx", real)).toEqual(["no-transition-all", "raw-motion", "raw-motion"])
+  })
+
+  it("keeps eluan-ignore working once comments are blanked", () => {
+    const screen = `
+      const styles = stylex.create({
+        // eluan-ignore: matches the vendor's widget
+        fade: { transitionDuration: "300ms" },
+        slide: { transitionDuration: "300ms" }, // eluan-ignore: same widget
+
+        glow: { animationDuration: "2s" },
+      })`
+    expect(checkSource("panel.tsx", screen).map((finding: Finding) => finding.line)).toEqual([7])
+  })
+
+  it("doesn't read TypeScript types as motion values", () => {
+    const screen = `
+      type Props = { transition: "all" | "colors"; animation: "ease-in" | "pop" }
+      type Easing =
+        | { animation: "ease-in-out" }
+        | { animation: "ease-out" }
+      export interface Options {
+        transition: "all"
+        animation: "ease-in"
+      }
+      function Box({ transition }: { transition: "all" | "none" }) { return null }
+      const styles = stylex.create({ box: { transition: "all var(--duration-sm) var(--ease-out)" } })`
+    expect(checkSource("box.tsx", screen).map((finding: Finding) => [finding.line, finding.rule])).toEqual([
+      [11, "no-transition-all"],
+    ])
+    // A type alias that ends in a generic's `>` ends at its line.
+    const story = `
+      type Story = StoryObj<typeof meta>
+
+      const Link = () => <a style={{ transitionDuration: "150ms" }} />`
+    expect(rules("link.stories.tsx", story)).toEqual(["raw-motion"])
+  })
+
+  it("leaves the reduced-motion reset and sub-millisecond durations alone", () => {
+    const css = `
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          transition: all 200ms ease-in;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .fade { transition: opacity 300ms ease-in-out; }
+      }
+      .snap { transition-duration: 1ms; }`
+    expect(checkSource("app.css", css).map((finding: Finding) => [finding.line, finding.rule])).toEqual([
+      [11, "raw-motion"],
+      [11, "raw-motion"],
+    ])
+    const screen = `
+      const styles = stylex.create({
+        fade: { transitionDuration: { default: "var(--duration-sm)", "@media (prefers-reduced-motion: reduce)": "0.01ms" } },
+      })
+      const Reset = createGlobalStyle\`
+        @media (prefers-reduced-motion: reduce) {
+          * { animation-duration: 0.01ms !important; transition: none 200ms !important; }
+        }
+      \``
+    expect(rules("reset.tsx", screen)).toEqual([])
+  })
+
+  it("honours an eluan-ignore on the line a multi-line value starts", () => {
+    const css = `
+      .fade {
+        /* eluan-ignore: the vendor's carousel needs this exact timing */
+        transition:
+          opacity 300ms ease-in-out,
+          transform 300ms ease-in-out;
+      }
+      .slide {
+        transition:
+          transform 300ms ease-in-out;
+      }`
+    // A stylesheet's finding is reported on the property's line.
+    expect(checkSource("app.css", css).map((finding: Finding) => [finding.line, finding.rule])).toEqual([
+      [9, "raw-motion"],
+      [9, "raw-motion"],
+    ])
+    const screen = `
+      const styles = stylex.create({
+        fade: {
+          // eluan-ignore: the vendor's carousel
+          transitionTimingFunction: {
+            ":hover": "var(--ease-out)",
+            default: "ease-in-out",
+          },
+        },
+        slide: {
+          transitionTimingFunction: {
+            ":hover": "var(--ease-out)",
+            default: "ease-in-out",
+          },
+        },
+      })`
+    // A script's finding is reported on the value's line (13), and the
+    // ignore above \`fade\`'s property covers its value two lines down.
+    expect(checkSource("panel.tsx", screen).map((finding: Finding) => finding.line)).toEqual([13])
+  })
+
+  it("ignores motion-looking keys that are JS expressions or JSX text", () => {
+    const screen = `
+      export const Panel = ({ isOpen }) => (
+        <div className={cx({ transition: isOpen, animation: all })}>
+          <p>The transition: 200ms ease-out</p>
+          <p>Animation: all 2s</p>
+        </div>
+      )`
+    expect(rules("panel.tsx", screen)).toEqual([])
+  })
+
+  it("reads past a var() fallback with nested parentheses", () => {
+    const css = `
+      .slow { transition-duration: var(--d, calc(1s * 2)); }
+      .fade { transition: opacity var(--d, calc(1s * 2)) var(--ease-out), scale 300ms ease-in; }`
+    expect(checkSource("app.css", css).map((finding: Finding) => [finding.line, finding.rule])).toEqual([
+      [3, "raw-motion"],
+      [3, "raw-motion"],
+    ])
+  })
+
   it("skips a finding that carries an eluan-ignore reason", () => {
     const css = `
       /* eluan-ignore: the map tile server needs a pixel size */

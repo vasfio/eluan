@@ -170,7 +170,11 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
         {showControls && (
           <div {...stylex.props(styles.controls, motion.state, controlsVisible && styles.controlsVisible)}>
             <div {...stylex.props(styles.progressTrack)}>
-              <div {...stylex.props(styles.progressFill)} style={{ width: `${progress}%` }} />
+              <div
+                data-media-progress=""
+                {...stylex.props(styles.progressFill, motion.slide)}
+                style={{ transform: `translateX(-${100 - progress}%)` }}
+              />
             </div>
             <div {...stylex.props(styles.controlRow)}>
               <button
@@ -218,7 +222,9 @@ Video.displayName = "Video"
 // Motion: the image loading indicator is a spinner (motion.spin). The video
 // controls fade in and out with motion.state; their buttons press
 // (motion.press) and their hover is gated to fine pointers. The progress fill
-// follows playback with no transition: it updates several times a second.
+// is placed by a translate, as Progress's is, and glides between
+// `timeupdate`s with motion.slide (--motion-slide-duration, --ease-in-out;
+// instant under reduced motion) instead of stepping.
 const styles = stylex.create({
   frame: {
     overflow: "hidden",
@@ -307,6 +313,7 @@ const styles = stylex.create({
   progressFill: {
     backgroundColor: "var(--container-fg-inverse)",
     height: "100%",
+    width: "100%",
   },
   controlRow: {
     alignItems: "center",

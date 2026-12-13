@@ -123,17 +123,13 @@ const styles = stylex.create({
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ children, ...props }, ref) => {
+>(({ asChild, children, ...props }, ref) => {
   const listRef = React.useRef<HTMLDivElement>(null)
   const composedRef = React.useMemo(() => composeRefs(ref, listRef), [ref])
   const slider = useSlidingIndicator(listRef)
 
-  return (
-    <TabsPrimitive.List
-      ref={composedRef}
-      {...props}
-      {...stylex.props(styles.list)}
-    >
+  const renderContents = (inner: React.ReactNode) => (
+    <>
       {slider && (
         <span
           aria-hidden="true"
@@ -143,8 +139,36 @@ const TabsList = React.forwardRef<
         />
       )}
       <TabsIndicatorContext.Provider value={slider !== null}>
-        {children}
+        {inner}
       </TabsIndicatorContext.Provider>
+    </>
+  )
+
+  // With `asChild`, Radix's Slot needs exactly one element child: the
+  // consumer's element stays the list (it gets the ref, the role and the
+  // track's styles, `position: relative` included, so it holds the
+  // indicator), and the indicator and the Provider go inside it.
+  if (asChild && React.isValidElement<{ children?: React.ReactNode }>(children)) {
+    return (
+      <TabsPrimitive.List
+        ref={composedRef}
+        asChild
+        {...props}
+        {...stylex.props(styles.list)}
+      >
+        {React.cloneElement(children, undefined, renderContents(children.props.children))}
+      </TabsPrimitive.List>
+    )
+  }
+
+  return (
+    <TabsPrimitive.List
+      ref={composedRef}
+      asChild={asChild}
+      {...props}
+      {...stylex.props(styles.list)}
+    >
+      {renderContents(children)}
     </TabsPrimitive.List>
   )
 })

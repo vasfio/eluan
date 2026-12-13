@@ -261,9 +261,9 @@ export const motion = stylex.create({
   },
 
   /**
-   * A fill, chevron or indicator moving into place (Progress, chevrons): `state`, plus
-   * `transform` and `translate` over `--motion-slide-duration` (md, instant
-   * under reduced motion), `--ease-in-out`. The component sets the transform;
+   * A fill, chevron or indicator moving into place (Progress, Video's progress
+   * fill, chevrons): `state`, plus `transform` and `translate` over
+   * `--motion-slide-duration` (md, instant under reduced motion), `--ease-in-out`. The component sets the transform;
    * this only times it. Includes `state`: don't add both.
    */
   slide: {
