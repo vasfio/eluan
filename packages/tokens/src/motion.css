@@ -93,10 +93,10 @@
     --motion-swap-blur: 0px;
     --motion-spin-duration: 1.6s;
     --motion-slide-duration: 0ms;
-  --motion-bubble-lead-duration: 0ms;
-  --motion-bubble-trail-duration: 0ms;
-  --motion-bubble-stretch: 0px;
-  --motion-bubble-mark-scale: 1;
+    --motion-bubble-lead-duration: 0ms;
+    --motion-bubble-trail-duration: 0ms;
+    --motion-bubble-stretch: 0px;
+    --motion-bubble-mark-scale: 1;
     --motion-collapse-open-duration: 0.01ms;
     --motion-collapse-close-duration: 0.01ms;
   }

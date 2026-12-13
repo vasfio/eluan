@@ -39,7 +39,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tool
 import { Typography } from "./typography"
 
 // Foundations/Motion: the tokens and every recipe, on the real components.
-// Built from docs/motion/specimen.html. Story-only styles read the motion
+// Story-only styles read the motion
 // tokens like app code would; nothing here writes a duration or a curve.
 
 type MotionSetting = "system" | "reduced" | "none"
@@ -51,7 +51,7 @@ const meta: Meta = {
     docs: {
       description: {
         component: `
-Quick, quiet, physical. Raised controls press in, thumbs and segments slide inside their wells, floating surfaces arrive from their trigger, sheets slide in from an edge, and flat things don't move.
+Quick, quiet, physical. Raised controls press in, thumbs and segments bubble inside their wells, floating surfaces arrive from their trigger, sheets slide in from an edge, and flat things don't move.
 
 Every duration, curve and distance is a token in \`@eluan/tokens\` (\`--duration-*\`, \`--ease-*\`, \`--motion-*\`), and reduced motion is handled by the tokens. Use the **Motion** control at the top of the page to set \`data-motion\` on this page: *System* follows your OS setting, *Reduced* removes movement and keeps fades, *None* takes every duration to near zero.
 
@@ -512,8 +512,8 @@ function MotionPage() {
               </Demo>
 
               <Demo
-                title="Slide"
-                description="Inside a well, the thumb or segment travels; it doesn't blink from place to place. The segment and the switch thumb bubble: the segment stretches towards the new choice, its leading edge first, and lands on a spring; the thumb stretches while pressed and lands the same way."
+                title="Bubble"
+                description="Inside a well, the thumb or segment travels; it doesn't blink from place to place. The segment stretches towards the new choice, its leading edge first, and lands on a spring; the thumb stretches while pressed and lands the same way."
                 spec="bubble: lead --motion-bubble-lead-duration (md) · --ease-out, trail --motion-bubble-trail-duration (xl) · --ease-bubble · stretch --motion-bubble-stretch"
                 stage={styles.stageColumn}
               >
@@ -623,7 +623,7 @@ function MotionPage() {
 
               <Demo
                 title="Collapse"
-                description="Content opens in place and pushes what's below it. The only move allowed to change layout."
+                description="Content opens in place and pushes what's below it. One of the few moves allowed to change layout."
                 spec="height + fade · lg open, md close · --ease-out"
                 stage={styles.stageTop}
               >

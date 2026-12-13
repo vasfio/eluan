@@ -163,7 +163,7 @@ TreeView.displayName = "TreeView"
 // Motion: a branch opens with motion.collapse (TreeView is built on Radix
 // Collapsible, so its height comes from motionHeight.collapsible); the chevron's
 // turn is timed by motion.slide. Row hover is instant (rows are scanned and
-// arrowed through often, spec Rule 1) and gated to fine pointers.
+// arrowed through often, docs/motion.md, rule 1) and gated to fine pointers.
 const styles = stylex.create({
   root: {
     display: "flex",

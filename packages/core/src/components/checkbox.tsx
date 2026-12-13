@@ -13,7 +13,8 @@ export type CheckboxProps = Omit<
 const styles = stylex.create({
   // Motion: the box changes colour with motion.state; the tick springs in with
   // motion.bubbleMark (fades in, and scales up from --motion-bubble-mark-scale
-  // on --ease-bubble; leaves with a quick fade). Hover is gated behind (hover: hover) and (pointer: fine);
+  // on --ease-bubble; leaves with a quick fade). Hover is gated behind
+  // (hover: hover) and (pointer: fine);
   // :disabled repeats the media key so a hovered disabled box keeps its
   // disabled colours (see motion-shared.ts, rule 4). The checked fill is an
   // attribute condition, which outranks both.

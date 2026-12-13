@@ -150,8 +150,7 @@ const TabsList = React.forwardRef<
 })
 TabsList.displayName = TabsPrimitive.List.displayName
 
-// Triggers change colour with motion.state. The old hover colour was the
-// resting colour, so there is no hover style to gate.
+// Triggers change colour with motion.state.
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps

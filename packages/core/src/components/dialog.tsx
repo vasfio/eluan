@@ -48,7 +48,7 @@ export type DialogDescriptionProps = Omit<
 
 // Motion: the content rises from the centre (motion.riseContent) and the
 // scrim fades (motion.riseScrim). The command-palette layout is opened all
-// day, so it appears and leaves without animating (spec Rule 1).
+// day, so it appears and leaves without animating (docs/motion.md, rule 1).
 const styles = stylex.create({
   overlay: {
     backgroundColor: "var(--overlay-bg)",

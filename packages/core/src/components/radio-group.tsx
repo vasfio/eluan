@@ -27,7 +27,8 @@ const styles = stylex.create({
   },
   // Motion: the ring changes colour with motion.state; the dot springs in with
   // motion.bubbleMark (fades in, and scales up from --motion-bubble-mark-scale
-  // on --ease-bubble; leaves with a quick fade). Hover is gated behind (hover: hover) and (pointer: fine);
+  // on --ease-bubble; leaves with a quick fade). Hover is gated behind
+  // (hover: hover) and (pointer: fine);
   // :disabled repeats the media key so a hovered disabled item keeps its
   // disabled fill (see motion-shared.ts, rule 4). The checked fill is an
   // attribute condition, which outranks both.

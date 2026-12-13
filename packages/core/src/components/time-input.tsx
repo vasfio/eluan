@@ -411,7 +411,7 @@ const TimeInput = React.forwardRef<HTMLDivElement, TimeInputProps>(
 TimeInput.displayName = "TimeInput"
 
 // Motion: the field uses motion.state. A focused segment's highlight is
-// instant (it moves under arrow keys, spec Rule 1).
+// instant (it moves under arrow keys, docs/motion.md, rule 1).
 const styles = stylex.create({
   root: {
     alignItems: "center",

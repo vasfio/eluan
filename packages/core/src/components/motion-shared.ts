@@ -6,12 +6,13 @@ import * as stylex from "@stylexjs/stylex"
 // The one place a duration, curve or keyframe is written in @eluan/core.
 // Internal module: not exported from the package. A component picks a recipe
 // and composes it with its own styles; it never writes `150ms`, a
-// `cubic-bezier()`, or its own `stylex.keyframes`. Every value here is a
-// `var(--duration-* | --ease-* | --motion-*)` from @eluan/tokens' motion.css,
+// `cubic-bezier()`, or its own `stylex.keyframes`. Durations, curves and
+// distances here are `var(--duration-* | --ease-* | --motion-*)` from
+// @eluan/tokens' motion.css (the pulse's symmetric ease is the one keyword),
 // so reduced motion (`prefers-reduced-motion` or `data-motion`) is handled by
 // the tokens and needs no `@media` in a component.
 //
-// Spec: docs/motion.md. Feel: docs/motion/specimen.html.
+// Spec: docs/motion.md. Live: Storybook, Foundations/Motion.
 //
 // --------------------------------------------
 // Picking a recipe
@@ -35,6 +36,7 @@ import * as stylex from "@stylexjs/stylex"
 //   motion.stagger (+ motionStagger(index))      rows entering in sequence
 //   motion.spin / motion.pulse                   loops
 //   motion.blink                                 a text caret (keeps blinking when reduced)
+//   motion.fadeOutOnly  a surface that appears at once and fades out (ContextMenu)
 //   (none)             menu rows, command palette, focus rings, typing: instant
 //
 // --------------------------------------------
@@ -598,7 +600,6 @@ export const motion = stylex.create({
  * `motion.tip`.
  */
 export const motionOrigin = stylex.create({
-  contextMenu: { transformOrigin: "var(--radix-context-menu-content-transform-origin)" },
   dropdownMenu: { transformOrigin: "var(--radix-dropdown-menu-content-transform-origin)" },
   hoverCard: { transformOrigin: "var(--radix-hover-card-content-transform-origin)" },
   menubar: { transformOrigin: "var(--radix-menubar-content-transform-origin)" },

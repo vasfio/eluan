@@ -1,8 +1,8 @@
 # Eluan Motion
 
-Status: **built, first version, unreleased.** Tokens are in `packages/tokens/src/motion.css`, recipes in `packages/core/src/components/motion-shared.ts`, and Storybook has a live page at Foundations/Motion. `docs/motion/specimen.standalone.html` is the signed-off prototype, with the old behaviour beside it.
+How things move in Eluan, and why. Tokens are in `packages/tokens/src/motion.css`, recipes in `packages/core/src/components/motion-shared.ts`, and Storybook has a live page at Foundations/Motion.
 
-Sources: Disney's twelve principles of animation, and Emil Kowalski's public skills (`emilkowalski/skills`: `emil-design-eng`, `choreograph`, the UI and performance cheatsheets). Where the two disagree with what Eluan does now, this follows them.
+Sources: Disney's twelve principles of animation, and Emil Kowalski's public skills (`emilkowalski/skills`: `emil-design-eng`, `choreograph`, the UI and performance cheatsheets).
 
 ## Character
 
@@ -16,19 +16,9 @@ Quick, quiet, physical. Eluan's look already says what things are made of, and m
 | Floating | menus, popovers, dialogs | Arrives from where it was called. |
 | Sheets | side panels, drawers | Slides in from an edge. |
 
-## Where Eluan was before this (0.7.2)
-
-- 53 of ~70 transitions are `150ms cubic-bezier(0.4, 0, 0.2, 1)`, written as literals in each component. The token package exports `durations` and `easings`, and nothing reads them.
-- Tooltip, Popover, DropdownMenu, Select, HoverCard, ContextMenu, Menubar, Dialog and Accordion open and close with no animation. The `accordion-down`, `dropdown-unroll` and `fade-in` keyframes in `globals.css` are unused.
-- Five components use `transition: all` (Button, Card, Accordion, Pagination, Progress).
-- Press feedback is a 0.5px nudge on solid buttons only.
-- Menu rows fade their highlight over 150ms, which lags behind arrow keys.
-- Hover styles are not gated on `(hover: hover)`, so they stick after a tap on touch screens.
-- Reduced motion sets every duration to 0.01ms and every loop to one iteration, so Spinner and Skeleton freeze.
-
 ## Tokens
 
-A new `motion.css` in `@eluan/tokens`.
+`motion.css` in `@eluan/tokens`.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -51,7 +41,7 @@ A new `motion.css` in `@eluan/tokens`.
 | `--motion-bubble-stretch` | 4px | how far a switch thumb stretches towards its far side while pressed |
 | `--motion-bubble-mark-scale` | 0.5 | the size a checkbox tick or radio dot springs up from |
 
-`--ease-bubble` is a damped spring (damping ratio 0.6: about 9% overshoot, one visible rebound) drawn with `linear()`; browsers without `linear()` get the `cubic-bezier` fallback, a single smaller overshoot. The `linear()` points are generated from the spring equation; see the comment in `motion.css`. All three `--motion-bubble-*` values go to 0 under reduced motion and `data-motion="none"`.
+`--ease-bubble` is a damped spring (damping ratio 0.6: about 9% overshoot, one visible rebound) drawn with `linear()`; browsers without `linear()` get the `cubic-bezier` fallback, a single smaller overshoot. The `linear()` points are generated from the spring equation; see the comment in `motion.css`. Under reduced motion and `data-motion="none"` the bubble durations and stretch go to 0 and the mark scale to 1.
 
 Nothing eases in. Spinners and progress use `linear`.
 
@@ -77,7 +67,7 @@ Nothing eases in. Spinners and progress use `linear`.
 1. Frequency decides. Seen all day (command palette, keyboard shortcuts, arrow-key highlight, tab content, sort, paging): no animation. Many times a day (hover, repeat tooltips, menu rows): colour only or instant. Now and then: the recipes. Rarely: stagger and the long durations.
 2. Leaving is faster than arriving.
 3. Things start from 0.96, never from nothing, and from their trigger, never from their own centre. Dialogs are the exception: they come from the centre.
-4. Only `transform` and `opacity` move. Collapse is the single layout animation.
+4. Only `transform` and `opacity` move. The exceptions are deliberate: collapse opens by height, Drawer and NavigationDrawer open by width so the content beside them reflows, and the bubbling pill is placed by its edges (it is absolutely positioned, so nothing reflows).
 5. Name the properties. No `transition: all`.
 6. Hover styles sit behind `@media (hover: hover) and (pointer: fine)`.
 7. Reduced motion removes movement and keeps opacity and colour. Loops keep running, slower.
@@ -117,23 +107,12 @@ Nothing eases in. Spinners and progress use `linear`.
 | loop | Spinner, Skeleton, InputOTP caret, loading indicators in SearchInput and Media |
 | none | Command and CommandDialog, ContextMenu (fade out only), static Card, Calendar, Slider while dragging, layout. Toast keeps Sonner's motion. |
 
-## What the build changed from this plan
+## Notes
 
-- Drawer is an in-layout panel, not an overlay, so it collapses by width on the slide timing instead of using the sheet recipe.
+- Drawer is an in-layout panel, not an overlay, so it opens by width on the slide timing. Sheet is the overlay that comes from an edge.
 - Radix Select unmounts as soon as it closes, so its list pops in but has no exit.
-- The sliding segment in SegmentedControl and Tabs is placed by its `left` and `right` edges (and `top`, `height`) instead of a translate and a width, so the capsule and its shadow stay crisp and the two edges can be timed apart: it bubbles (stretches towards the new segment and lands on a spring). It is absolutely positioned, so nothing reflows, but with Drawer's width that makes three layout animations, not the one Rule 4 names. Only a change of selection animates it: on first paint and on a resize it is simply in place.
-- Switch, SegmentedControl and Tabs moved from slide to bubble after the first build, to feel more alive: `--ease-bubble` is a CSS `linear()` spring, still no JS animation.
-- Checkbox ticks and radio dots spring in with the bubble curve (from half size) and leave with a quick fade, instead of sliding.
-- Button has no loading state and Progress has no indeterminate mode, so neither got the recipe the map gave them.
-- ContextMenu fades out over `--duration-xs`.
-- Reduced motion keeps the pulse at its normal pace; only the spinner slows.
+- ContextMenu appears at once at the pointer and fades out over `--duration-xs`.
+- The pill in SegmentedControl and Tabs only animates when the selection changes. On first paint and on a resize it is simply in place.
+- Reduced motion keeps the skeleton pulse at its normal pace; only the spinner slows.
 - `EluanProvider` has a `motion` setting (`system`, `reduced`, `none`) that writes `data-motion`.
-
-## Build plan (done)
-
-1. **Tokens.** `packages/tokens/src/motion.css`, imported by `tokens.css` and copied in the build. The TS `durations` and `easings` exports take the new values; a `motion` export carries the amounts. Reduced motion moves into this file: under `prefers-reduced-motion: reduce` the scales go to 1, the shift to 0, slide and collapse to 0ms. The blanket `!important` rule in `globals.css` goes.
-2. **Recipes in core.** One internal module holds the keyframes and the recipe style objects, so a component picks a recipe instead of writing numbers. Radix unmounts on `animationend`, so pop, tip, rise and sheet are keyframes; state, press and slide are transitions.
-3. **Components adopt the map.** Includes: transform-origin from Radix's own variable, instant menu-row highlight, the hover media query, a real sliding segment in SegmentedControl and Tabs, Tooltip delay 400ms with `skipDelayDuration`.
-4. **Docs.** Rewrite `skills/eluan/foundations/motion.md` with the token table, a Storybook Foundations/Motion page built from the specimen, an `eluan check` rule for literal durations and curves, a changeset.
-
-Not in this pass: a JS animation dependency, physics springs beyond the `linear()` curve, drag gestures, `packages/native`.
+- CSS only: no JS animation dependency, no physics beyond the `linear()` spring, no drag gestures. `packages/native` is not covered.

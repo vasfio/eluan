@@ -508,7 +508,7 @@ AutocompleteSearch.displayName = "AutocompleteSearch"
 
 // Motion: the loading icons are spinners (motion.spin; they say "busy", so they
 // keep turning under reduced motion). The clear button presses (motion.press).
-// Option highlight is instant: it follows the arrow keys (spec Rule 1), and the
+// Option highlight is instant: it follows the arrow keys (docs/motion.md, rule 1), and the
 // pointer hover is gated to fine pointers.
 const styles = stylex.create({
   srOnly: {

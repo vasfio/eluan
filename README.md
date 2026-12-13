@@ -159,6 +159,7 @@ Activated via HTML data attributes:
   data-spacing="standard"     <!-- compact | standard | wide -->
   data-curves="sweeping"      <!-- sharp | slight | sweeping -->
   data-typeset="large"        <!-- app | small | medium | large; omit for fluid type -->
+  data-motion="reduced"       <!-- reduced | none; omit to follow the OS setting -->
 >
 ```
 
@@ -328,7 +329,7 @@ import {
 
   // -- Motion (mirrors motion.css: --duration-*, --ease-*, --motion-*) --
   durations,            // { xs: 100, sm: 150, md: 200, lg: 280, xl: 420 } (ms)
-  easings,              // { out, inOut, sheet, state, linear }
+  easings,              // { out, inOut, sheet, state, bubble, bubbleSpring, linear }
   motion,               // { pressScale: 0.97, popScale: 0.96, shift: 4, stagger: 40, ... }
 
   // -- Dynamic Font Loader --

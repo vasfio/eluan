@@ -6,7 +6,7 @@ name: motion
 
 ## Overview
 
-Quick, quiet, physical: things move the way their material would. Raised controls press in, thumbs and segments slide (or bubble) inside their wells, floating surfaces arrive from the trigger that called them, sheets slide in from an edge, and flat things (cards, tables, rows) don't move at all.
+Quick, quiet, physical: things move the way their material would. Raised controls press in, thumbs and segments bubble inside their wells, floating surfaces arrive from the trigger that called them, sheets slide in from an edge, and flat things (cards, tables, rows) don't move at all.
 
 Components bring their own motion. Don't animate them again:
 
@@ -15,11 +15,13 @@ Components bring their own motion. Don't animate them again:
 | Button, Toggle, ToggleGroup, Pagination, steppers | press in to `--motion-press-scale` and come back |
 | SegmentedControl, Tabs | the selected pill bubbles: it stretches towards the new choice, leading edge first, and lands on a small spring. A resize puts it in place without animating |
 | Switch | the thumb lands on a small spring, and stretches `--motion-bubble-stretch` towards its far side while pressed |
-| RadioGroup, Checkbox, Progress | the dot, tick or fill fades, scales or slides |
+| RadioGroup, Checkbox | the dot or tick springs in from `--motion-bubble-mark-scale` and leaves with a quick fade |
+| Progress | the fill slides to its new value |
 | DropdownMenu, Select, Popover, ActionPopover, MultiSelect, date pickers, Menubar, NavigationMenu, HoverCard | pop from the trigger: grow from `--motion-pop-scale`, travel `--motion-shift`, fade; leave faster |
 | Tooltip | waits 400ms for the first tip, then moves between triggers at once for 300ms (`skipDelayDuration`) |
 | Dialog, AlertDialog | rise from the centre while the scrim fades |
-| Sheet, Drawer | slide in from an edge |
+| Sheet, NavigationDrawer on phones | slide in from an edge |
+| Drawer, NavigationDrawer on desktop | open and close by width, so the content beside them reflows |
 | Accordion, Collapsible, TreeView | open in place; the text fades with the height |
 | CodeBlock copy, PasswordInput reveal | the icon swaps with a fade and a touch of blur |
 | Spinner, Skeleton | loop until the work is done |
@@ -97,7 +99,7 @@ The `--motion-*-duration` and `--motion-sheet-*` tokens exist so reduced motion 
 | something sliding while on screen | `transform` or `translate`, `--motion-slide-duration`, `--ease-in-out` |
 | something landing in a well with a little bounce | `transform` or `translate`, `--motion-bubble-trail-duration`, `--ease-bubble`; leave room for ~9% of the travel past the target |
 | rows arriving one after another | `--motion-stagger-travel` and a fade, `--duration-lg`, delay `calc(i * var(--motion-stagger))`, six rows at most |
-| a panel from an edge | Sheet or Drawer |
+| a panel from an edge | Sheet |
 | content opening in place | Accordion or Collapsible |
 | loading feedback | Spinner in place, Skeleton for a layout |
 
