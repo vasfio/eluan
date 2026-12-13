@@ -590,7 +590,7 @@ function MotionPage() {
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
-                      <DialogTitle>Delete “Lazeance”?</DialogTitle>
+                      <DialogTitle>Delete “Spring launch”?</DialogTitle>
                       <DialogDescription>Its pages and files go too. You can't undo this.</DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
