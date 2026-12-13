@@ -47,7 +47,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/tokens.css src/primitives.css src/modes.css src/themes.css src/spacing.css src/typeset.css src/curves.css src/styles.css src/fonts.css src/fonts-base.css src/fonts-eluan.css dist/ && cp -R src/files dist/files",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/tokens.css src/primitives.css src/modes.css src/themes.css src/spacing.css src/typeset.css src/curves.css src/motion.css src/styles.css src/fonts.css src/fonts-base.css src/fonts-eluan.css dist/ && cp -R src/files dist/files",
     "dev": "tsc --watch",
     "lint": "eslint src --report-unused-disable-directives --max-warnings 0"
   },

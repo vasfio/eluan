@@ -747,25 +747,114 @@ export const shadows = {
 } as const
 
 // ============================================
-// Animation Tokens
+// Motion Tokens
 // ============================================
+// Mirrors motion.css. On the web, components read the CSS variables
+// (--duration-*, --ease-*, --motion-*), so reduced motion applies; these are
+// for other platforms and for JS that has to agree with the CSS.
 
+/** Durations in ms (`--duration-*`). Leaving is faster than arriving. */
 export const durations = {
+  /** press down, small things leaving */
+  xs: 100,
+  /** hover and colour, press release, tooltips, ticks */
+  sm: 150,
+  /** menus, popovers, selects, thumbs and segments */
+  md: 200,
+  /** dialogs, accordions, list entrances */
+  lg: 280,
+  /** sheets and drawers only */
+  xl: 420,
+
+  // Deprecated: the pre-0.7 Material scale, still re-exported by
+  // @eluan/native. Nothing in Eluan reads them. Use xs-xl.
+  /** @deprecated Use `durations.xs` (100). */
   fastest: 50,
+  /** @deprecated Use `durations.xs`. */
   faster: 100,
+  /** @deprecated Use `durations.sm`. */
   fast: 150,
+  /** @deprecated Use `durations.md`. */
   normal: 200,
+  /** @deprecated Use `durations.lg` (280). */
   slow: 300,
+  /** @deprecated Use `durations.xl` (420). */
   slower: 400,
+  /** @deprecated Use `durations.xl` (420). */
   slowest: 500,
 } as const
 
+/** Curves (`--ease-*`). Nothing eases in; spinners and progress are linear. */
 export const easings = {
+  /** entering, leaving, pressing */
+  out: "cubic-bezier(0.23, 1, 0.32, 1)",
+  /** moving while on screen */
+  inOut: "cubic-bezier(0.77, 0, 0.175, 1)",
+  /** sheets and drawers */
+  sheet: "cubic-bezier(0.32, 0.72, 0, 1)",
+  /** colour changes */
+  state: "ease",
+  /**
+   * a pill or thumb landing in its well: a damped spring (ratio 0.6, ~9%
+   * overshoot, one rebound). This is the `cubic-bezier` fallback; the CSS
+   * variable upgrades to `easings.bubbleSpring` where `linear()` is supported.
+   */
+  bubble: "cubic-bezier(0.34, 1.4, 0.64, 1)",
+  /** the `linear()` spring `--ease-bubble` uses where supported */
+  bubbleSpring:
+    "linear(0, 0.008 1.6%, 0.031 3.2%, 0.07 5.1%, 0.127 7%, 0.249 10.5%, 0.526 17.5%, 0.641 20.6%, 0.747 23.7%, 0.836 26.7%, 0.908 29.5%, 0.966 32.4%, 1.013 35.3%, 1.049 38.3%, 1.072 41%, 1.086 44%, 1.094 50.4%, 1.082 56.1%, 1.029 70.8%, 1.007 79%, 0.994 88.5%, 1)",
+  /** spinners and progress */
   linear: "linear",
+
+  // Deprecated: the pre-0.7 Material curves, still re-exported by
+  // @eluan/native. Nothing in Eluan reads them.
+  /** @deprecated Nothing eases in. Use `easings.out`. */
   easeIn: "cubic-bezier(0.4, 0, 1, 1)",
+  /** @deprecated Use `easings.out`. */
   easeOut: "cubic-bezier(0, 0, 0.2, 1)",
+  /** @deprecated Use `easings.inOut`. */
   easeInOut: "cubic-bezier(0.4, 0, 0.2, 1)",
 } as const
+
+/** Motion amounts (`--motion-*`). Distances in px, times in ms. */
+export const motion = {
+  /** how far a raised control gives when pressed */
+  pressScale: 0.97,
+  /** the size a floating surface starts from */
+  popScale: 0.96,
+  /** how far a floating surface travels from its trigger */
+  shift: 4,
+  /** gap between rows entering in sequence; six rows at most */
+  stagger: 40,
+  /** how far a staggered row rises as it enters */
+  staggerTravel: 8,
+  /** the size a swapped icon or label leaves at and arrives from */
+  swapScale: 0.9,
+  /** blur that hides the crossing in a swap */
+  swapBlur: 2,
+  /** one turn of a spinner; doubles under reduced motion */
+  spinDuration: 800,
+  /** one breath of a skeleton pulse */
+  pulseDuration: 1600,
+  /** one blink of a text caret */
+  blinkDuration: 1000,
+  /** a pill's leading edge leaving for the new segment (`durations.md`) */
+  bubbleLeadDuration: 200,
+  /** its trailing edge following, and a switch thumb landing (`durations.xl`) */
+  bubbleTrailDuration: 420,
+  /** how far a switch thumb stretches towards its far side while pressed */
+  bubbleStretch: 4,
+  /** the size a checkbox tick or radio dot springs up from */
+  bubbleMarkScale: 0.5,
+} as const
+
+/**
+ * Motion preference axis (`data-motion`). `"system"` writes no attribute, so
+ * the OS `prefers-reduced-motion` setting decides; `"reduced"` keeps fades and
+ * removes movement; `"none"` removes all motion but keeps loops turning.
+ */
+export const motionPreferences = ["system", "reduced", "none"] as const
+export type MotionPreference = (typeof motionPreferences)[number]
 
 // ============================================
 // Z-Index Tokens
