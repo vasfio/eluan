@@ -137,7 +137,7 @@ Known issues:
 - Positioning: each panel opens below its trigger, aligned to the trigger's start (`align="start"`, `alignOffset` -4, `sideOffset` 8), and flips to stay on screen.
 - Responsive: no breakpoint behaviour. The bar is a non-wrapping flex row; on narrow screens swap it for a DropdownMenu or Sheet yourself. <!-- REVIEW: drafted; source has no small-screen handling. -->
 - Overflow and truncation: panels have no maximum height or scroll. Keep menus to the commands that belong there.
-- Motion: none. Don't add any.
+- Motion: each menu pops from its trigger: it grows from 96% and 4px towards the trigger with a fade over 200ms, and leaves in 150ms. Under reduced motion it only fades. Item highlights are instant. Don't add any.
 
 ## 12. API
 

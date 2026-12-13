@@ -3,48 +3,6 @@
 
 @import "@eluan/tokens/css";
 
-@keyframes accordion-down {
-  from { height: 0; }
-  to { height: var(--radix-accordion-content-height); }
-}
-
-@keyframes accordion-up {
-  from { height: var(--radix-accordion-content-height); }
-  to { height: 0; }
-}
-
-@keyframes dropdown-unroll {
-  from {
-    opacity: 0;
-    transform: scaleY(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-}
-
-@keyframes dropdown-roll-up {
-  from {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  to {
-    opacity: 0;
-    transform: scaleY(0.6);
-  }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes footerFadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 /* ============================================
  * Sonner Toast Overrides
  * Override sonner's inline styles with token-based colors
@@ -433,21 +391,21 @@ code[class*="language-"] .token.italic {
 
 /* ============================================
  * Reduced Motion
- * Honor `prefers-reduced-motion: reduce` globally: collapse keyframe
- * animations and transitions to a near-zero duration (rather than removing
- * them) so end states are preserved and no motion is perceived. Left
- * unlayered and `!important` so it also overrides StyleX's atomic rules;
- * StyleX-defined animations are additionally gated at their definition sites.
+ * Handled by the motion tokens (@eluan/tokens motion.css): under
+ * `prefers-reduced-motion: reduce` or `data-motion="reduced" | "none"` the
+ * --motion-* amounts and durations change, so movement goes while fades and
+ * loops keep working. Only smooth scrolling is turned off here.
  * ============================================ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+}
+[data-motion="reduced"],
+[data-motion="reduced"] *,
+[data-motion="none"],
+[data-motion="none"] * {
+  scroll-behavior: auto !important;
 }

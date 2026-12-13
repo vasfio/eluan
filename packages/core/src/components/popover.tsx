@@ -3,6 +3,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover"
 import * as stylex from "@stylexjs/stylex"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
 const Popover = PopoverPrimitive.Root
 
@@ -20,6 +21,8 @@ export type PopoverContentProps = Omit<
   container?: HTMLElement | null
 }
 
+// Motion: the content pops from its trigger (motion.pop with Radix's
+// transform-origin).
 const styles = stylex.create({
   content: {
     backgroundColor: "var(--container-bg)",
@@ -72,6 +75,8 @@ const PopoverContent = React.forwardRef<
         {...props}
         {...stylex.props(
           styles.content,
+          motion.pop,
+          motionOrigin.popover,
           layout === "calendar" && styles.calendar,
           layout === "calendarSingle" && styles.calendar,
           layout === "calendarSingle" && styles.calendarSingle,

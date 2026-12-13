@@ -9,6 +9,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "./dropdown-menu"
+import { motion } from "./motion-shared"
 
 export type PaginationProps = Omit<React.ComponentProps<"nav">, "className" | "style">
 export type PaginationContentProps = Omit<
@@ -69,6 +70,7 @@ const PaginationLink = ({
     {...props}
     {...stylex.props(
       paginationLinkStyles.base,
+      motion.press,
       paginationLinkSizeStyles[size],
       isActive ? paginationLinkStyles.active : paginationLinkStyles.inactive,
       edge && paginationLinkStyles.edge
@@ -188,6 +190,8 @@ const paginationStyles = stylex.create({
   },
 })
 
+// Motion: page links press (motion.press). Hover on an inactive page is gated
+// behind (hover: hover) and (pointer: fine).
 const paginationLinkStyles = stylex.create({
   base: {
     alignItems: "center",
@@ -202,9 +206,6 @@ const paginationLinkStyles = stylex.create({
     gap: "var(--spacing-xs)",
     justifyContent: "center",
     textDecorationLine: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     whiteSpace: "nowrap",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -220,11 +221,14 @@ const paginationLinkStyles = stylex.create({
     color: "var(--item-selected-fg)",
   },
   inactive: {
-    backgroundColor: "transparent",
-    color: "var(--interactive-fg)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
+    color: "var(--interactive-fg)",
   },
   edge: {
     gap: "var(--spacing-xxs)",

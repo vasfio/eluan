@@ -119,7 +119,7 @@ There's no hover style.
 ## 11. Behaviour
 
 - Responsive: fixed size; it doesn't shrink beside long labels. In settings rows, spread the label and switch with `justifyContent: "space-between"` and a `--spacing-lg` gap, as the settings story does.
-- Motion: the thumb slides and the track changes colour over 150ms. Don't add your own.
+- Motion: the thumb lands on a small spring over 420ms (`--ease-bubble`), and while the switch is pressed it stretches 4px towards the side it is about to move to; the track changes colour over 150ms. Under reduced motion the thumb moves at once and doesn't stretch. Don't add your own.
 - Forms: inside a `<form>`, a hidden input submits `value` (default `"on"`) under `name` when on.
 
 ## 12. API

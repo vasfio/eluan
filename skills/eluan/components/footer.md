@@ -146,7 +146,7 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 
 - Responsive: FooterContent and FooterStagger go from one column to two at 768px and four at 1024px. FooterBottom stacks below 768px and spreads into one row above it.
 - Overflow and truncation: link text wraps. The `wordmark` never wraps; it's scaled to the viewport and its lower half is clipped by the footer.
-- Motion: links fade on hover over 150ms. FooterStagger fades and lifts each child on mount (0.5s each, `delayMs` apart, 80ms by default), not when scrolled into view. Under reduced motion each fade is near-instant, but the delays remain, so columns still appear one by one.
+- Motion: links fade on hover over 150ms. FooterStagger brings its children in one after another on mount, not when scrolled into view: each rises 8px and fades in over 280ms, 40ms apart, six steps at most. Under reduced motion they fade in together without rising.
 - With `wordmark`, the container gets extra bottom padding (`--spacing-2xl`) so content clears the word.
 
 ## 12. API
@@ -181,7 +181,7 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `delayMs` | `number` | `80` | Milliseconds between each child's fade-in. |
+| `delayMs` | `number` | | Deprecated and ignored. The gap between children is the `--motion-stagger` token. |
 | `children` | `ReactNode` | | Each child is wrapped in an animated cell of the column grid. |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | |
 

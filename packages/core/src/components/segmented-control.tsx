@@ -2,12 +2,21 @@ import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+import {
+  indicatorAttributes,
+  indicatorMotion,
+  useSlidingIndicator,
+} from "./sliding-indicator-shared"
+
 type SegmentedControlSize = "default" | "sm"
 
 interface SegmentedControlContextValue {
   size: SegmentedControlSize
   fullWidth: boolean
   disabled: boolean
+  /** The sliding indicator is measured and drawn: segments drop their own fill. */
+  indicator: boolean
 }
 
 const SegmentedControlContext =
@@ -15,6 +24,7 @@ const SegmentedControlContext =
     size: "default",
     fullWidth: false,
     disabled: false,
+    indicator: false,
   })
 
 export interface SegmentedControlProps
@@ -31,6 +41,15 @@ export type SegmentedControlItemProps = Omit<
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>,
   "className" | "style" | "asChild"
 >
+
+// --------------------------------------------
+// Sliding indicator
+// --------------------------------------------
+// The selected segment is one element inside the track, measured and placed
+// by useSlidingIndicator (sliding-indicator-shared.ts). A change of selection
+// moves it with motion.bubbleForward / bubbleBack: it stretches towards the
+// new segment and lands. Anything else (first paint, a resize) puts it in
+// place without animating.
 
 const styles = stylex.create({
   root: {
@@ -50,18 +69,39 @@ const styles = stylex.create({
     display: "inline-flex",
     gap: "var(--spacing-xxs)",
     padding: "3px",
+    // Holds the indicator, which is positioned against it.
+    position: "relative",
   },
   trackFullWidth: {
     display: "flex",
     width: "100%",
   },
+  // The raised chip that travels between segments. Drawn first, so the
+  // (positioned) segments paint over it.
+  indicator: {
+    backgroundColor: "var(--control-bg)",
+    borderRadius: "var(--control-radius)",
+    boxShadow: "var(--control-shadow)",
+    pointerEvents: "none",
+    position: "absolute",
+  },
+  // Segments change colour with motion.state; hover is gated behind
+  // (hover: hover) and (pointer: fine). Disabled segments take no pointer
+  // events, so hover can't reach them.
   segment: {
     alignItems: "center",
     backgroundColor: "transparent",
     backgroundImage: "none",
     borderRadius: "var(--control-radius)",
     borderWidth: 0,
-    color: "var(--control-well-fg)",
+    color: {
+      default: "var(--control-well-fg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+      ":disabled": "var(--interactive-fg-disabled)",
+    },
     cursor: "pointer",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
@@ -69,13 +109,8 @@ const styles = stylex.create({
     height: "var(--size-md)",
     justifyContent: "center",
     paddingInline: "var(--spacing-lg)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    position: "relative",
     whiteSpace: "nowrap",
-    ":hover": {
-      color: "var(--interactive-fg)",
-    },
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
@@ -83,12 +118,22 @@ const styles = stylex.create({
       outlineWidth: "1px",
     },
     ":disabled": {
-      color: "var(--interactive-fg-disabled)",
       pointerEvents: "none",
     },
+    // The fallback until the indicator is measured (and on the server): the
+    // active segment draws its own chip.
     "[data-state=active]": {
       backgroundColor: "var(--control-bg)",
       boxShadow: "var(--control-shadow)",
+      fontWeight: 500,
+      color: "var(--interactive-fg)",
+    },
+  },
+  // Once the indicator is drawn, it is the chip.
+  segmentOnIndicator: {
+    "[data-state=active]": {
+      backgroundColor: "transparent",
+      boxShadow: "none",
       fontWeight: 500,
       color: "var(--interactive-fg)",
     },
@@ -118,9 +163,13 @@ const SegmentedControl = React.forwardRef<
     { size = "default", fullWidth = false, disabled = false, children, ...props },
     ref
   ) => {
+    const listRef = React.useRef<HTMLDivElement>(null)
+    const slider = useSlidingIndicator(listRef)
+    const indicator = slider !== null
+
     const context = React.useMemo<SegmentedControlContextValue>(
-      () => ({ size, fullWidth, disabled }),
-      [size, fullWidth, disabled]
+      () => ({ size, fullWidth, disabled, indicator }),
+      [size, fullWidth, disabled, indicator]
     )
 
     return (
@@ -131,8 +180,17 @@ const SegmentedControl = React.forwardRef<
       >
         <SegmentedControlContext.Provider value={context}>
           <TabsPrimitive.List
+            ref={listRef}
             {...stylex.props(styles.track, fullWidth && styles.trackFullWidth)}
           >
+            {slider && (
+              <span
+                aria-hidden="true"
+                data-segmented-control-indicator=""
+                {...stylex.props(styles.indicator, indicatorMotion(slider.direction))}
+                {...indicatorAttributes(slider)}
+              />
+            )}
             {children}
           </TabsPrimitive.List>
         </SegmentedControlContext.Provider>
@@ -155,6 +213,8 @@ const SegmentedControlItem = React.forwardRef<
       {...props}
       {...stylex.props(
         styles.segment,
+        motion.state,
+        context.indicator && styles.segmentOnIndicator,
         sizeStyles[context.size],
         context.fullWidth && styles.segmentFullWidth
       )}

@@ -167,7 +167,7 @@ Inside `CommandDialog`, rows pad with `--spacing-sm` instead of `--spacing-xs` a
 - Filtering: items are filtered and ranked by match score as the user types. Groups with no matches hide, separators hide while there's a query, and CommandEmpty shows when nothing matches. Set `shouldFilter={false}` on Command to filter the items yourself.
 - Responsive: inline Command fills the width and height of its parent; constrain it with a wrapper. CommandDialog takes the Dialog's width.
 - Overflow: CommandList has a fixed maximum height and scrolls; the highlighted item scrolls into view.
-- Motion: none of its own; CommandDialog uses the Dialog's. Don't add any.
+- Motion: none of its own, and CommandDialog doesn't animate either: it is opened all day, so it appears and leaves at once, scrim included. Items highlight instantly. Don't add any.
 
 ## 12. API
 

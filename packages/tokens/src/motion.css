@@ -1,0 +1,153 @@
+/* ============================================
+ * Motion
+ * Durations, curves and amounts for every move in Eluan. Components never
+ * write a duration, curve or distance of their own: they pick a recipe from
+ * @eluan/core's internal motion module, and every recipe reads these.
+ *
+ * <html data-motion="reduced | none"> overrides the OS setting. With no
+ * data-motion (EluanProvider's default, "system"), the OS decides through
+ * prefers-reduced-motion.
+ *
+ *   full      the values below
+ *   reduced   movement goes, opacity and colour fades stay. Scales go to 1,
+ *             travel to 0, slides, bubbles and collapses are instant, a
+ *             sheet fades instead of sliding. Loops keep running, slower.
+ *   none      no motion at all: every duration is near zero (0.01ms, not 0,
+ *             because Radix waits for `animationend` before unmounting).
+ *             A spinner still turns, slowly, so "busy" still reads.
+ *
+ * Reduced motion is done entirely by overriding variables, never with an
+ * `!important` rule on `*`, so it can't freeze a loop or skip an end state.
+ * ============================================ */
+
+:root {
+  /* Durations. Leaving is faster than arriving. */
+  --duration-xs: 100ms; /* press down, small things leaving */
+  --duration-sm: 150ms; /* hover and colour, press release, tooltips, ticks */
+  --duration-md: 200ms; /* menus, popovers, selects, thumbs and segments */
+  --duration-lg: 280ms; /* dialogs, accordions, list entrances */
+  --duration-xl: 420ms; /* sheets and drawers only */
+
+  /* Curves. Nothing eases in: a slow start reads as lag. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* entering, leaving, pressing */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* moving while on screen */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1); /* sheets and drawers */
+  --ease-state: ease; /* colour changes */
+  --ease-bubble: cubic-bezier(0.34, 1.4, 0.64, 1); /* a pill or thumb landing in its well, with one small rebound */
+
+  /* Amounts. Held back on purpose: 3-4% of scale, 4-8px of travel. */
+  --motion-press-scale: 0.97; /* how far a raised control gives when pressed */
+  --motion-pop-scale: 0.96; /* the size a floating surface starts from */
+  --motion-shift: 4px; /* how far a floating surface travels from its trigger */
+  --motion-stagger: 40ms; /* gap between rows entering in sequence */
+
+  /* Recipe-level amounts: the parts of a recipe reduced motion has to reach. */
+  --motion-stagger-travel: 8px; /* how far a staggered row rises as it enters */
+  --motion-sheet-travel: 100%; /* how far a sheet travels: its own size, from the edge */
+  --motion-sheet-start-opacity: 1; /* a sheet slides at full opacity; 0 makes it fade */
+  --motion-swap-scale: 0.9; /* the size a swapped icon or label leaves at and arrives from */
+  --motion-swap-blur: 2px; /* blur that hides the crossing in a swap */
+  --motion-spin-duration: 0.8s; /* one turn of a spinner, linear */
+  --motion-pulse-duration: 1.6s; /* one breath of a skeleton pulse */
+  --motion-blink-duration: 1s; /* one blink of a text caret */
+  --motion-bubble-stretch: 4px; /* how far a switch thumb stretches towards its far side while pressed */
+  --motion-bubble-mark-scale: 0.5; /* the size a checkbox tick or radio dot springs up from */
+}
+
+/* --ease-bubble is a damped spring: damping ratio 0.6, about 9% overshoot and
+ * one visible rebound, settled by the end. linear() draws it point by point;
+ * where linear() isn't supported the cubic-bezier above stands in (a single,
+ * smaller overshoot). A custom property takes any value, so declaring it twice
+ * wouldn't fall back: the upgrade has to sit behind @supports. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-bubble: linear(0, 0.008 1.6%, 0.031 3.2%, 0.07 5.1%, 0.127 7%, 0.249 10.5%, 0.526 17.5%, 0.641 20.6%, 0.747 23.7%, 0.836 26.7%, 0.908 29.5%, 0.966 32.4%, 1.013 35.3%, 1.049 38.3%, 1.072 41%, 1.086 44%, 1.094 50.4%, 1.082 56.1%, 1.029 70.8%, 1.007 79%, 0.994 88.5%, 1);
+  }
+}
+
+/* Durations built from the scale above. Declared on every element that sets
+ * data-motion too, so a subtree that changes only its motion setting resolves
+ * them against its own --duration-* (custom properties inherit resolved). */
+:root,
+[data-motion] {
+  --motion-slide-duration: var(--duration-md); /* a fill, chevron or panel sliding into place */
+  --motion-bubble-lead-duration: var(--duration-md); /* a pill's leading edge leaving for the new segment */
+  --motion-bubble-trail-duration: var(--duration-xl); /* its trailing edge following, and a switch thumb landing */
+  --motion-collapse-open-duration: var(--duration-lg); /* an accordion or collapsible opening */
+  --motion-collapse-close-duration: var(--duration-md); /* ...and closing */
+}
+
+/* Reduced motion, from the OS. Must stay identical to [data-motion="reduced"]
+ * below. A collapse is a keyframe animation, so it goes to 0.01ms, not 0. */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-motion] {
+    --motion-press-scale: 1;
+    --motion-pop-scale: 1;
+    --motion-shift: 0px;
+    --motion-stagger: 0ms;
+    --motion-stagger-travel: 0px;
+    --motion-sheet-travel: 0%;
+    --motion-sheet-start-opacity: 0;
+    --motion-swap-scale: 1;
+    --motion-swap-blur: 0px;
+    --motion-spin-duration: 1.6s;
+    --motion-slide-duration: 0ms;
+    --motion-bubble-lead-duration: 0ms;
+    --motion-bubble-trail-duration: 0ms;
+    --motion-bubble-stretch: 0px;
+    --motion-bubble-mark-scale: 1;
+    --motion-collapse-open-duration: 0.01ms;
+    --motion-collapse-close-duration: 0.01ms;
+  }
+}
+
+/* Reduced motion, chosen in the app. Same values as the media query above. */
+[data-motion="reduced"] {
+  --motion-press-scale: 1;
+  --motion-pop-scale: 1;
+  --motion-shift: 0px;
+  --motion-stagger: 0ms;
+  --motion-stagger-travel: 0px;
+  --motion-sheet-travel: 0%;
+  --motion-sheet-start-opacity: 0;
+  --motion-swap-scale: 1;
+  --motion-swap-blur: 0px;
+  --motion-spin-duration: 1.6s;
+  --motion-slide-duration: 0ms;
+  --motion-bubble-lead-duration: 0ms;
+  --motion-bubble-trail-duration: 0ms;
+  --motion-bubble-stretch: 0px;
+  --motion-bubble-mark-scale: 1;
+  --motion-collapse-open-duration: 0.01ms;
+  --motion-collapse-close-duration: 0.01ms;
+}
+
+/* No motion. Everything reduced does, and every duration near zero. Last, so
+ * it wins over the OS media query on the same element. The pulse keeps its
+ * pace: it is opacity only, and a skeleton that stops reads as broken. */
+[data-motion="none"] {
+  --duration-xs: 0.01ms;
+  --duration-sm: 0.01ms;
+  --duration-md: 0.01ms;
+  --duration-lg: 0.01ms;
+  --duration-xl: 0.01ms;
+
+  --motion-press-scale: 1;
+  --motion-pop-scale: 1;
+  --motion-shift: 0px;
+  --motion-stagger: 0ms;
+  --motion-stagger-travel: 0px;
+  --motion-sheet-travel: 0%;
+  --motion-sheet-start-opacity: 0;
+  --motion-swap-scale: 1;
+  --motion-swap-blur: 0px;
+  --motion-spin-duration: 1.6s;
+  --motion-slide-duration: 0ms;
+  --motion-bubble-lead-duration: 0ms;
+  --motion-bubble-trail-duration: 0ms;
+  --motion-bubble-stretch: 0px;
+  --motion-bubble-mark-scale: 1;
+  --motion-collapse-open-duration: 0.01ms;
+  --motion-collapse-close-duration: 0.01ms;
+}

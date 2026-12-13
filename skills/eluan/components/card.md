@@ -47,7 +47,7 @@ Card has no `variant` prop. Its look comes from `elevation` and `clickable`.
 
 The levels are the `--elevation-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so it drops its border; the default and `elevation="none"` keep theirs.
 
-`clickable` makes the whole card respond to hover: a deeper shadow, a 1px lift and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
+`clickable` makes the whole card respond: a deeper shadow on hover (with a mouse or trackpad), a slight press when pushed, and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
 
 ## 5. Sizes
 
@@ -58,9 +58,9 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--container-bg` surface, edge and shadow from `elevation` | The shadows are cast in the theme's darkest neutral; dark mode adds a hairline and a light on the top edge, so depth reads in every mode. |
-| Hover | `clickable` only: deeper shadow and a 1px upward lift | Non-clickable cards don't react. |
+| Hover | `clickable` only: deeper shadow, with a mouse or trackpad | Non-clickable cards don't react. |
 | Focus | No focus style of its own | A Card is only focusable if you add `tabIndex`; then the browser's default ring shows. Never remove or restyle the focus ring. |
-| Active | `clickable` only: shadow drops back to `md`, lift resets | |
+| Active | `clickable` only: shadow drops back to `md` and the card presses in to 97% | |
 
 ## 7. Content guidelines
 
@@ -168,7 +168,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 
 - Responsive: Card fills its parent's width. Lay cards out with a grid or flex wrapper and a `--spacing-lg` gap (page-layout.md), and drop to one column on narrow screens in your own stylesheet.
 - Overflow and truncation: content wraps; nothing is clipped or truncated. Keep titles short.
-- Motion: `clickable` cards animate shadow and lift over 200ms. Don't add your own transitions.
+- Motion: a `clickable` card deepens its shadow on hover over 150ms and presses in to 97% when pushed; it doesn't lift. Don't add your own transitions.
 
 ## 12. API
 
@@ -178,7 +178,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `elevation` | `"auto" \| "none" \| "sm" \| "md" \| "lg"` | `"auto"` | Shadow depth. |
-| `clickable` | `boolean` | `false` | Adds a hover shadow, lift and pointer cursor. Adds no role, focus or keyboard handling. |
+| `clickable` | `boolean` | `false` | Adds a hover shadow, a press and a pointer cursor. Adds no role, focus or keyboard handling. |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | Native div attributes: `role`, `aria-*`, `onClick`, `tabIndex`, `onKeyDown`. |
 
 ### CardHeader, CardTitle, CardDescription, CardContent, CardFooter

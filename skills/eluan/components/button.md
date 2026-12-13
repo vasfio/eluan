@@ -72,7 +72,7 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 | Default | Variant colours | |
 | Hover | Variant `-hover` background | |
 | Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
-| Active | Variant `-active` background; solid variants nudge down slightly | `destructive` and `dashed` lose label contrast while pressed. <!-- REVIEW: known source issue from the Paper audit; button.tsx sets a near-black :active background without a matching color. --> |
+| Active | Variant `-active` background; every variant presses in to 97% | `destructive` and `dashed` lose label contrast while pressed. <!-- REVIEW: known source issue from the Paper audit; button.tsx sets a near-black :active background without a matching color. --> |
 | Disabled | 50% opacity, no pointer events | `input` variants switch to the disabled interactive tokens instead. |
 | Loading | No built-in loading state | Put a [Spinner](./spinner.md) before the label, keep the label, set `aria-busy` and `aria-disabled`, and ignore clicks until the work settles. Don't set `disabled` on the button that was pressed: it drops keyboard focus. <!-- REVIEW: composition drafted; Button has no loading prop. --> |
 
@@ -163,7 +163,7 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 
 - Responsive: Button sizes to its content; `fullWidth` stretches it to the container. Use `fullWidth` for stacked mobile actions.
 - Overflow and truncation: labels don't wrap (`white-space: nowrap`). Keep them short; don't rely on truncation.
-- Motion: colour transitions over 150ms; solid variants nudge down on press. Don't add your own.
+- Motion: colours change over 150ms, and every variant presses in to 97% (down in 100ms, back in 150ms). Hover colours apply only with a mouse or trackpad. Don't add your own.
 - `attachment="start"` or `"end"` flattens one edge so the button sits flush against an adjacent Input.
 
 ## 12. API

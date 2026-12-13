@@ -130,7 +130,7 @@ For an icon-only toggle at default height, use `default`: its minimum width equa
 - Responsive: Toggle sizes to its content. Wrap it in your own layout for toolbars.
 - Overflow and truncation: Toggle doesn't truncate. Keep labels to one or two words.
 - Forms: Toggle submits nothing. Keep its state in your own state and send it yourself.
-- Motion: colour transitions over 150ms. Don't add your own.
+- Motion: colour transitions over 150ms, and it presses in when pushed. Don't add your own.
 
 ## 12. API
 

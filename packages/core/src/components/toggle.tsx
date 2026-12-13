@@ -2,6 +2,8 @@ import * as React from "react"
 import * as TogglePrimitive from "@radix-ui/react-toggle"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type ToggleVariant = "default" | "outline"
 export type ToggleSize = "default" | "sm" | "iconSm"
 
@@ -14,10 +16,21 @@ export interface ToggleProps
   variant?: ToggleVariant
 }
 
+// Motion: a toggle presses (motion.press: colour transitions plus a scale to
+// --motion-press-scale on :active). Hover is gated behind (hover: hover) and
+// (pointer: fine); disabled toggles take no pointer events, so hover can't
+// reach them. The on state is an attribute condition and outranks hover.
 const styles = stylex.create({
   root: {
     alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+      ":disabled": "var(--interactive-bg-disabled)",
+    },
     borderColor: "transparent",
     borderRadius: "var(--control-radius)",
     borderStyle: "solid",
@@ -26,14 +39,15 @@ const styles = stylex.create({
     fontSize: "var(--font-size-sm)",
     fontWeight: 500,
     gap: "var(--spacing-sm)",
-    justifyContent: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
+    color: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+      ":disabled": "var(--interactive-fg-disabled)",
     },
+    justifyContent: "center",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
@@ -41,8 +55,6 @@ const styles = stylex.create({
       outlineWidth: "1px",
     },
     ":disabled": {
-      backgroundColor: "var(--interactive-bg-disabled)",
-      color: "var(--interactive-fg-disabled)",
       pointerEvents: "none",
     },
     "[data-state=on]": {
@@ -90,7 +102,7 @@ const Toggle = React.forwardRef<
   <TogglePrimitive.Root
     ref={ref}
     {...props}
-    {...stylex.props(styles.root, variantStyles[variant], sizeStyles[size])}
+    {...stylex.props(styles.root, motion.press, variantStyles[variant], sizeStyles[size])}
   />
 ))
 

@@ -4,6 +4,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Dot } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 export interface InputOTPProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "onChange" | "style"> {
   /** Number of OTP slots */
@@ -18,15 +20,10 @@ export interface InputOTPProps
   autoFocus?: boolean
 }
 
-const caretBlink = stylex.keyframes({
-  "0%, 70%, 100%": {
-    opacity: 1,
-  },
-  "20%, 50%": {
-    opacity: 0,
-  },
-})
-
+// Motion: cells and slots use motion.state for border, background and shadow;
+// the active slot's outline is instant. The fake caret blinks with
+// motion.blink, which keeps running under reduced motion (it shows where the
+// next digit goes).
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -47,9 +44,6 @@ const styles = stylex.create({
     height: "var(--size-xl)",
     letterSpacing: "0.1em",
     textAlign: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
     ":focus-visible": {
       borderColor: "var(--control-focus-border)",
@@ -89,9 +83,6 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     justifyContent: "center",
     position: "relative",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
     ":first-child": {
       borderLeftStyle: "solid",
@@ -131,16 +122,6 @@ const styles = stylex.create({
     position: "absolute",
   },
   caret: {
-    animationDuration: {
-      default: "1000ms",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: caretBlink,
-    animationTimingFunction: "linear",
     backgroundColor: "var(--interactive-fg-alt)",
     height: "var(--size-xxs)",
     width: 1,
@@ -304,7 +285,7 @@ const InputOTP = React.forwardRef<HTMLDivElement, InputOTPProps>(
               onPaste={handlePaste}
               onFocus={(e) => e.target.select()}
               disabled={disabled}
-              {...stylex.props(styles.input, value !== "" && styles.inputFilled)}
+              {...stylex.props(styles.input, motion.state, value !== "" && styles.inputFilled)}
             />
             {index === Math.floor(length / 2) - 1 && length > 3 && (
               <div {...stylex.props(styles.divider)}>
@@ -330,7 +311,7 @@ const InputOTPSlot = React.forwardRef<
   }
 >(({ index: _index, char, hasFakeCaret, isActive, ...props }, ref) => (
   <div
-    {...stylex.props(styles.slot, isActive && styles.slotActive)}
+    {...stylex.props(styles.slot, motion.state, isActive && styles.slotActive)}
   >
     <input
       ref={ref}
@@ -340,7 +321,7 @@ const InputOTPSlot = React.forwardRef<
     {char}
     {hasFakeCaret && (
       <div {...stylex.props(styles.caretWrap)}>
-        <div {...stylex.props(styles.caret)} />
+        <div {...stylex.props(styles.caret, motion.blink)} />
       </div>
     )}
   </div>

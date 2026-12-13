@@ -2,6 +2,8 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type ButtonVariant =
   | "default"
   | "destructive"
@@ -52,16 +54,11 @@ export interface ButtonProps
   size?: ButtonSize
 }
 
-/* Solid variants nudge down a hair when pressed (see `pressNudge`) */
-const RAISED_VARIANTS: ReadonlySet<ButtonVariant> = new Set([
-  "default",
-  "destructive",
-  "caution",
-  "positive",
-  "secondary",
-  "outline",
-])
-
+// Motion: every variant presses (motion.press: colour transitions plus a
+// scale to --motion-press-scale on :active). Hover colours are gated behind
+// (hover: hover) and (pointer: fine) so a tap doesn't leave them stuck; where a
+// variant also has an :active colour, :active repeats the media key so it
+// still outranks the gated hover (see motion-shared.ts, rule 4).
 const styles = stylex.create({
   base: {
     alignItems: "center",
@@ -76,9 +73,6 @@ const styles = stylex.create({
     gap: "var(--spacing-xs)",
     justifyContent: "center",
     textDecorationLine: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     whiteSpace: "nowrap",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -92,126 +86,195 @@ const styles = stylex.create({
     },
   },
   variantDefault: {
-    backgroundColor: "var(--action-primary-bg)",
+    backgroundColor: {
+      default: "var(--action-primary-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-hover)",
+      },
+      ":active": {
+        default: "var(--action-primary-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-active)",
+      },
+    },
     backgroundImage: "var(--control-solid-sheen)",
     boxShadow: "var(--control-solid-shadow)",
     color: "var(--action-primary-fg)",
-    ":hover": {
-      backgroundColor: "var(--action-primary-bg-hover)",
-    },
-    ":active": {
-      backgroundColor: "var(--action-primary-bg-active)",
-    },
-  },
-  /* Solid variants settle a half-pixel into the page when pressed. */
-  pressNudge: {
-    ":active": {
-      transform: "translateY(0.5px)",
-    },
   },
   variantDestructive: {
-    backgroundColor: "var(--destructive-bg)",
+    backgroundColor: {
+      default: "var(--destructive-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-bg-hover)",
+      },
+      ":active": {
+        default: "var(--destructive-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-bg-active)",
+      },
+    },
     boxShadow: "var(--elevation-control-solid)",
     color: "var(--destructive-fg)",
-    ":hover": {
-      backgroundColor: "var(--destructive-bg-hover)",
-    },
-    ":active": {
-      backgroundColor: "var(--destructive-bg-active)",
-    },
   },
   variantCaution: {
-    backgroundColor: "var(--cautionary-bg)",
+    backgroundColor: {
+      default: "var(--cautionary-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--cautionary-bg-alt)",
+      },
+    },
     borderColor: "transparent",
     color: "var(--cautionary-fg)",
-    ":hover": {
-      backgroundColor: "var(--cautionary-bg-alt)",
-    },
   },
   variantPositive: {
-    backgroundColor: "var(--positive-bg)",
+    backgroundColor: {
+      default: "var(--positive-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--positive-bg-alt)",
+      },
+    },
     borderColor: "transparent",
     color: "var(--positive-fg)",
-    ":hover": {
-      backgroundColor: "var(--positive-bg-alt)",
-    },
   },
   // A raised control in the surface colour. The elevation token draws the
   // edge, so the border keeps its width and gives up its colour.
   variantOutline: {
-    backgroundColor: "var(--control-bg)",
+    backgroundColor: {
+      default: "var(--control-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--control-bg-hover)",
+      },
+      ":active": {
+        default: "var(--action-secondary-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-active)",
+      },
+    },
     borderColor: "transparent",
     borderWidth: 1,
     boxShadow: "var(--control-shadow)",
-    color: "var(--action-secondary-fg)",
-    ":hover": {
-      backgroundColor: "var(--control-bg-hover)",
-    },
-    ":active": {
-      backgroundColor: "var(--action-secondary-bg-active)",
-      color: "var(--action-secondary-fg-active)",
+    color: {
+      default: "var(--action-secondary-fg)",
+      ":active": "var(--action-secondary-fg-active)",
     },
   },
   variantDashed: {
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-hover)",
+      },
+      ":active": {
+        default: "var(--action-secondary-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-active)",
+      },
+    },
     borderColor: "var(--action-secondary-border)",
     borderStyle: "dashed",
     borderWidth: 1,
-    color: "var(--container-fg-alt)",
-    ":hover": {
-      backgroundColor: "var(--action-secondary-bg-hover)",
-      color: "var(--container-fg)",
-    },
-    ":active": {
-      backgroundColor: "var(--action-secondary-bg-active)",
+    color: {
+      default: "var(--container-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--container-fg)",
+      },
     },
   },
   variantSecondary: {
-    backgroundColor: "var(--action-neutral-bg)",
+    backgroundColor: {
+      default: "var(--action-neutral-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-neutral-bg-hover)",
+      },
+    },
     boxShadow: "var(--control-shadow)",
     color: "var(--action-neutral-fg)",
-    ":hover": {
-      backgroundColor: "var(--action-neutral-bg-hover)",
-    },
   },
   variantGhost: {
-    backgroundColor: "transparent",
-    color: "var(--action-tertiary-fg)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--action-tertiary-fg-alt)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    color: {
+      default: "var(--action-tertiary-fg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-fg-alt)",
+      },
     },
   },
   variantMutedGhost: {
-    backgroundColor: "transparent",
-    color: "var(--container-fg-alt)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--container-fg)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    color: {
+      default: "var(--container-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--container-fg)",
+      },
     },
   },
   variantDangerGhost: {
-    backgroundColor: "transparent",
-    color: "var(--container-fg-alt)",
-    ":hover": {
-      backgroundColor: "var(--destructive-bg-alt)",
-      color: "var(--destructive-fg)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-bg-alt)",
+      },
+    },
+    color: {
+      default: "var(--container-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-fg)",
+      },
     },
   },
   variantFadedGhost: {
-    backgroundColor: "transparent",
-    color: "var(--container-fg-alt)",
-    opacity: 0.6,
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--container-fg)",
-      opacity: 1,
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    color: {
+      default: "var(--container-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--container-fg)",
+      },
+    },
+    opacity: {
+      default: 0.6,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
     },
   },
   // A field trigger (DatePicker) is pressed, not typed into, so it is raised
   // like a select trigger. The elevation token draws its edge.
   variantInput: {
-    backgroundColor: "var(--control-bg)",
+    backgroundColor: {
+      default: "var(--control-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderColor: "transparent",
     borderWidth: 1,
     boxShadow: "var(--control-shadow)",
@@ -219,9 +282,8 @@ const styles = stylex.create({
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
     paddingInline: "var(--spacing-lg)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
+    // Kept in the legacy namespace form so it overrides base's `:disabled`
+    // opacity (the same StyleX key); the two syntaxes don't merge.
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
       borderColor: "var(--interactive-border-disabled)",
@@ -231,7 +293,13 @@ const styles = stylex.create({
     },
   },
   variantInputMuted: {
-    backgroundColor: "var(--control-bg)",
+    backgroundColor: {
+      default: "var(--control-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderColor: "transparent",
     borderWidth: 1,
     boxShadow: "var(--control-shadow)",
@@ -239,9 +307,8 @@ const styles = stylex.create({
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
     paddingInline: "var(--spacing-lg)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
+    // Kept in the legacy namespace form so it overrides base's `:disabled`
+    // opacity (the same StyleX key); the two syntaxes don't merge.
     ":disabled": {
       backgroundColor: "var(--interactive-bg-disabled)",
       borderColor: "var(--interactive-border-disabled)",
@@ -256,10 +323,14 @@ const styles = stylex.create({
     color: "var(--action-primary-bg)",
     height: "auto",
     padding: 0,
-    textUnderlineOffset: "var(--spacing-xs)",
-    ":hover": {
-      textDecorationLine: "underline",
+    textDecorationLine: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "underline",
+      },
     },
+    textUnderlineOffset: "var(--spacing-xs)",
   },
   // Inline padding grows with the height, 0.33–0.43 of it across every size
   // and density: sm → md, default → lg, lg → xl.
@@ -375,8 +446,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...stylex.props(
           styles.base,
           sizeStyles[size],
+          motion.press,
           variantStyles[variant],
-          RAISED_VARIANTS.has(variant) && styles.pressNudge,
           align === "start" && styles.alignStart,
           fullWidth && styles.fullWidth,
           shape === "round" && styles.round,

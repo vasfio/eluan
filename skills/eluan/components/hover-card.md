@@ -124,7 +124,7 @@ No size prop. The panel is a fixed 16rem wide and as tall as its content. <!-- R
 - Placement: below the trigger and centred on it (`side="bottom"`, `align="center"`), 4px away, keeping 8px from the viewport edge. It flips and shifts to stay inside the viewport.
 - Timing: `openDelay` 700ms and `closeDelay` 300ms by default. The pointer can move from the trigger onto the card without it closing.
 - Overflow and truncation: no maximum height. Keep content short.
-- Motion: appears and disappears without animation. Don't add your own.
+- Motion: the card pops from its trigger: it grows from 96% and 4px towards the trigger with a fade over 200ms, and leaves in 150ms. Under reduced motion it only fades. Don't add your own.
 - Portal: HoverCardContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one card. See `../foundations/theming.md`.
 
 ## 12. API

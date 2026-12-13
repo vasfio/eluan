@@ -158,7 +158,7 @@ No size prop. The field is `--size-lg` tall, from Input, and follows density.
 - AutocompleteSearch filtering: by default a case-insensitive substring match on `label`, `value` and `description`, capped at `maxResults`. With `showAllOnFocus`, focusing shows the options before typing. When the server already filtered the results, pass them as `options` with `filterFn={() => true}`.
 - AutocompleteSearch selection puts the option's `label` in the field and calls `onValueChange(label)` and `onSelect(option)`.
 - AutocompleteSearch's list is positioned under the field inside the component, not in a portal. An ancestor with `overflow: hidden` clips it; give it room. It scrolls when long and closes on a click outside.
-- Motion: spinners rotate once per second and stop under reduced motion; colour transitions over 150ms. Don't add your own.
+- Motion: the loading spinner turns every 0.8s and keeps turning, slower, under reduced motion; colours change over 150ms and the clear button presses in when pushed. Don't add your own.
 
 ## 12. API
 

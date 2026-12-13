@@ -34,7 +34,7 @@ These always apply.
 7. Never pass `className` or `style` to an Eluan component. Most drop them; the few that forward them (Toast, and parts that are plain Radix re-exports such as the Tabs root, menu Group, Portal and Sub parts, NavigationMenuLink) aren't a supported styling path, and on Toast they replace Eluan's styling. Lay components out with Stack, Row, Grid and Box; put anything those don't cover (position, overflow, a fixed width) on a wrapper element you own.
 8. Use the semantic token layer (`--container-*`, `--interactive-*`, `--action-*`, tone tokens, `--spacing-*`, `--size-*`, `--curves-*`, `--font-size-*`). Never use primitives such as `--color-mono-500` or `--spacing-space-4`.
 9. Import components and theme helpers from `@eluan/core` only. Don't import `@radix-ui/*` primitives or `@eluan/tokens` when Eluan wraps or re-exports them.
-10. Depth comes from the look, through components: cards are flat, controls are raised, fields are recessed, and overlays carry their own elevation level. Never write a `box-shadow` value. Eluan has no motion tokens yet: don't add transitions or animations.
+10. Depth comes from the look, through components: cards are flat, controls are raised, fields are recessed, and overlays carry their own elevation level. Never write a `box-shadow` value. Components bring their own motion; don't animate them. Motion you add to your own elements reads the `--duration-*`, `--ease-*` and `--motion-*` tokens, so reduced motion applies.
 
 Lay out with the layout primitives: [Stack](components/stack.md), [Row](components/row.md), [Grid](components/grid.md) and [Box](components/box.md), whose `gap` and `pad` props take `--spacing-*` steps by name, and [Icon](components/icon.md) for icon sizes. For what they don't cover, style your own element with CSS that reads tokens: a stylesheet, CSS modules, StyleX, or an inline style object. Some older examples here lay out with inline-styled `div`s; prefer the primitives.
 
@@ -62,7 +62,7 @@ Never restyle a component to move it from one role to another.
 5. Read each component file you'll use.
 6. Read foundations for any visual choice the components don't settle.
 7. Build. Then check your output against each component's Rules and Don'ts.
-8. Run `npx @eluan/core check` on the files you touched and fix what it reports.
+8. Run `npx @eluan/core check` on the files you touched and fix what it reports: raw colours, lengths, durations and curves, `transition: all`, `className` on Eluan components and the rest.
 9. Render the screen at a desktop width and look at it before you call it done (see Before you finish).
 
 ## Before you finish
@@ -190,7 +190,7 @@ If you can't render the screen, say so plainly in your summary rather than repor
 | `foundations/spacing.md` | any margin, padding, gap or fixed size |
 | `foundations/radius.md` | any corner |
 | `foundations/elevation.md` | any shadow or layering, or a card's elevation |
-| `foundations/motion.md` | any transition or animation (no tokens yet) |
+| `foundations/motion.md` | any transition or animation, or a reduced-motion setting |
 | `foundations/iconography.md` | adding an icon |
 
 ## When nothing fits

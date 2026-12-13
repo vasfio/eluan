@@ -156,7 +156,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 - Responsive: at and above `mobileBreakpoint` the nav and actions show inline; below it they're hidden and the menu button appears. The mobile Sheet is 18.75rem wide on small screens.
 - Overflow and truncation: links don't wrap. If the row overflows just above the breakpoint, raise `mobileBreakpoint`.
 - Sticky: `sticky` pins the bar within its nearest scrolling container, not always the viewport.
-- Motion: the mobile Sheet slides in and out; Buttons have their own colour transitions. Don't add your own.
+- Motion: the mobile Sheet slides in from the right and out again; Buttons press and change colour on their own. Don't add your own.
 - Choosing an item in the mobile menu runs its `onClick` (if any) and closes the menu.
 
 ## 12. API

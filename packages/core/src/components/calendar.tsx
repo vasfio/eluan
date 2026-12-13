@@ -292,7 +292,6 @@ const styles = stylex.create({
   },
   dayButton: {
     alignItems: "center",
-    borderRadius: "inherit",
     display: "inline-flex",
     fontFamily: "var(--font-mono)",
     fontSize: "var(--font-size-sm)",
@@ -300,14 +299,23 @@ const styles = stylex.create({
     height: "var(--size-md)",
     justifyContent: "center",
     padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, border-radius, color",
-    transitionTimingFunction: "ease",
     whiteSpace: "nowrap",
     width: "100%",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      borderRadius: "var(--control-radius)",
+    // No transition (motion spec: Calendar has none). Days highlight at once,
+    // under the pointer and under the arrow keys; hover only on a real pointer.
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    borderRadius: {
+      default: "inherit",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--control-radius)",
+      },
     },
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -392,9 +400,11 @@ const calendarStyles = `
   border-top-left-radius: var(--control-radius);
   border-top-right-radius: 0;
 }
-.eluan-calendar-selected > button:hover {
-  background-color: var(--action-primary-bg-hover);
-  color: var(--interactive-fg-selected);
+@media (hover: hover) and (pointer: fine) {
+  .eluan-calendar-selected > button:hover {
+    background-color: var(--action-primary-bg-hover);
+    color: var(--interactive-fg-selected);
+  }
 }
 .eluan-calendar-today > button {
   position: relative;
@@ -423,13 +433,15 @@ const calendarStyles = `
   border-radius: 0;
   color: var(--interactive-fg-alt);
 }
-.eluan-calendar-range-middle > button,
-.eluan-calendar-range-middle > button:hover {
+.eluan-calendar-range-middle > button {
   border-radius: 0;
 }
-.eluan-calendar-range-middle > button:hover {
-  background-color: var(--interactive-bg-hover);
-  color: var(--interactive-fg);
+@media (hover: hover) and (pointer: fine) {
+  .eluan-calendar-range-middle > button:hover {
+    background-color: var(--interactive-bg-hover);
+    border-radius: 0;
+    color: var(--interactive-fg);
+  }
 }
 `
 

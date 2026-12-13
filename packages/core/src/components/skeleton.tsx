@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export interface SkeletonProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
   /** Width of the placeholder. Numbers are treated as pixels. Defaults to `100%`. */
@@ -22,6 +24,7 @@ function Skeleton({
       {...props}
       {...stylex.props(
         styles.root,
+        motion.pulse,
         dynamicStyles.size(width, height),
         radius != null && dynamicStyles.radius(radius)
       )}
@@ -29,27 +32,10 @@ function Skeleton({
   )
 }
 
-const pulse = stylex.keyframes({
-  "0%, 100%": {
-    opacity: 1,
-  },
-  "50%": {
-    opacity: 0.5,
-  },
-})
-
+// Motion: the placeholder breathes with motion.pulse, which keeps running
+// under reduced motion (a skeleton that stops reads as broken).
 const styles = stylex.create({
   root: {
-    animationDuration: {
-      default: "2s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: pulse,
-    animationTimingFunction: "cubic-bezier(0.4, 0, 0.6, 1)",
     backgroundColor: "var(--container-bg-alt)",
     borderRadius: "var(--curves-md)",
     flexShrink: 0,

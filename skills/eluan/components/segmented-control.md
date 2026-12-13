@@ -124,7 +124,7 @@ SegmentedControl has no variants. `size` and `fullWidth` control its look.
 
 - Responsive: inline and as wide as its segments by default, so it sits in a row with a heading. `fullWidth` fills the container with equal segments.
 - Overflow and truncation: labels never wrap. Too many or too-long segments overflow the container; keep labels short.
-- Motion: text and background colours transition over 150ms. The raised segment doesn't slide between positions. Don't add motion.
+- Motion: the raised segment bubbles to the chosen option: its leading edge leaves first (200ms), the trailing edge follows on a small spring (420ms), so it stretches in flight and lands. A resize puts it in place without animating; under reduced motion it moves at once. The labels change colour over 150ms. Don't add motion.
 
 ## 12. API
 

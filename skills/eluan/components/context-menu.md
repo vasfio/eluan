@@ -153,7 +153,7 @@ ContextMenu has no size prop. Item text is `--font-size-sm` and padding comes fr
 - Overflow and truncation: no maximum height or scroll. Keep menus short.
 - Closing: selecting an item closes the menu unless `onSelect` calls `event.preventDefault()`. Escape and outside clicks close it.
 - Disabled trigger: `disabled` on `ContextMenuTrigger` restores the browser's native menu.
-- Motion: none. Don't add any.
+- Motion: the menu appears at the pointer at once and only fades as it leaves, over 100ms: it is opened many times a day. Rows highlight instantly. Don't add any.
 
 ## 12. API
 

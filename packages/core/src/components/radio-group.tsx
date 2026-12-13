@@ -2,6 +2,8 @@ import * as React from "react"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type RadioGroupProps = Omit<
   React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>,
   "className" | "style"
@@ -23,9 +25,26 @@ const styles = stylex.create({
       gap: "var(--spacing-lg)",
     },
   },
+  // Motion: the ring changes colour with motion.state; the dot springs in with
+  // motion.bubbleMark (fades in, and scales up from --motion-bubble-mark-scale
+  // on --ease-bubble; leaves with a quick fade). Hover is gated behind
+  // (hover: hover) and (pointer: fine);
+  // :disabled repeats the media key so a hovered disabled item keeps its
+  // disabled fill (see motion-shared.ts, rule 4). The checked fill is an
+  // attribute condition, which outranks both.
   item: {
     aspectRatio: "1 / 1",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+      ":disabled": {
+        default: "var(--interactive-bg-disabled)",
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-disabled)",
+      },
+    },
     borderColor: "var(--interactive-border-alt)",
     borderRadius: "var(--radius-radius-full)",
     borderStyle: "solid",
@@ -33,13 +52,7 @@ const styles = stylex.create({
     boxSizing: "border-box",
     flexShrink: 0,
     height: "var(--size-xxs)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
     ":focus": {
       outlineStyle: "none",
     },
@@ -50,7 +63,6 @@ const styles = stylex.create({
       outlineWidth: "1px",
     },
     ":disabled": {
-      backgroundColor: "var(--interactive-bg-disabled)",
       color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
     },
@@ -64,16 +76,7 @@ const styles = stylex.create({
     display: "flex",
     height: "100%",
     justifyContent: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "100%",
-    "[data-state=unchecked]": {
-      opacity: 0,
-    },
-    "[data-state=checked]": {
-      opacity: 1,
-    },
   },
   dot: {
     backgroundColor: "var(--interactive-bg)",
@@ -98,8 +101,8 @@ const RadioGroupItem = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
   RadioGroupItemProps
 >((props, ref) => (
-  <RadioGroupPrimitive.Item ref={ref} {...props} {...stylex.props(styles.item)}>
-    <RadioGroupPrimitive.Indicator forceMount {...stylex.props(styles.indicator)}>
+  <RadioGroupPrimitive.Item ref={ref} {...props} {...stylex.props(styles.item, motion.state)}>
+    <RadioGroupPrimitive.Indicator forceMount {...stylex.props(styles.indicator, motion.bubbleMark)}>
       <div {...stylex.props(styles.dot)} />
     </RadioGroupPrimitive.Indicator>
   </RadioGroupPrimitive.Item>

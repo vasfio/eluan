@@ -155,7 +155,7 @@ Table has no size prop. Header cells are `--size-xl` tall and data cells pad `--
 
 - Responsive: Table is full width. When columns don't fit, the wrapper scrolls horizontally; the page doesn't. Drop low-priority columns on narrow screens rather than squeezing them. <!-- REVIEW: column-dropping advice drafted. -->
 - Overflow and truncation: cells wrap by default. Keep identifiers short; nothing truncates.
-- Motion: row colours transition over 150ms. Don't add your own.
+- Motion: row colours change over 150ms; hover applies only with a mouse or trackpad. Don't add your own.
 
 ## 12. API
 

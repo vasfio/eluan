@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
 const Select = SelectPrimitive.Root
 
@@ -52,6 +53,10 @@ export type SelectScrollButtonProps = Omit<
   "className" | "style"
 >
 
+// Motion: the trigger's colour changes use motion.state; the content pops from
+// the trigger (motion.pop with Radix's transform-origin). Radix Select has no
+// exit presence, so the content unmounts on close without the pop-out. Options
+// highlight instantly.
 const styles = stylex.create({
   trigger: {
     alignItems: "center",
@@ -233,6 +238,7 @@ const SelectTrigger = React.forwardRef<
     {...props}
     {...stylex.props(
       styles.trigger,
+      motion.state,
       variant === "calendarCaption" && styles.triggerCalendarCaption,
       variant === "countryCode" && styles.triggerCountryCode
     )}
@@ -287,6 +293,8 @@ const SelectContent = React.forwardRef<
         {...props}
         {...stylex.props(
           styles.content,
+          motion.pop,
+          motionOrigin.select,
           position === "popper" && styles.contentPopper,
           layout === "auto" && styles.contentAuto,
           layout === "country" && styles.contentCountry

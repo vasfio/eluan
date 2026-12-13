@@ -6,6 +6,7 @@ import {
   themes as builtInThemes,
   type CurveScale,
   type Mode,
+  type MotionPreference,
   type SpacingScale,
   type Theme,
   type TypesetViewport,
@@ -21,7 +22,7 @@ import {
 // Eluan theme provider
 // ============================================
 // A drop-in React context for setting Eluan's theme axes (theme, mode,
-// spacing, curves, typeset) in a client app. It writes the corresponding
+// spacing, curves, typeset, motion) in a client app. It writes the corresponding
 // `data-*` attributes to a target element (defaults to `<html>`) so the CSS
 // variables in @eluan/tokens activate, and dynamically loads the fonts for the
 // active theme.
@@ -29,6 +30,10 @@ import {
 // `typeset` is the odd one out: its default "auto" *removes* data-typeset so
 // the fluid type scale follows the viewport. Only an explicit pin is written
 // to the DOM, and only an explicit pin is persisted.
+//
+// `motion` works the same way: its default "system" *removes* data-motion so
+// the OS prefers-reduced-motion setting decides; "reduced" and "none" are
+// written to the DOM.
 //
 // Usage:
 //   import { EluanProvider } from "@eluan/core"
@@ -72,11 +77,13 @@ export interface EluanThemeState {
   spacing: SpacingScale
   curves: CurveScale
   typeset: TypesetPin
+  motion: MotionPreference
   setTheme: (t: ThemeName) => void
   setMode: (m: Mode) => void
   setSpacing: (s: SpacingScale) => void
   setCurves: (c: CurveScale) => void
   setTypeset: (t: TypesetPin) => void
+  setMotion: (m: MotionPreference) => void
 }
 
 const EluanThemeContext = React.createContext<EluanThemeState | null>(null)
@@ -87,6 +94,7 @@ const STORAGE_KEYS = {
   spacing: "eluan:spacing",
   curves: "eluan:curves",
   typeset: "eluan:typeset",
+  motion: "eluan:motion",
 } as const
 
 const STYLE_ELEMENT_ID = "eluan-custom-themes"
@@ -109,6 +117,12 @@ export interface EluanProviderProps {
    * to one column.
    */
   defaultTypeset?: TypesetPin
+  /**
+   * Initial motion preference. `"system"` (default) leaves `data-motion` off
+   * so the OS `prefers-reduced-motion` setting decides; `"reduced"` removes
+   * movement and keeps fades; `"none"` removes all motion except loops.
+   */
+  defaultMotion?: MotionPreference
   /**
    * Custom themes created via `createTheme()`. Each is registered by name and
    * its CSS is injected into a single `<style>` element so `setTheme(name)`
@@ -191,6 +205,7 @@ export function EluanProvider({
   defaultSpacing = "standard",
   defaultCurves = "sweeping",
   defaultTypeset = "auto",
+  defaultMotion = "system",
   customThemes,
   persist = true,
   followSystemMode = true,
@@ -283,6 +298,16 @@ export function EluanProvider({
     return defaultTypeset
   })
 
+  // Only "reduced" and "none" are ever written to storage — "system" clears
+  // the key — mirroring typeset.
+  const [motion, setMotionState] = React.useState<MotionPreference>(() => {
+    if (persist) {
+      const stored = readStored(STORAGE_KEYS.motion)
+      if (stored === "reduced" || stored === "none") return stored
+    }
+    return defaultMotion
+  })
+
   // Apply the data-* attributes to the target element on every change.
   // For custom themes we set `data-theme=<base>` so all the base theme's
   // tokens activate, then `data-theme-custom=<name>` so the createTheme()
@@ -311,7 +336,15 @@ export function EluanProvider({
     } else {
       el.setAttribute("data-typeset", typeset)
     }
-  }, [theme, mode, spacing, curves, typeset, target, customThemeMap])
+
+    // "system" is the absence of the attribute: the OS prefers-reduced-motion
+    // media query in motion.css decides.
+    if (motion === "system") {
+      el.removeAttribute("data-motion")
+    } else {
+      el.setAttribute("data-motion", motion)
+    }
+  }, [theme, mode, spacing, curves, typeset, motion, target, customThemeMap])
 
   // Lazily load fonts for the active theme. Custom themes inherit fonts
   // from their base theme — they only need to load their `extends` fonts.
@@ -379,6 +412,15 @@ export function EluanProvider({
     },
     [persist]
   )
+  const setMotion = React.useCallback(
+    (m: MotionPreference) => {
+      setMotionState(m)
+      if (!persist) return
+      if (m === "system") clearStored(STORAGE_KEYS.motion)
+      else writeStored(STORAGE_KEYS.motion, m)
+    },
+    [persist]
+  )
 
   const value = React.useMemo<EluanThemeState>(
     () => ({
@@ -387,11 +429,13 @@ export function EluanProvider({
       spacing,
       curves,
       typeset,
+      motion,
       setTheme,
       setMode,
       setSpacing,
       setCurves,
       setTypeset,
+      setMotion,
     }),
     [
       theme,
@@ -399,11 +443,13 @@ export function EluanProvider({
       spacing,
       curves,
       typeset,
+      motion,
       setTheme,
       setMode,
       setSpacing,
       setCurves,
       setTypeset,
+      setMotion,
     ]
   )
 

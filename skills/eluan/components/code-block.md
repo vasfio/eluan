@@ -128,7 +128,7 @@ CodeBlock has no size prop. Code uses `--font-size-sm`; it fills its parent's wi
 - Responsive: fills its parent's width. Long lines scroll horizontally inside the block; they never wrap.
 - Overflow and truncation: the block grows to fit every line. For long files, show an excerpt or wrap the block in a height-limited [ScrollArea](./scroll-area.md). <!-- REVIEW: drafted; no height limit in source. -->
 - Copy: copies the active variant's code with the Clipboard API, which needs a secure context (HTTPS or localhost).
-- Motion: language buttons fade colour over 150ms. Don't add your own.
+- Motion: the copy button presses in, and its icon swaps to a tick with a fade, a slight scale and a blur over 150ms; language buttons change colour over 150ms. Don't add your own.
 
 ## 12. API
 

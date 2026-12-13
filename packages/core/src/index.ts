@@ -91,6 +91,7 @@ export {
   modes,
   spacingScales,
   curveScales,
+  motionPreferences,
   themeFonts,
   loadThemeFonts,
   typeset,
@@ -103,6 +104,7 @@ export {
   type Mode,
   type SpacingScale,
   type CurveScale,
+  type MotionPreference,
   type TypesetStep,
   type TypesetViewport,
 } from "@eluan/tokens"

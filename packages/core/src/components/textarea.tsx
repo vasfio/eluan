@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export interface TextareaProps
   extends Omit<React.ComponentProps<"textarea">, "className" | "style"> {}
 
@@ -10,13 +12,15 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         ref={ref}
         {...props}
-        {...stylex.props(styles.root)}
+        {...stylex.props(styles.root, motion.state)}
       />
     )
   }
 )
 Textarea.displayName = "Textarea"
 
+// Motion: border, background and shadow changes (focus, disabled) use
+// motion.state, matching Input.
 const styles = stylex.create({
   root: {
     backgroundColor: "var(--control-field-bg)",

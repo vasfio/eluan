@@ -143,7 +143,7 @@ const [address, setAddress] = useState<Address | null>(null);
 - Responsive: horizontal steps sit in one row and don't wrap; connectors stretch to fill the space between them, down to `--size-sm`. Switch to `orientation="vertical"` in narrow containers. <!-- REVIEW: no responsive guidance in source; drafted from the stories' vertical description. -->
 - Overflow and truncation: titles and descriptions wrap; nothing truncates. Keep titles short.
 - Vertical: the connector runs down from the centre of the indicator, at least `--spacing-xl` tall.
-- Motion: indicator and connector colours transition over 150ms. Don't add your own.
+- Motion: clickable step buttons press in when pushed; indicator and connector colours change over 150ms. Don't add your own.
 
 ## 12. API
 

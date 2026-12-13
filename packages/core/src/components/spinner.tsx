@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type SpinnerSize = "default" | "sm" | "lg" | "xl"
 
 export interface SpinnerProps
@@ -16,7 +18,7 @@ const Spinner = React.forwardRef<HTMLDivElement, SpinnerProps>(
         role="status"
         aria-label="Loading"
         {...props}
-        {...stylex.props(styles.root, sizeStyles[size])}
+        {...stylex.props(styles.root, motion.spin, sizeStyles[size])}
       >
         <span {...stylex.props(styles.srOnly)}>Loading...</span>
       </div>
@@ -25,24 +27,10 @@ const Spinner = React.forwardRef<HTMLDivElement, SpinnerProps>(
 )
 Spinner.displayName = "Spinner"
 
-const spin = stylex.keyframes({
-  to: {
-    transform: "rotate(360deg)",
-  },
-})
-
 const styles = stylex.create({
+  // Turns via motion.spin: 0.8s, and slower (never frozen) under reduced
+  // motion, so "loading" still reads.
   root: {
-    animationDuration: {
-      default: "1s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: spin,
-    animationTimingFunction: "linear",
     borderColor: "currentColor",
     borderRadius: "var(--radius-radius-full)",
     borderStyle: "solid",

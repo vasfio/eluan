@@ -117,7 +117,7 @@ const files: TreeNode[] = [{ id: "logo", name: "logo.svg", icon: <FileImage size
 - Clicking a parent selects it and toggles it in one action. If parents shouldn't be selectable, ignore parent nodes in `onSelect` (check `node.children?.length`). <!-- REVIEW: workaround drafted; the source always calls onSelect for parents. -->
 - Responsive: TreeView fills its parent's width. Put it in a fixed-width panel and wrap that in [ScrollArea](./scroll-area.md) for long trees.
 - Overflow and truncation: labels stay on one line and truncate with an ellipsis; there's no tooltip with the full name.
-- Motion: chevrons turn over 150ms and children expand and collapse over 200ms; both animations drop to near zero under reduced motion. Don't add your own.
+- Motion: branches open in place over 280ms and close over 200ms, at once under reduced motion; chevrons turn over 200ms. Row hover is instant and applies only with a mouse or trackpad. Don't add your own.
 
 ## 12. API
 

@@ -127,7 +127,7 @@ ScrollArea has no size prop. It takes the size of its parent. The scrollbar widt
 
 - Responsive: fills its parent in both directions; resize the parent, not the ScrollArea.
 - Overflow and truncation: content wider or taller than the box is clipped and scrolls. Without a horizontal ScrollBar, horizontal overflow stays clipped.
-- Motion: scrollbars appear and hide per `type` (Radix, `scrollHideDelay` 600ms by default), with no animation. Don't add your own.
+- Motion: scrollbars appear and hide per `type` (Radix, `scrollHideDelay` 600ms by default) without a fade; their colours change over 150ms. Don't add your own.
 - Right-to-left: pass `dir="rtl"` to move the vertical scrollbar to the left.
 
 ## 12. API

@@ -155,7 +155,7 @@ DrawerTitle and DrawerDescription use the `--container-*` pair, where Sheet uses
 
 - Responsive: no breakpoint behaviour. The drawer stays inline at every width and never becomes an overlay. On narrow screens, use a [Sheet](./sheet.md) instead. <!-- REVIEW: the docs site says the drawer overlays below 1024px; drawer.tsx has no such code. -->
 - Overflow and truncation: the panel clips its content and the inner column is fixed to the panel width. Long content doesn't scroll; wrap the body in a [ScrollArea](./scroll-area.md). <!-- REVIEW: scroll composition drafted; drawer.tsx sets overflow hidden and no scroll region. -->
-- Motion: the panel's width animates over 300ms. The transition isn't reduced for `prefers-reduced-motion`. Don't add your own. <!-- REVIEW: drawer.tsx doesn't gate this width transition on reduced motion. -->
+- Motion: the panel is in the layout, not over it, so it opens and closes by width over 200ms (`--motion-slide-duration`, `--ease-in-out`) while the content beside it reflows; at once under reduced motion. Don't add your own.
 - Controlled or uncontrolled: pass `open` and `onOpenChange` to control it, or `defaultOpen` to start open.
 
 ## 12. API

@@ -141,7 +141,7 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 - Responsive: below 768px the viewport and panels stretch to full width. There is no collapsed or mobile menu.
 - Overflow and truncation: set your panel layout's width yourself (a grid or column inside the content). Nothing truncates.
 - Hover timing: panels open 200ms after the pointer enters a trigger (`delayDuration`); moving between triggers within 300ms skips the delay (`skipDelayDuration`).
-- Motion: trigger colours transition over 150ms and the chevron rotates over 150ms. Don't add more.
+- Motion: the viewport pops down from the menu bar over 200ms and leaves in 150ms (only the fade under reduced motion). Moving between items swaps the panel and resizes the viewport at once, without sliding. Trigger colours change over 150ms and the chevron turns over 200ms. Don't add more.
 
 ## 12. API
 

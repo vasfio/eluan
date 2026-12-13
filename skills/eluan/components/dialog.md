@@ -176,7 +176,7 @@ const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
 
 - Responsive: below 640px the header centres its text and the footer stacks its buttons full width with the last button (the confirm action) on top; from 640px the header aligns left and the footer is a right-aligned row.
 - Overflow and truncation: the panel has no maximum height and doesn't scroll. Keep dialog content short; move anything long to a [Sheet](./sheet.md). <!-- REVIEW: dialog.tsx sets no max-height or overflow; long content runs off-screen. Not in the fix plan. -->
-- Motion: the dialog appears and disappears without animation. Don't add your own.
+- Motion: the dialog rises from 96% at the centre with a fade over 280ms and leaves in 200ms, while the scrim fades. Under reduced motion it only fades. `layout="command"` doesn't animate: a command palette appears and leaves at once. Don't add your own.
 - Dismissal: Escape, a click on the scrim, the close button or a DialogClose all close it and fire `onOpenChange(false)`. To keep it open while a request runs, ignore `onOpenChange` in that window (see the example).
 - Portal: DialogContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider` so the dialog inherits the scope's tokens; `container` overrides it for one dialog. See `../foundations/theming.md`.
 

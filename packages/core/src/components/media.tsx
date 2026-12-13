@@ -2,6 +2,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Loader2, Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 export type MediaRatio = "auto" | "square" | "video" | "portrait" | "wide"
 export type MediaRounded = "none" | "sm" | "md" | "lg" | "xl" | "full"
 
@@ -55,7 +57,7 @@ const Image = React.forwardRef<HTMLImageElement, ImageProps>(
       <div {...stylex.props(styles.frame, ratioStyles[mediaRatio], roundedStyles[mediaRounded])}>
         {loading && (
           <div {...stylex.props(styles.loadingOverlay)} role="status" aria-label="Loading image">
-            <Loader2 aria-hidden="true" {...stylex.props(styles.spinner)} />
+            <Loader2 aria-hidden="true" {...stylex.props(styles.spinner, motion.spin)} />
           </div>
         )}
         <img
@@ -166,16 +168,20 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
           {...stylex.props(styles.media)}
         />
         {showControls && (
-          <div {...stylex.props(styles.controls, controlsVisible && styles.controlsVisible)}>
+          <div {...stylex.props(styles.controls, motion.state, controlsVisible && styles.controlsVisible)}>
             <div {...stylex.props(styles.progressTrack)}>
-              <div {...stylex.props(styles.progressFill)} style={{ width: `${progress}%` }} />
+              <div
+                data-media-progress=""
+                {...stylex.props(styles.progressFill, motion.slide)}
+                style={{ transform: `translateX(-${100 - progress}%)` }}
+              />
             </div>
             <div {...stylex.props(styles.controlRow)}>
               <button
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                {...stylex.props(styles.controlButton)}
+                {...stylex.props(styles.controlButton, motion.press)}
               >
                 {isPlaying ? (
                   <Pause aria-hidden="true" {...stylex.props(styles.controlIcon)} />
@@ -187,7 +193,7 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted ? "Unmute" : "Mute"}
-                {...stylex.props(styles.controlButton)}
+                {...stylex.props(styles.controlButton, motion.press)}
               >
                 {isMuted ? (
                   <VolumeX aria-hidden="true" {...stylex.props(styles.controlIcon)} />
@@ -200,7 +206,7 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
                 type="button"
                 onClick={handleFullscreen}
                 aria-label="Toggle fullscreen"
-                {...stylex.props(styles.controlButton)}
+                {...stylex.props(styles.controlButton, motion.press)}
               >
                 <Maximize aria-hidden="true" {...stylex.props(styles.controlIcon)} />
               </button>
@@ -213,12 +219,12 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
 )
 Video.displayName = "Video"
 
-const spin = stylex.keyframes({
-  to: {
-    transform: "rotate(360deg)",
-  },
-})
-
+// Motion: the image loading indicator is a spinner (motion.spin). The video
+// controls fade in and out with motion.state; their buttons press
+// (motion.press) and their hover is gated to fine pointers. The progress fill
+// is placed by a translate, as Progress's is, and glides between
+// `timeupdate`s with motion.slide (--motion-slide-duration, --ease-in-out;
+// instant under reduced motion) instead of stepping.
 const styles = stylex.create({
   frame: {
     overflow: "hidden",
@@ -275,16 +281,6 @@ const styles = stylex.create({
     top: 0,
   },
   spinner: {
-    animationDuration: {
-      default: "1s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: spin,
-    animationTimingFunction: "linear",
     color: "var(--container-fg-alt)",
     height: "var(--size-sm)",
     width: "var(--size-sm)",
@@ -302,9 +298,6 @@ const styles = stylex.create({
     padding: "var(--spacing-md)",
     position: "absolute",
     right: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   controlsVisible: {
     opacity: 1,
@@ -320,30 +313,36 @@ const styles = stylex.create({
   progressFill: {
     backgroundColor: "var(--container-fg-inverse)",
     height: "100%",
-    transitionDuration: "150ms",
-    transitionProperty: "width",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    width: "100%",
   },
   controlRow: {
     alignItems: "center",
     display: "flex",
     gap: "var(--spacing-sm)",
   },
+  // The focus ring is an outline, not a box-shadow, so it stays instant under
+  // motion.press (which fades box-shadow with the other state properties).
   controlButton: {
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "rgb(255 255 255 / 0.2)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--radius-radius-full)",
     color: "var(--container-fg-inverse)",
     cursor: "pointer",
     padding: "var(--spacing-xxs)",
-    ":hover": {
-      backgroundColor: "rgb(255 255 255 / 0.2)",
-    },
     ":focus": {
       outlineStyle: "none",
     },
     ":focus-visible": {
-      boxShadow: "0 0 0 1px var(--container-fg-inverse)",
+      outlineColor: "var(--container-fg-inverse)",
+      outlineOffset: 0,
+      outlineStyle: "solid",
+      outlineWidth: 1,
     },
   },
   controlIcon: {

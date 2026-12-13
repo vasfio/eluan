@@ -5,6 +5,8 @@ import * as NavigationMenuPrimitive from "@radix-ui/react-navigation-menu"
 import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
 
+import { motion, motionOrigin } from "./motion-shared"
+
 export type NavigationMenuRootProps = Omit<
   React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Root>,
   "className" | "style"
@@ -35,6 +37,11 @@ export type NavigationMenuIndicatorProps = Omit<
   "className" | "style"
 >
 
+// Motion: the shared viewport pops down from the menu bar (motion.pop with
+// motionOrigin.navigationMenuViewport: Radix gives the viewport no side or
+// origin of its own). Content inside it swaps between items without sliding,
+// and the viewport's size change between items is instant. Triggers change
+// colour with motion.state; the chevron turns with motion.slide.
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -57,7 +64,20 @@ const styles = stylex.create({
   },
   trigger: {
     alignItems: "center",
-    backgroundColor: "var(--container-bg)",
+    backgroundColor: {
+      default: "var(--container-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    color: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+    },
     borderRadius: "var(--control-radius)",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
@@ -66,14 +86,7 @@ const styles = stylex.create({
     justifyContent: "center",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-md)",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "max-content",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
-    },
     ":focus": {
       backgroundColor: "var(--interactive-bg-hover)",
       color: "var(--interactive-fg)",
@@ -94,9 +107,6 @@ const styles = stylex.create({
   chevron: {
     height: "var(--size-xxs)",
     marginLeft: "var(--spacing-xs)",
-    transitionDuration: "150ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
   },
   content: {
@@ -133,7 +143,6 @@ const styles = stylex.create({
     marginTop: "var(--spacing-xs)",
     overflow: "hidden",
     position: "relative",
-    transformOrigin: "top center",
     width: "100%",
     "@media (min-width: 768px)": {
       width: "var(--radix-navigation-menu-viewport-width)",
@@ -200,18 +209,18 @@ NavigationMenuList.displayName = NavigationMenuPrimitive.List.displayName
 const NavigationMenuItem = NavigationMenuPrimitive.Item
 
 const navigationMenuTriggerStyle = () =>
-  stylex.props(styles.trigger).className ?? ""
+  stylex.props(styles.trigger, motion.state).className ?? ""
 
 const NavigationMenuTrigger = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Trigger>,
   NavigationMenuTriggerProps
 >(({ children, ...props }, ref) => {
-  const chevronProps = stylex.props(styles.chevron)
+  const chevronProps = stylex.props(styles.chevron, motion.slide)
   return (
     <NavigationMenuPrimitive.Trigger
       ref={ref}
       {...props}
-      {...stylex.props(styles.trigger)}
+      {...stylex.props(styles.trigger, motion.state)}
     >
       {children}
       <ChevronDown
@@ -246,7 +255,7 @@ const NavigationMenuViewport = React.forwardRef<
     <NavigationMenuPrimitive.Viewport
       ref={ref}
       {...props}
-      {...stylex.props(styles.viewport)}
+      {...stylex.props(styles.viewport, motion.pop, motionOrigin.navigationMenuViewport)}
     />
   </div>
 ))

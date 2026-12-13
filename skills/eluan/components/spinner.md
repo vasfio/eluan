@@ -47,8 +47,8 @@ Spinner has no variants. It draws in `currentColor`, so it takes the text colour
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Ring rotating once a second | |
-| Reduced motion | Static ring with a gap | Under `prefers-reduced-motion` the animation runs once, almost instantly, and stops. |
+| Default | Ring turning once every 0.8s | |
+| Reduced motion | Turning, at half speed | Under reduced motion the ring keeps turning, slower: a frozen spinner says nothing. |
 
 ## 7. Content guidelines
 
@@ -113,14 +113,14 @@ Spinner has no variants. It draws in `currentColor`, so it takes the text colour
 - Label: `aria-label="Loading"` by default, plus visually hidden "Loading..." text. Both `role` and `aria-label` can be overridden through props.
 - Keyboard: not focusable; no keys.
 - Focus: Spinner never takes or moves focus. When loading ends, leave focus where the user was.
-- Motion: respects `prefers-reduced-motion` (see States).
+- Motion: keeps turning under reduced motion and `data-motion="none"`, at half speed (see States).
 - Contrast: the ring uses the surrounding text colour, so it's as legible as the text it sits in. Keep the parent on a token pair from the theme; don't override colours.
 
 ## 11. Behaviour
 
 - Responsive: fixed size from `--size-*`, which scales with density.
 - Layout: Spinner is a `<div>`. Put it in a flex row with `gap` to line it up with text.
-- Motion: one linear rotation per second, forever, until unmounted. Don't add your own.
+- Motion: one linear turn every 0.8s (`--motion-spin-duration`), forever, until unmounted. Don't add your own.
 
 ## 12. API
 

@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion } from "./motion-shared"
 
 const Sheet = SheetPrimitive.Root
 
@@ -48,81 +49,19 @@ export type SheetDescriptionProps = Omit<
   "className" | "style"
 >
 
-const fadeIn = stylex.keyframes({
-  from: { opacity: 0 },
-  to: { opacity: 0.8 },
-})
-
-const fadeOut = stylex.keyframes({
-  from: { opacity: 0.8 },
-  to: { opacity: 0 },
-})
-
-const slideInTop = stylex.keyframes({
-  from: { opacity: 0, transform: "translateY(-100%)" },
-  to: { opacity: 1, transform: "translateY(0)" },
-})
-
-const slideInBottom = stylex.keyframes({
-  from: { opacity: 0, transform: "translateY(100%)" },
-  to: { opacity: 1, transform: "translateY(0)" },
-})
-
-const slideInLeft = stylex.keyframes({
-  from: { opacity: 0, transform: "translateX(-100%)" },
-  to: { opacity: 1, transform: "translateX(0)" },
-})
-
-const slideInRight = stylex.keyframes({
-  from: { opacity: 0, transform: "translateX(100%)" },
-  to: { opacity: 1, transform: "translateX(0)" },
-})
-
-const slideOutTop = stylex.keyframes({
-  from: { opacity: 1, transform: "translateY(0)" },
-  to: { opacity: 0, transform: "translateY(-100%)" },
-})
-
-const slideOutBottom = stylex.keyframes({
-  from: { opacity: 1, transform: "translateY(0)" },
-  to: { opacity: 0, transform: "translateY(100%)" },
-})
-
-const slideOutLeft = stylex.keyframes({
-  from: { opacity: 1, transform: "translateX(0)" },
-  to: { opacity: 0, transform: "translateX(-100%)" },
-})
-
-const slideOutRight = stylex.keyframes({
-  from: { opacity: 1, transform: "translateX(0)" },
-  to: { opacity: 0, transform: "translateX(100%)" },
-})
-
-// Radix mounts the content already in the open state, so the reveal has to be
-// an animation — a transition between `[data-state]` values never runs.
+// Motion: the content slides in from its edge and the scrim fades
+// (motion.sheet<Side> / motion.sheetScrim, --duration-xl in, --duration-lg
+// out, --ease-sheet). Reduced motion is handled by the tokens: the sheet
+// fades instead of sliding.
 const styles = stylex.create({
   overlay: {
-    animationDuration: {
-      default: "300ms",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationFillMode: "both",
-    animationTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     backgroundColor: "var(--overlay-bg)",
     inset: 0,
     opacity: 0.8,
     position: "fixed",
     zIndex: 50,
-    "[data-state=closed]": { animationName: fadeOut },
-    "[data-state=open]": { animationName: fadeIn },
   },
   content: {
-    animationDuration: {
-      default: "300ms",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationFillMode: "both",
-    animationTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
     borderStyle: "solid",
@@ -145,12 +84,6 @@ const styles = stylex.create({
     left: 0,
     right: 0,
     top: 0,
-    "[data-state=closed]": {
-      animationName: slideOutTop,
-    },
-    "[data-state=open]": {
-      animationName: slideInTop,
-    },
   },
   contentBottom: {
     borderBottomWidth: 0,
@@ -160,12 +93,6 @@ const styles = stylex.create({
     bottom: 0,
     left: 0,
     right: 0,
-    "[data-state=closed]": {
-      animationName: slideOutBottom,
-    },
-    "[data-state=open]": {
-      animationName: slideInBottom,
-    },
   },
   contentLeft: {
     borderBottomWidth: 0,
@@ -178,12 +105,6 @@ const styles = stylex.create({
     top: 0,
     overflowY: "auto",
     width: "75%",
-    "[data-state=closed]": {
-      animationName: slideOutLeft,
-    },
-    "[data-state=open]": {
-      animationName: slideInLeft,
-    },
     "@media (min-width: 640px)": {
       maxWidth: "24rem",
     },
@@ -199,12 +120,6 @@ const styles = stylex.create({
     top: 0,
     overflowY: "auto",
     width: "75%",
-    "[data-state=closed]": {
-      animationName: slideOutRight,
-    },
-    "[data-state=open]": {
-      animationName: slideInRight,
-    },
     "@media (min-width: 640px)": {
       maxWidth: "24rem",
     },
@@ -225,17 +140,17 @@ const styles = stylex.create({
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     color: "inherit",
-    opacity: 0.7,
+    opacity: {
+      default: 0.7,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
+    },
     padding: 0,
     position: "absolute",
     right: "var(--spacing-md)",
     top: "var(--spacing-md)",
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 1,
-    },
     ":focus": {
       outlineStyle: "none",
     },
@@ -298,6 +213,13 @@ const styles = stylex.create({
   },
 })
 
+const sheetMotion = {
+  top: motion.sheetTop,
+  right: motion.sheetRight,
+  bottom: motion.sheetBottom,
+  left: motion.sheetLeft,
+} satisfies Record<SheetSide, stylex.StyleXStyles>
+
 const SheetOverlay = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Overlay>,
   SheetOverlayProps
@@ -305,7 +227,7 @@ const SheetOverlay = React.forwardRef<
   <SheetPrimitive.Overlay
     ref={ref}
     {...props}
-    {...stylex.props(styles.overlay)}
+    {...stylex.props(styles.overlay, motion.sheetScrim)}
   />
 ))
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
@@ -327,11 +249,12 @@ const SheetContent = React.forwardRef<
           side === "bottom" && styles.contentBottom,
           side === "left" && styles.contentLeft,
           side === "right" && styles.contentRight,
+          sheetMotion[side],
           layout === "headerNavigation" && styles.contentHeaderNavigation,
           layout === "navigationDrawer" && styles.contentNavigationDrawer
         )}
       >
-        <SheetPrimitive.Close {...stylex.props(styles.close)}>
+        <SheetPrimitive.Close {...stylex.props(styles.close, motion.state)}>
           <X aria-hidden="true" {...stylex.props(styles.closeIcon)} />
           <span {...stylex.props(styles.visuallyHidden)}>Close</span>
         </SheetPrimitive.Close>

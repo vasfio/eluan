@@ -140,7 +140,7 @@ Set `size` on the group; every item inherits it. An item's own `size` overrides 
 - Orientation: items always lay out in a row. Leave `orientation` unset. <!-- REVIEW: inferred from toggle-group.tsx (fixed row layout); Radix's orientation prop only changes arrow-key direction. -->
 - Overflow and truncation: items don't wrap or truncate. Keep groups to a handful of short items.
 - Forms: ToggleGroup submits nothing. Keep its value in your own state.
-- Motion: colour transitions over 150ms. Don't add your own.
+- Motion: colour transitions over 150ms, and items press in when pushed. Don't add your own.
 
 ## 12. API
 

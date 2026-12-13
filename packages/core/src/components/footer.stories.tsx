@@ -133,7 +133,7 @@ export const Modern: Story = {
   parameters: { docs: { description: { story: "Dark modern variant with a giant full-bleed brand wordmark clipped at the bottom edge, plain underlined links, and a staggered fade-in." } } },
   render: () => (
     <Footer variant="modern" size="lg" wordmark="Eluan">
-      <FooterStagger delayMs={100}>
+      <FooterStagger>
         <FooterSection>
           <FooterTitle>Product</FooterTitle>
           <FooterLinks>

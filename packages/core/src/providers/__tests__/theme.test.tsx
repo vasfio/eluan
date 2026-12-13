@@ -29,10 +29,24 @@ function TypesetProbe() {
   );
 }
 
+function MotionProbe() {
+  const { motion, setMotion } = useEluanTheme();
+
+  return (
+    <>
+      <span data-testid="motion">{motion}</span>
+      <button onClick={() => setMotion("reduced")}>reduced</button>
+      <button onClick={() => setMotion("none")}>none</button>
+      <button onClick={() => setMotion("system")}>system</button>
+    </>
+  );
+}
+
 afterEach(() => {
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("data-theme-custom");
   document.documentElement.removeAttribute("data-typeset");
+  document.documentElement.removeAttribute("data-motion");
   window.localStorage.clear();
 });
 
@@ -245,5 +259,90 @@ describe("typeset axis", () => {
 
     expect(screen.getByTestId("typeset")).toHaveTextContent("medium");
     expect(document.documentElement).toHaveAttribute("data-typeset", "medium");
+  });
+});
+
+describe("motion axis", () => {
+  it("defaults to system and sets no data-motion attribute", () => {
+    render(
+      <EluanProvider persist={false}>
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    expect(screen.getByTestId("motion")).toHaveTextContent("system");
+    expect(document.documentElement).not.toHaveAttribute("data-motion");
+    expect(window.localStorage.getItem("eluan:motion")).toBeNull();
+  });
+
+  it("writes the attribute and persists reduced and none", async () => {
+    render(
+      <EluanProvider>
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "reduced" }));
+    expect(screen.getByTestId("motion")).toHaveTextContent("reduced");
+    expect(document.documentElement).toHaveAttribute("data-motion", "reduced");
+    expect(window.localStorage.getItem("eluan:motion")).toBe("reduced");
+
+    await userEvent.click(screen.getByRole("button", { name: "none" }));
+    expect(document.documentElement).toHaveAttribute("data-motion", "none");
+    expect(window.localStorage.getItem("eluan:motion")).toBe("none");
+  });
+
+  it("clears both the attribute and storage when set back to system", async () => {
+    render(
+      <EluanProvider>
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "none" }));
+    expect(document.documentElement).toHaveAttribute("data-motion", "none");
+
+    await userEvent.click(screen.getByRole("button", { name: "system" }));
+
+    expect(screen.getByTestId("motion")).toHaveTextContent("system");
+    expect(document.documentElement).not.toHaveAttribute("data-motion");
+    expect(window.localStorage.getItem("eluan:motion")).toBeNull();
+  });
+
+  it("honours defaultMotion", () => {
+    render(
+      <EluanProvider defaultMotion="reduced" persist={false}>
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    expect(screen.getByTestId("motion")).toHaveTextContent("reduced");
+    expect(document.documentElement).toHaveAttribute("data-motion", "reduced");
+  });
+
+  it("restores a persisted preference over defaultMotion", () => {
+    window.localStorage.setItem("eluan:motion", "none");
+
+    render(
+      <EluanProvider defaultMotion="system">
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    expect(screen.getByTestId("motion")).toHaveTextContent("none");
+    expect(document.documentElement).toHaveAttribute("data-motion", "none");
+  });
+
+  it("ignores an unknown stored value", () => {
+    window.localStorage.setItem("eluan:motion", "fast");
+
+    render(
+      <EluanProvider>
+        <MotionProbe />
+      </EluanProvider>,
+    );
+
+    expect(screen.getByTestId("motion")).toHaveTextContent("system");
+    expect(document.documentElement).not.toHaveAttribute("data-motion");
   });
 });

@@ -105,7 +105,7 @@ Media has no size prop. Image and Video fill their container's width; height com
 4. Size Image and Video with a wrapper you own. They drop `className` and `style`.
 5. Nest radii: inside a Card (`--curves-lg`) use `rounded="md"` or smaller.
 6. Don't pass the native `controls` attribute while `showControls` is on; you'd get two sets of controls. Pick one.
-7. If a Video autoplays and loops, keep a pause control: leave `showControls` on. See [motion](../foundations/motion.md). <!-- REVIEW: the docs site suggests `showControls={false}` for autoplay/loop banner video, which conflicts with motion.md rule 5. -->
+7. If a Video autoplays and loops, keep a pause control: leave `showControls` on. See [motion](../foundations/motion.md). <!-- REVIEW: the docs site suggests `showControls={false}` for autoplay/loop banner video, which conflicts with motion.md rule 10. -->
 8. `Image` shadows the browser's global `Image` constructor and clashes with framework image components. Alias it when that matters: `import { Image as MediaImage } from "@eluan/core"`. <!-- REVIEW: drafted; no source guidance on the name clash. -->
 9. Don't call `mediaVariants`. It always returns an empty string.
 
@@ -156,7 +156,7 @@ Media has no size prop. Image and Video fill their container's width; height com
 
 - Responsive: both fill their container's width. Ratio presets keep their shape at any width; `auto` follows the image.
 - Overflow and truncation: presets crop the image's edges (`object-fit: cover`). There's no setting for `contain`; use `ratio="auto"` instead.
-- Motion: Image's spinner turns once a second and stops under reduced motion. Video's overlay fades over 150ms, and the progress bar eases its width. Don't add your own.
+- Motion: Image's loading spinner turns every 0.8s and keeps turning, slower, under reduced motion. Video's controls fade in and out over 150ms and their buttons press in when pushed; the progress fill glides between playback updates (the same slide as Progress). Don't add your own.
 - Fullscreen: the fullscreen button toggles the browser's fullscreen mode on the `<video>` element.
 - Native attributes pass through: `loading="lazy"`, `srcSet` and `sizes` on Image; `autoPlay`, `muted`, `loop`, `playsInline` and `preload` on Video.
 

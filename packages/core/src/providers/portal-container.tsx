@@ -7,7 +7,8 @@ import * as React from "react"
 // ============================================
 // Radix overlays (`*Primitive.Portal`) mount into `document.body` by default,
 // which puts them *outside* any element that scopes Eluan's theme attributes
-// (`data-theme` / `data-mode` / `data-spacing` / `data-curves` / `data-typeset`).
+// (`data-theme` / `data-mode` / `data-spacing` / `data-curves` / `data-typeset`
+// / `data-motion`).
 // A scoped region therefore gets a correctly themed trigger but a
 // default-themed popover.
 //
