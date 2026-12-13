@@ -60,7 +60,7 @@ describe("eluan check", () => {
         padding: 12px;
         box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
       }`
-    expect(rules("app.css", css).sort()).toEqual(["no-shadow-motion", "primitive-token", "raw-length", "token-calc"])
+    expect(rules("app.css", css).sort()).toEqual(["no-shadow", "primitive-token", "raw-length", "token-calc"])
   })
 
   it("flags Radix imports and hand-sized Lucide icons", () => {
@@ -152,6 +152,85 @@ describe("eluan check", () => {
       [19, "raw-colour"],
       [23, "raw-colour"],
     ])
+  })
+
+  it("flags literal durations and curves on motion properties, and transition: all", () => {
+    const css = `
+      .fade { transition: opacity 300ms ease-in-out; }
+      .slide {
+        transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+        animation-duration: 2s;
+        animation-timing-function: ease-in;
+      }
+      .wild { transition: all var(--duration-sm) var(--ease-out); }
+      .tick { animation: tick 1s steps(4); }`
+    const findings = checkSource("app.css", css) as (Finding & { message: string })[]
+    expect(findings.map((finding) => [finding.line, finding.rule])).toEqual([
+      [2, "raw-motion"],
+      [2, "raw-motion"],
+      [4, "raw-motion"],
+      [4, "raw-motion"],
+      [5, "raw-motion"],
+      [6, "raw-motion"],
+      [8, "no-transition-all"],
+      [9, "raw-motion"],
+      [9, "raw-motion"],
+    ])
+    const messages = findings.map((finding) => finding.message).join("\n")
+    expect(messages).toContain("var(--duration-lg)")
+    expect(messages).toContain("var(--ease-in-out)")
+    expect(messages).toContain("That is --ease-out's value: use var(--ease-out)")
+    expect(messages).toContain("Nothing in Eluan eases in")
+    expect(messages).toContain("Spinner or Skeleton")
+
+    const screen = `
+      import * as stylex from "@stylexjs/stylex"
+      const styles = stylex.create({
+        card: {
+          transitionDuration: { default: "150ms", ":hover": "var(--duration-sm)" },
+          transitionProperty: "all",
+          transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+        },
+      })
+      export const Panel = () => <div style={{ transition: "all 0.3s ease" }} />
+      const Glow = styled.div\`
+        animation: glow 400ms linear infinite;
+      \``
+    expect(rules("panel.tsx", screen)).toEqual([
+      "raw-motion",
+      "no-transition-all",
+      "raw-motion",
+      "no-transition-all",
+      "raw-motion",
+      "raw-motion",
+    ])
+  })
+
+  it("passes motion written with tokens, zero, ease and linear, and numbers outside motion properties", () => {
+    const css = `
+      .fade { transition: opacity var(--duration-sm) var(--ease-out), scale var(--duration-xs) var(--ease-out); }
+      .row { animation: rise var(--duration-lg) var(--ease-out) both; animation-delay: calc(3 * var(--motion-stagger)); }
+      .snap { transition-duration: 0s; transition-timing-function: linear; }
+      .colour { transition: color var(--duration-sm, 150ms) ease; transition-property: color, background-color; }
+      .spin { animation: spin var(--motion-spin-duration) linear infinite; }`
+    expect(rules("app.css", css)).toEqual([])
+
+    const screen = `
+      import { Tooltip } from "@eluan/core"
+      setTimeout(() => setCopied(false), 1500)
+      const styles = stylex.create({
+        row: { animationName: rise, animationDuration: "var(--duration-lg)", transitionDuration: 0 },
+      })
+      export const Tip = () => <Tooltip delayDuration={400} delay={150} />
+      interface Options { transition: string; animation?: string }`
+    expect(rules("tip.tsx", screen)).toEqual([])
+  })
+
+  it("leaves the token package's own files alone", () => {
+    const css = `:root { --duration-sm: 150ms; } .x { transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1); }`
+    expect(rules("node_modules/@eluan/tokens/dist/motion.css", css)).toEqual([])
+    expect(rules("packages/tokens/src/motion.css", css)).toEqual([])
+    expect(rules("src/motion.css", css)).toEqual(["raw-motion", "raw-motion"])
   })
 
   it("skips a finding that carries an eluan-ignore reason", () => {

@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 type CurrencyCode = "USD" | "EUR" | "GBP" | "JPY" | "CNY" | "KRW" | "INR" | "BRL" | "CAD" | "AUD" | "CHF"
 
 interface CurrencyInfo {
@@ -41,6 +43,7 @@ export interface DecimalInputProps
   allowNegative?: boolean
 }
 
+// Motion: the field uses motion.state, matching Input.
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -74,9 +77,6 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
     textAlign: "right",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "100%",
     "::placeholder": {
       color: "var(--interactive-fg-alt)",
@@ -254,7 +254,7 @@ const DecimalInput = React.forwardRef<HTMLInputElement, DecimalInputProps>(
             paddingLeft: hasPrefix ? `calc(${prefixWidth}px + var(--spacing-xl))` : undefined,
             paddingRight: hasSuffix ? `calc(${suffixWidth}px + var(--spacing-xl))` : undefined,
           }}
-          {...stylex.props(styles.input, !hasPrefix && styles.padStart, !hasSuffix && styles.padEnd)}
+          {...stylex.props(styles.input, motion.state, !hasPrefix && styles.padStart, !hasSuffix && styles.padEnd)}
           ref={ref}
           value={inputValue}
           onChange={handleChange}

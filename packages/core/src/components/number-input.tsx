@@ -2,6 +2,7 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Minus, Plus } from "lucide-react"
 import { Input } from "./input"
+import { motion } from "./motion-shared"
 
 export interface NumberInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "className" | "size" | "style" | "type" | "value" | "onChange"> {
@@ -15,6 +16,7 @@ export interface NumberInputProps
   clampOnBlur?: boolean
 }
 
+// Motion: the steppers press (motion.press); hover is gated to fine pointers.
 const styles = stylex.create({
   controls: {
     display: "flex",
@@ -23,27 +25,32 @@ const styles = stylex.create({
     alignItems: "center",
     // The steppers are the ends of the field: one recessed capsule, not two
     // buttons beside an input.
-    backgroundColor: "var(--control-field-bg)",
+    backgroundColor: {
+      default: "var(--control-field-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderColor: "var(--control-field-border)",
     borderStyle: "solid",
     borderWidth: 1,
     boxShadow: "var(--control-field-shadow)",
-    color: "var(--interactive-fg-alt)",
+    // A disabled stepper keeps the field's fill and dims its icon.
+    // pointerEvents:none keeps the :hover rules from matching it.
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+      ":disabled": "var(--interactive-fg-disabled)",
+    },
     display: "flex",
     height: "var(--size-lg)",
     justifyContent: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, border-color, color, opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
-    },
-    // A disabled stepper keeps the field's fill and dims its icon.
-    // pointerEvents:none keeps the :hover rule above from matching it.
     ":disabled": {
-      color: "var(--interactive-fg-disabled)",
       cursor: "not-allowed",
       pointerEvents: "none",
     },
@@ -186,7 +193,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <button
           type="button"
           aria-label="Decrease"
-          {...stylex.props(styles.controlButton, styles.decrementButton)}
+          {...stylex.props(styles.controlButton, motion.press, styles.decrementButton)}
           onClick={decrement}
           disabled={!canDecrement() || disabled}
           tabIndex={-1}
@@ -210,7 +217,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <button
           type="button"
           aria-label="Increase"
-          {...stylex.props(styles.controlButton, styles.incrementButton)}
+          {...stylex.props(styles.controlButton, motion.press, styles.incrementButton)}
           onClick={increment}
           disabled={!canIncrement() || disabled}
           tabIndex={-1}

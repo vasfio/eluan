@@ -2,6 +2,14 @@ import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import * as stylex from "@stylexjs/stylex"
 
+import { composeRefs } from "../utils"
+import { motion } from "./motion-shared"
+import {
+  indicatorAttributes,
+  indicatorMotion,
+  useSlidingIndicator,
+} from "./sliding-indicator-shared"
+
 const Tabs = TabsPrimitive.Root
 
 export type TabsListProps = Omit<
@@ -19,6 +27,18 @@ export type TabsContentProps = Omit<
   "className" | "style"
 >
 
+// --------------------------------------------
+// Sliding indicator
+// --------------------------------------------
+// The selected segment is one element inside the track, measured and placed
+// by useSlidingIndicator (sliding-indicator-shared.ts). A change of selection
+// moves it with motion.bubbleForward / bubbleBack: it stretches towards the
+// new segment and lands. Anything else (first paint, a resize) puts it in
+// place without animating.
+
+/** Whether the list's sliding indicator is drawn (so triggers drop their own fill). */
+const TabsIndicatorContext = React.createContext(false)
+
 const styles = stylex.create({
   // Styled from the shared control tokens (the --control-well-* track and the
   // --control-bg / --control-shadow cap, as SegmentedControl uses), not a
@@ -34,6 +54,17 @@ const styles = stylex.create({
     gap: 0,
     justifyContent: "center",
     padding: "var(--spacing-xs)",
+    // Holds the indicator, which is positioned against it.
+    position: "relative",
+  },
+  // The raised cap that travels between triggers. Drawn first, so the
+  // (positioned) triggers paint over it.
+  indicator: {
+    backgroundColor: "var(--control-bg)",
+    borderRadius: "var(--control-radius)",
+    boxShadow: "var(--control-shadow)",
+    pointerEvents: "none",
+    position: "absolute",
   },
   trigger: {
     alignItems: "center",
@@ -48,13 +79,8 @@ const styles = stylex.create({
     justifyContent: "center",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-lg)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+    position: "relative",
     whiteSpace: "nowrap",
-    ":hover": {
-      color: "var(--control-well-fg)",
-    },
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
@@ -65,10 +91,21 @@ const styles = stylex.create({
       color: "var(--interactive-fg-disabled)",
       pointerEvents: "none",
     },
+    // The fallback until the indicator is measured (and on the server): the
+    // active trigger draws its own cap.
     "[data-state=active]": {
       backgroundColor: "var(--control-bg)",
       backgroundImage: "none",
       boxShadow: "var(--control-shadow)",
+      color: "var(--interactive-fg)",
+    },
+  },
+  // Once the indicator is drawn, it is the cap.
+  triggerOnIndicator: {
+    "[data-state=active]": {
+      backgroundColor: "transparent",
+      backgroundImage: "none",
+      boxShadow: "none",
       color: "var(--interactive-fg)",
     },
   },
@@ -86,25 +123,53 @@ const styles = stylex.create({
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
   TabsListProps
->(({ ...props }, ref) => (
-  <TabsPrimitive.List
-    ref={ref}
-    {...props}
-    {...stylex.props(styles.list)}
-  />
-))
+>(({ children, ...props }, ref) => {
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const composedRef = React.useMemo(() => composeRefs(ref, listRef), [ref])
+  const slider = useSlidingIndicator(listRef)
+
+  return (
+    <TabsPrimitive.List
+      ref={composedRef}
+      {...props}
+      {...stylex.props(styles.list)}
+    >
+      {slider && (
+        <span
+          aria-hidden="true"
+          data-tabs-indicator=""
+          {...stylex.props(styles.indicator, indicatorMotion(slider.direction))}
+          {...indicatorAttributes(slider)}
+        />
+      )}
+      <TabsIndicatorContext.Provider value={slider !== null}>
+        {children}
+      </TabsIndicatorContext.Provider>
+    </TabsPrimitive.List>
+  )
+})
 TabsList.displayName = TabsPrimitive.List.displayName
 
+// Triggers change colour with motion.state. The old hover colour was the
+// resting colour, so there is no hover style to gate.
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   TabsTriggerProps
->(({ ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    {...props}
-    {...stylex.props(styles.trigger)}
-  />
-))
+>(({ ...props }, ref) => {
+  const indicator = React.useContext(TabsIndicatorContext)
+
+  return (
+    <TabsPrimitive.Trigger
+      ref={ref}
+      {...props}
+      {...stylex.props(
+        styles.trigger,
+        motion.state,
+        indicator && styles.triggerOnIndicator
+      )}
+    />
+  )
+})
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 
 const TabsContent = React.forwardRef<

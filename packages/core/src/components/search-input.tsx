@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Delete, Loader2, Search } from "lucide-react"
 
 import { Input } from "./input"
+import { motion } from "./motion-shared"
 import { composeRefs } from "../utils"
 
 export interface SearchInputProps
@@ -101,14 +102,14 @@ const SearchField = React.forwardRef<HTMLInputElement, SearchFieldProps>(
     const showClear = showClearButton && internalValue && !loading
 
     const trailingEl = loading ? (
-      <Loader2 aria-hidden="true" {...stylex.props(styles.loadingIcon)} />
+      <Loader2 aria-hidden="true" {...stylex.props(styles.loadingIcon, motion.spin)} />
     ) : showClear ? (
       <button
         type="button"
         onClick={handleClear}
         tabIndex={-1}
         aria-label="Clear search"
-        {...stylex.props(styles.clearButton)}
+        {...stylex.props(styles.clearButton, motion.press)}
       >
         <Delete aria-hidden="true" {...stylex.props(styles.trailingIcon)} />
       </button>
@@ -377,9 +378,9 @@ const AutocompleteSearch = React.forwardRef<HTMLInputElement, AutocompleteSearch
         disabled={option.disabled}
         {...stylex.props(
           styles.option,
+          !option.disabled && styles.optionEnabled,
           highlightedIndex === index && styles.optionHighlighted,
-          option.disabled && styles.optionDisabled,
-          !option.disabled && styles.optionEnabled
+          option.disabled && styles.optionDisabled
         )}
       >
         {option.icon && (
@@ -406,14 +407,14 @@ const AutocompleteSearch = React.forwardRef<HTMLInputElement, AutocompleteSearch
     const showDropdown = isOpen && (filteredOptions.length > 0 || loading || internalValue.length >= minChars)
 
     const trailingEl = loading ? (
-      <Loader2 aria-hidden="true" {...stylex.props(styles.loadingIconStrong)} />
+      <Loader2 aria-hidden="true" {...stylex.props(styles.loadingIconStrong, motion.spin)} />
     ) : internalValue ? (
       <button
         type="button"
         onClick={handleClear}
         tabIndex={-1}
         aria-label="Clear search"
-        {...stylex.props(styles.clearButton)}
+        {...stylex.props(styles.clearButton, motion.press)}
       >
         <Delete aria-hidden="true" {...stylex.props(styles.trailingIconStrong)} />
       </button>
@@ -466,7 +467,7 @@ const AutocompleteSearch = React.forwardRef<HTMLInputElement, AutocompleteSearch
           >
             {loading ? (
               <div {...stylex.props(styles.dropdownLoading)}>
-                <Loader2 aria-hidden="true" {...stylex.props(styles.dropdownLoader)} />
+                <Loader2 aria-hidden="true" {...stylex.props(styles.dropdownLoader, motion.spin)} />
               </div>
             ) : filteredOptions.length === 0 ? (
               <div {...stylex.props(styles.emptyMessage)}>{emptyMessage}</div>
@@ -505,12 +506,10 @@ const AutocompleteSearch = React.forwardRef<HTMLInputElement, AutocompleteSearch
 )
 AutocompleteSearch.displayName = "AutocompleteSearch"
 
-const spin = stylex.keyframes({
-  to: {
-    transform: "rotate(360deg)",
-  },
-})
-
+// Motion: the loading icons are spinners (motion.spin; they say "busy", so they
+// keep turning under reduced motion). The clear button presses (motion.press).
+// Option highlight is instant: it follows the arrow keys (spec Rule 1), and the
+// pointer hover is gated to fine pointers.
 const styles = stylex.create({
   srOnly: {
     borderWidth: 0,
@@ -524,38 +523,24 @@ const styles = stylex.create({
     width: 1,
   },
   loadingIcon: {
-    animationDuration: {
-      default: "1s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: spin,
-    animationTimingFunction: "linear",
     color: "var(--interactive-fg-alt)",
     height: "var(--size-xxs)",
     width: "var(--size-xxs)",
   },
   loadingIconStrong: {
-    animationDuration: {
-      default: "1s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: spin,
-    animationTimingFunction: "linear",
     color: "var(--interactive-fg)",
     height: "var(--size-xxs)",
     width: "var(--size-xxs)",
   },
   clearButton: {
     alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     cursor: "pointer",
@@ -564,12 +549,6 @@ const styles = stylex.create({
     justifyContent: "center",
     minWidth: "var(--size-sm)",
     padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "background-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
   },
   trailingIcon: {
     color: "var(--interactive-fg-alt)",
@@ -630,16 +609,6 @@ const styles = stylex.create({
     paddingBlock: "var(--spacing-md)",
   },
   dropdownLoader: {
-    animationDuration: {
-      default: "1s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationIterationCount: {
-      default: "infinite",
-      "@media (prefers-reduced-motion: reduce)": 1,
-    },
-    animationName: spin,
-    animationTimingFunction: "linear",
     color: "var(--interactive-fg)",
     height: "var(--size-xs)",
     width: "var(--size-xs)",
@@ -685,11 +654,17 @@ const styles = stylex.create({
     textAlign: "left",
     width: "100%",
   },
+  // Composed before optionHighlighted and optionDisabled: their plain
+  // backgroundColor replaces this whole value.
   optionEnabled: {
-    cursor: "pointer",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
+    cursor: "pointer",
   },
   optionHighlighted: {
     backgroundColor: "var(--interactive-bg-hover)",

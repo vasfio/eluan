@@ -95,7 +95,7 @@ npx @eluan/core skill install        # add --app for an app of dashboards, table
 
 That copies the skill to `.claude/skills/eluan` and adds a short block to `CLAUDE.md` (and to `AGENTS.md` if you keep one) telling agents to read it before they touch interface code. Commit both: a skill that only sits in `node_modules` is never read. Run the command again after upgrading `@eluan/core`; `npx @eluan/core skill status` says whether the installed copy is current.
 
-Check interface code against the rules a pattern match can prove (raw values, `className` on Eluan components, arithmetic on tokens, hand-sized icons, and with `--app` the app-screen type ramp):
+Check interface code against the rules a pattern match can prove (raw colours and lengths, literal durations and curves on transitions and animations, `transition: all`, `className` on Eluan components, arithmetic on tokens, hand-sized icons, and with `--app` the app-screen type ramp):
 
 ```bash
 npx @eluan/core check src

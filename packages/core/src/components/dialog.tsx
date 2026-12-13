@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion } from "./motion-shared"
 
 const Dialog = DialogPrimitive.Root
 
@@ -45,6 +46,9 @@ export type DialogDescriptionProps = Omit<
   "className" | "style"
 >
 
+// Motion: the content rises from the centre (motion.riseContent) and the
+// scrim fades (motion.riseScrim). The command-palette layout is opened all
+// day, so it appears and leaves without animating (spec Rule 1).
 const styles = stylex.create({
   overlay: {
     backgroundColor: "var(--overlay-bg)",
@@ -67,8 +71,10 @@ const styles = stylex.create({
     padding: "var(--spacing-lg)",
     position: "fixed",
     top: "50%",
-    transform: "translate(-50%, -50%)",
-    transitionDuration: "200ms",
+    // Centred with the `translate` property rather than `transform`, so the
+    // rise's `scale` (applied after `translate`, around the box's own centre)
+    // grows the dialog in place instead of drifting it towards the corner.
+    translate: "-50% -50%",
     width: "calc(100% - var(--spacing-2xl))",
     zIndex: 50,
   },
@@ -81,17 +87,17 @@ const styles = stylex.create({
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     color: "inherit",
-    opacity: 0.7,
+    opacity: {
+      default: 0.7,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
+    },
     padding: 0,
     position: "absolute",
     right: "var(--spacing-md)",
     top: "var(--spacing-md)",
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 1,
-    },
     ":focus": {
       outlineStyle: "none",
     },
@@ -162,7 +168,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     {...props}
-    {...stylex.props(styles.overlay)}
+    {...stylex.props(styles.overlay, motion.riseScrim)}
   />
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
@@ -174,20 +180,24 @@ const DialogContent = React.forwardRef<
   const portalContainer = usePortalContainer()
   return (
     <DialogPortal container={container ?? portalContainer}>
-      <DialogOverlay />
+      {layout === "command" ? (
+        <DialogPrimitive.Overlay {...stylex.props(styles.overlay)} />
+      ) : (
+        <DialogOverlay />
+      )}
       <DialogPrimitive.Content
         ref={ref}
         {...props}
         {...stylex.props(
           styles.content,
-          layout === "command" && styles.contentCommand
+          layout === "command" ? styles.contentCommand : motion.riseContent
         )}
       >
         {children}
         {/* Command palettes close via Escape/overlay; the X would overlap the
             search input row. */}
         {layout !== "command" && (
-          <DialogPrimitive.Close {...stylex.props(styles.close)}>
+          <DialogPrimitive.Close {...stylex.props(styles.close, motion.state)}>
             <X aria-hidden="true" {...stylex.props(styles.closeIcon)} />
             <span {...stylex.props(styles.visuallyHidden)}>Close</span>
           </DialogPrimitive.Close>

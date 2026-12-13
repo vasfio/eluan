@@ -3,9 +3,21 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 import * as stylex from "@stylexjs/stylex"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
-const TooltipProvider = ({ delayDuration = 200, ...props }: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) => (
-  <TooltipPrimitive.Provider delayDuration={delayDuration} {...props} />
+// The first tooltip waits `delayDuration`; moving to another trigger within
+// `skipDelayDuration` of leaving one opens it at once (Radix's `instant-open`,
+// which doesn't animate). Radix takes both as numbers of milliseconds.
+const TooltipProvider = ({
+  delayDuration = 400,
+  skipDelayDuration = 300,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Provider>) => (
+  <TooltipPrimitive.Provider
+    delayDuration={delayDuration}
+    skipDelayDuration={skipDelayDuration}
+    {...props}
+  />
 )
 
 const Tooltip = TooltipPrimitive.Root
@@ -23,6 +35,8 @@ export type TooltipContentProps = Omit<
   container?: HTMLElement | null
 }
 
+// Motion: motion.tip from the trigger (Radix's transform-origin) on
+// `delayed-open`; `instant-open` appears without animating.
 const styles = stylex.create({
   content: {
     backgroundColor: "var(--tooltip-bg)",
@@ -51,7 +65,7 @@ const TooltipContent = React.forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         {...props}
-        {...stylex.props(styles.content)}
+        {...stylex.props(styles.content, motion.tip, motionOrigin.tooltip)}
       />
     </TooltipPrimitive.Portal>
   )

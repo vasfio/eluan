@@ -2,6 +2,8 @@ import * as React from "react"
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 import { type ToggleSize, type ToggleVariant } from "./toggle"
 
 // Toggle Group intentionally does not support the "outline" variant that the
@@ -43,9 +45,17 @@ const styles = stylex.create({
     gap: "var(--spacing-xs)",
     justifyContent: "center",
   },
+  // Motion: each item presses (motion.press), like Toggle. Hover is gated
+  // behind (hover: hover) and (pointer: fine); the on state outranks it.
   item: {
     alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderColor: "transparent",
     borderRadius: "var(--control-radius)",
     borderStyle: "solid",
@@ -54,14 +64,15 @@ const styles = stylex.create({
     fontSize: "var(--font-size-sm)",
     fontWeight: 500,
     gap: "var(--spacing-sm)",
-    justifyContent: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
+    color: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+      ":disabled": "var(--interactive-fg-disabled)",
     },
+    justifyContent: "center",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
@@ -69,7 +80,6 @@ const styles = stylex.create({
       outlineWidth: "1px",
     },
     ":disabled": {
-      color: "var(--interactive-fg-disabled)",
       pointerEvents: "none",
     },
     "[data-state=on]": {
@@ -136,6 +146,7 @@ const ToggleGroupItem = React.forwardRef<
       {...props}
       {...stylex.props(
         styles.item,
+        motion.press,
         variantStyles[resolvedVariant],
         sizeStyles[resolvedSize]
       )}

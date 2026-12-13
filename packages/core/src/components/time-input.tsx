@@ -4,6 +4,7 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Clock } from "lucide-react"
 
+import { motion } from "./motion-shared"
 import { Toggle } from "./toggle"
 
 function pad(n: number) {
@@ -275,7 +276,7 @@ const TimeInput = React.forwardRef<HTMLDivElement, TimeInputProps>(
       <div
         ref={ref}
         {...props}
-        {...stylex.props(styles.root, disabled && styles.disabled)}
+        {...stylex.props(styles.root, motion.state, disabled && styles.disabled)}
       >
         {showIcon && <Clock aria-hidden="true" {...stylex.props(styles.icon)} />}
 
@@ -409,6 +410,8 @@ const TimeInput = React.forwardRef<HTMLDivElement, TimeInputProps>(
 )
 TimeInput.displayName = "TimeInput"
 
+// Motion: the field uses motion.state. A focused segment's highlight is
+// instant (it moves under arrow keys, spec Rule 1).
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -424,9 +427,6 @@ const styles = stylex.create({
     gap: "var(--spacing-xxs)",
     height: "var(--size-lg)",
     paddingInline: "var(--spacing-lg)",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, border-color, color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     ":focus-within": {
       borderColor: "var(--control-focus-border)",
       boxShadow: "var(--control-focus-ring)",

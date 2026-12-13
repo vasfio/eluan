@@ -2,6 +2,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 export type BannerVariant =
   | "default"
   | "destructive"
@@ -102,14 +104,15 @@ const styles = stylex.create({
     color: "inherit",
     cursor: "pointer",
     flexShrink: 0,
-    opacity: 0.6,
-    padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 1,
+    opacity: {
+      default: 0.6,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
+      ":focus-visible": 1,
     },
+    padding: 0,
     ":focus": {
       outlineStyle: "none",
     },
@@ -117,7 +120,6 @@ const styles = stylex.create({
       // The button sits on the banner's own fill, not the page, so ring it in the
       // banner's text colour: that pair is contrast-checked in every variant and
       // mode, where --focus-ring drops below 3:1 on the inverse default banner.
-      opacity: 1,
       outlineColor: "currentColor",
       outlineOffset: "1px",
       outlineStyle: "solid",
@@ -173,7 +175,7 @@ const Banner = React.forwardRef<HTMLDivElement, BannerProps>(
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss"
-          {...stylex.props(styles.dismissButton)}
+          {...stylex.props(styles.dismissButton, motion.state)}
         >
           <X aria-hidden="true" {...stylex.props(styles.dismissIcon)} />
         </button>

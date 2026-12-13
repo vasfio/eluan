@@ -6,6 +6,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Check, ChevronRight, Circle } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion } from "./motion-shared"
 
 const ContextMenu = ContextMenuPrimitive.Root
 
@@ -76,6 +77,8 @@ export type ContextMenuShortcutProps = Omit<
   "className" | "style"
 >
 
+// Motion: the menu appears at the pointer at once and only fades as it
+// leaves (motion.fadeOutOnly). Rows highlight instantly.
 const styles = stylex.create({
   itemBase: {
     alignItems: "center",
@@ -131,7 +134,6 @@ const styles = stylex.create({
     minWidth: "8rem",
     overflow: "hidden",
     padding: "var(--spacing-xxs)",
-    transformOrigin: "var(--radix-context-menu-content-transform-origin)",
     zIndex: 50,
   },
   subContent: {
@@ -203,7 +205,7 @@ const ContextMenuSubContent = React.forwardRef<
   <ContextMenuPrimitive.SubContent
     ref={ref}
     {...props}
-    {...stylex.props(styles.content, styles.subContent)}
+    {...stylex.props(styles.content, styles.subContent, motion.fadeOutOnly)}
   />
 ))
 ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName
@@ -218,7 +220,7 @@ const ContextMenuContent = React.forwardRef<
       <ContextMenuPrimitive.Content
         ref={ref}
         {...props}
-        {...stylex.props(styles.content)}
+        {...stylex.props(styles.content, motion.fadeOutOnly)}
       />
     </ContextMenuPrimitive.Portal>
   )

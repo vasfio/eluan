@@ -6,6 +6,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Check, ChevronRight, Circle } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
 const MenubarMenu: typeof MenubarPrimitive.Menu = MenubarPrimitive.Menu
 
@@ -84,6 +85,8 @@ export type MenubarShortcutProps = Omit<
   "className" | "style"
 >
 
+// Motion: Content and SubContent pop from their trigger (motion.pop with
+// Radix's transform-origin). Triggers and rows highlight instantly.
 const styles = stylex.create({
   root: {
     alignItems: "stretch",
@@ -266,7 +269,7 @@ const MenubarSubContent = React.forwardRef<
   <MenubarPrimitive.SubContent
     ref={ref}
     {...props}
-    {...stylex.props(styles.content, styles.subContent)}
+    {...stylex.props(styles.content, styles.subContent, motion.pop, motionOrigin.menubar)}
   />
 ))
 MenubarSubContent.displayName = MenubarPrimitive.SubContent.displayName
@@ -288,7 +291,12 @@ const MenubarContent = React.forwardRef<
           alignOffset={alignOffset}
           sideOffset={sideOffset}
           {...props}
-          {...stylex.props(styles.content, styles.contentShadow)}
+          {...stylex.props(
+            styles.content,
+            styles.contentShadow,
+            motion.pop,
+            motionOrigin.menubar
+          )}
         />
       </MenubarPrimitive.Portal>
     )

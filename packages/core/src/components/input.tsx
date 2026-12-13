@@ -4,6 +4,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Eye, EyeOff, Search, Mail, Lock, Phone, Link } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 const typeIcons: Record<string, React.ElementType> = {
   search: Search,
   email: Mail,
@@ -31,6 +33,10 @@ export interface InputProps
   validationTone?: InputValidationTone
 }
 
+// Motion: the field uses motion.state (border, background and shadow on
+// focus, invalid and disabled; outlines stay instant). The password reveal
+// button presses (motion.press) and its eye icons swap in place (motion.swap,
+// the hidden one with motion.swapOut).
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -67,9 +73,6 @@ const styles = stylex.create({
     fontSize: "var(--font-size-sm)",
     height: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "100%",
     "::-webkit-search-cancel-button": {
       display: "none",
@@ -153,26 +156,30 @@ const styles = stylex.create({
   padNoTrailing: {
     paddingRight: "var(--spacing-lg)",
   },
+  // The reveal button stacks both eye icons in one grid cell so they can
+  // swap in place.
   trailingButton: {
-    alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg-alt)",
     cursor: "pointer",
-    display: "inline-flex",
+    display: "inline-grid",
     height: "var(--size-sm)",
-    justifyContent: "center",
     minWidth: "var(--size-sm)",
     padding: 0,
+    placeItems: "center",
     position: "absolute",
     right: "var(--spacing-lg)",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
+  },
+  swapLayer: {
+    gridArea: "1 / 1",
   },
   trailingWrap: {
     alignItems: "center",
@@ -230,6 +237,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {...props}
           {...stylex.props(
             styles.input,
+            motion.state,
             props["aria-invalid"] === true && styles.inputInvalidFocus,
             validationStyles[validationTone],
             textStyle === "mono" && styles.textMono,
@@ -247,13 +255,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            {...stylex.props(styles.trailingButton)}
+            {...stylex.props(styles.trailingButton, motion.press)}
           >
-            {showPassword ? (
-              <EyeOff aria-hidden="true" {...stylex.props(styles.icon)} />
-            ) : (
-              <Eye aria-hidden="true" {...stylex.props(styles.icon)} />
-            )}
+            <Eye
+              aria-hidden="true"
+              {...stylex.props(styles.icon, styles.swapLayer, motion.swap, showPassword && motion.swapOut)}
+            />
+            <EyeOff
+              aria-hidden="true"
+              {...stylex.props(styles.icon, styles.swapLayer, motion.swap, !showPassword && motion.swapOut)}
+            />
           </button>
         )}
         {!isPassword && trailing && (

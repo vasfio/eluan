@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type TableProps = Omit<
   React.HTMLAttributes<HTMLTableElement>,
   "className" | "style"
@@ -67,11 +69,15 @@ const styles = stylex.create({
     borderBottomColor: "var(--container-border)",
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    // Rows change colour only (motion.state); hover is gated behind
+    // (hover: hover) and (pointer: fine). Selection is an attribute
+    // condition and outranks hover.
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
     "[data-state=selected]": {
       backgroundColor: "var(--item-selected-bg)",
@@ -182,7 +188,7 @@ const TableRow = React.forwardRef<
   <tr
     ref={ref}
     {...props}
-    {...stylex.props(styles.row)}
+    {...stylex.props(styles.row, motion.state)}
   />
 ))
 TableRow.displayName = "TableRow"

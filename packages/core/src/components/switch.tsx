@@ -2,11 +2,24 @@ import * as React from "react"
 import * as SwitchPrimitives from "@radix-ui/react-switch"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type SwitchProps = Omit<
   React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root>,
   "className" | "style"
 >
 
+// Motion: the track changes colour with motion.state; the thumb lands on a
+// spring with motion.bubble (--motion-bubble-trail-duration, --ease-bubble).
+// While the switch is pressed (motion.bubblePress on the root) the thumb
+// stretches by --eluan-bubble-stretch towards the side it is about to move
+// to: to the right from unchecked (it grows from its left edge), to the left
+// from checked (`translate` pulls it back by the same amount, so its right
+// edge stays put). Reduced motion makes the stretch 0 and the travel instant.
+//
+// The spring overshoots its target by ~9.4% of the travel, towards the wall
+// it lands against: 0.8px compact, 1.3px standard, 1.8px wide, all inside
+// the 2px of padding around the thumb.
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -19,9 +32,6 @@ const styles = stylex.create({
     flexShrink: 0,
     height: "var(--size-xs)",
     borderRadius: "var(--radius-radius-full)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -49,16 +59,15 @@ const styles = stylex.create({
     display: "block",
     height: "var(--size-xxs)",
     pointerEvents: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    width: "calc(var(--size-xxs) * 1.3)",
+    width: "calc(var(--size-xxs) * 1.3 + var(--eluan-bubble-stretch, 0px))",
     "[data-state=checked]": {
       transform:
         "translateX(calc(var(--size-lg) - (var(--size-xxs) * 1.3) - 4px))",
+      translate: "calc(var(--eluan-bubble-stretch, 0px) * -1) 0px",
     },
     "[data-state=unchecked]": {
       transform: "translateX(0)",
+      translate: "0px 0px",
     },
   },
 })
@@ -67,8 +76,12 @@ const Switch = React.forwardRef<
   React.ElementRef<typeof SwitchPrimitives.Root>,
   SwitchProps
 >((props, ref) => (
-  <SwitchPrimitives.Root ref={ref} {...props} {...stylex.props(styles.root)}>
-    <SwitchPrimitives.Thumb {...stylex.props(styles.thumb)} />
+  <SwitchPrimitives.Root
+    ref={ref}
+    {...props}
+    {...stylex.props(styles.root, motion.state, motion.bubblePress)}
+  >
+    <SwitchPrimitives.Thumb {...stylex.props(styles.thumb, motion.bubble)} />
   </SwitchPrimitives.Root>
 ))
 Switch.displayName = SwitchPrimitives.Root.displayName

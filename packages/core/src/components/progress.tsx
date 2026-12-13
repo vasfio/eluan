@@ -2,6 +2,8 @@ import * as React from "react"
 import * as ProgressPrimitive from "@radix-ui/react-progress"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type ProgressProps = Omit<
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root>,
   "className" | "style"
@@ -20,13 +22,15 @@ const Progress = React.forwardRef<
     {...stylex.props(styles.root, sizeStyles[size], toneStyles[tone])}
   >
     <ProgressPrimitive.Indicator
-      {...stylex.props(styles.indicator, toneStyles[tone])}
+      {...stylex.props(styles.indicator, motion.slide, toneStyles[tone])}
       style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
     />
   </ProgressPrimitive.Root>
 ))
 Progress.displayName = ProgressPrimitive.Root.displayName
 
+// Motion: the indicator slides to its new value with motion.slide
+// (--motion-slide-duration, --ease-in-out; instant under reduced motion).
 const styles = stylex.create({
   root: {
     backgroundColor: "var(--control-well-bg)",
@@ -44,9 +48,6 @@ const styles = stylex.create({
     backgroundColor: "var(--interactive-bg-active)",
     flex: 1,
     height: "100%",
-    transitionDuration: "300ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0, 0, 0.2, 1)",
     width: "100%",
   },
   weak: {

@@ -3,6 +3,8 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion"
 import * as stylex from "@stylexjs/stylex"
 import { ChevronDown } from "lucide-react"
 
+import { motion, motionHeight } from "./motion-shared"
+
 const Accordion = AccordionPrimitive.Root
 
 export type AccordionItemProps = Omit<
@@ -20,6 +22,10 @@ export type AccordionContentProps = Omit<
   "className" | "style"
 >
 
+// Motion: content opens and closes with motion.collapse (height from Radix's
+// --radix-accordion-content-height, text fading with it); the chevron's turn is
+// the secondary action, timed by motion.slide. The trigger's colour changes use
+// motion.state.
 const styles = stylex.create({
   item: {
     borderBottomColor: "var(--interactive-border-alt)",
@@ -40,12 +46,6 @@ const styles = stylex.create({
     fontWeight: 500,
     justifyContent: "space-between",
     paddingBlock: "var(--spacing-sm)",
-    transitionDuration: "150ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      color: "var(--interactive-fg)",
-    },
     "[data-state=open] > svg": {
       transform: "rotate(180deg)",
     },
@@ -55,19 +55,12 @@ const styles = stylex.create({
     flexShrink: 0,
     fontWeight: 400,
     height: "var(--size-xxs)",
-    transitionDuration: "200ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
   },
   content: {
     color: "var(--container-fg-alt)",
     fontSize: "var(--font-size-sm)",
     fontWeight: 300,
-    overflow: "hidden",
-    transitionDuration: "150ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   contentInner: {
     lineHeight: 1.625,
@@ -96,10 +89,10 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       {...props}
-      {...stylex.props(styles.trigger)}
+      {...stylex.props(styles.trigger, motion.state)}
     >
       {children}
-      <ChevronDown aria-hidden="true" {...stylex.props(styles.icon)} />
+      <ChevronDown aria-hidden="true" {...stylex.props(styles.icon, motion.slide)} />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))
@@ -112,7 +105,7 @@ const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     {...props}
-    {...stylex.props(styles.content)}
+    {...stylex.props(styles.content, motion.collapse, motionHeight.accordion)}
   >
     <div {...stylex.props(styles.contentInner)}>{children}</div>
   </AccordionPrimitive.Content>

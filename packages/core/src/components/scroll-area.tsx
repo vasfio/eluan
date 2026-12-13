@@ -4,6 +4,8 @@ import * as React from "react"
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type ScrollAreaProps = Omit<
   React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>,
   "className" | "style"
@@ -14,6 +16,7 @@ export type ScrollBarProps = Omit<
   "className" | "style"
 >
 
+// Motion: the scrollbar's colour changes use motion.state.
 const styles = stylex.create({
   root: {
     // Fill the sizing wrapper the consumer provides. Because the component
@@ -33,9 +36,6 @@ const styles = stylex.create({
   scrollbar: {
     display: "flex",
     touchAction: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     userSelect: "none",
   },
   scrollbarVertical: {
@@ -90,6 +90,7 @@ const ScrollBar = React.forwardRef<
     {...props}
     {...stylex.props(
       styles.scrollbar,
+      motion.state,
       orientation === "vertical" && styles.scrollbarVertical,
       orientation === "horizontal" && styles.scrollbarHorizontal
     )}

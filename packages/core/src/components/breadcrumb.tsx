@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { Button } from "./button"
+import { motion } from "./motion-shared"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -38,11 +39,12 @@ const styles = stylex.create({
     gap: "var(--spacing-xxs)",
   },
   link: {
-    transitionDuration: "150ms",
-    transitionProperty: "color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      color: "var(--interactive-fg)",
+    color: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
     },
   },
   page: {
@@ -113,7 +115,7 @@ const BreadcrumbLink = React.forwardRef<
     <Comp
       ref={ref}
       {...props}
-      {...stylex.props(styles.link)}
+      {...stylex.props(styles.link, motion.state)}
     />
   )
 })

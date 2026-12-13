@@ -1,7 +1,8 @@
 // `eluan check`: the mechanical rules from the agent skill, run on an app's
 // source. It reads .tsx/.jsx/.ts files and stylesheets and reports the things
-// a rule states outright and a pattern match can prove: raw values, className
-// on Eluan components, arithmetic on tokens, primitive tokens, Radix imports,
+// a rule states outright and a pattern match can prove: raw values (colours,
+// lengths, durations and curves), `transition: all`, className on Eluan
+// components, arithmetic on tokens, primitive tokens, Radix imports,
 // hand-sized icons and, with `app: true`, content-page type on app screens.
 //
 // It can't judge whether a screen looks right. The skill's "Before you finish"
@@ -25,6 +26,15 @@ const PRIMITIVE = /var\(\s*(--(?:color-|spacing-space-|backgrounds-|foregrounds-
 const SCALE_TOKEN = /var\(\s*--(?:spacing|size|font-size|line-height|curves)-/;
 const STYLE_NUMBER =
   /\b(margin\w*|padding\w*|gap|rowGap|columnGap|(?:min|max)?[wW]idth|(?:min|max)?[hH]eight|top|right|bottom|left|inset\w*|fontSize|borderRadius)\s*:\s*(-?\d+(?:\.\d+)?)\b/g;
+// A transition or animation property, as a CSS declaration (`transition-duration:`),
+// a quoted key (`"transition-duration":`) or a camelCase key (`transitionDuration:`).
+const MOTION_PROP =
+  /(?<![\w-])["']?(transition|animation)(-duration|-timing-function|-delay|-property|Duration|TimingFunction|Delay|Property)?["']?\s*:(?!:)/g;
+const DURATION = /(?<![\w.-])(\d*\.?\d+)(ms|s)\b/g;
+const CURVE_FN = /\b(cubic-bezier|steps)\(([^)]*)\)/;
+const CURVE_KEYWORD = /(?<![\w-])(ease-in-out|ease-in|ease-out|step-start|step-end)(?![\w-])/;
+// The token package defines the values the motion rules point everyone at.
+const TOKEN_FILE = /(?:^|[\\/])(?:@eluan[\\/]tokens|packages[\\/]tokens)[\\/]/;
 const CONTENT_ONLY_VARIANTS = new Set(["display", "lead"]);
 const SIZED_VARIANTS = new Set(["title", "heading", "subheading"]);
 
@@ -140,7 +150,116 @@ function tokenFindings(text, add) {
   }
 }
 
-function checkScript(text, options, add) {
+const DURATION_TOKENS = [
+  [100, "xs"],
+  [150, "sm"],
+  [200, "md"],
+  [280, "lg"],
+  [420, "xl"],
+];
+const CURVE_TOKENS = {
+  "0.23,1,0.32,1": "--ease-out",
+  "0.77,0,0.175,1": "--ease-in-out",
+  "0.32,0.72,0,1": "--ease-sheet",
+};
+const CURVE_ADVICE =
+  "Use var(--ease-out) to enter, leave or press, var(--ease-in-out) to move something already on screen, var(--ease-sheet) for a sheet.";
+
+function durationAdvice(ms, base, suffix) {
+  if (suffix === "delay") {
+    return "Use calc(n * var(--motion-stagger)) for rows entering in sequence, or a --duration-* token.";
+  }
+  if (base === "animation" && ms >= 600) {
+    return "For a loop use Spinner or Skeleton, or var(--motion-spin-duration) / var(--motion-pulse-duration).";
+  }
+  const [, step] = DURATION_TOKENS.reduce((best, entry) =>
+    Math.abs(entry[0] - ms) < Math.abs(best[0] - ms) ? entry : best,
+  );
+  return `Use var(--duration-${step}), so reduced motion applies.`;
+}
+
+function curveAdvice(name, args) {
+  if (name === "cubic-bezier") {
+    const token = CURVE_TOKENS[args.replace(/\s+/g, "")];
+    return token ? `That is ${token}'s value: use var(${token}).` : CURVE_ADVICE;
+  }
+  if (name === "ease-in") return "Nothing in Eluan eases in: a slow start reads as lag. Use var(--ease-out).";
+  if (name === "ease-out") return "Use var(--ease-out).";
+  if (name === "ease-in-out") return "Use var(--ease-in-out).";
+  return `Eluan has no stepped curve. ${CURVE_ADVICE}`;
+}
+
+/** The value after a property's colon: its string literals, or the plain text up to the end of the declaration. */
+function motionValues(text, from, css) {
+  let i = from;
+  while (i < text.length && (text[i] === " " || text[i] === "\t")) i++;
+  const readString = (at) => {
+    const quote = text[at];
+    let j = at + 1;
+    for (; j < text.length && text[j] !== quote; j++) if (text[j] === "\\") j++;
+    return { index: at, value: text.slice(at + 1, j), end: j + 1 };
+  };
+  const ch = text[i];
+  if (!css && (ch === '"' || ch === "'" || ch === "`")) return [readString(i)];
+  if (!css && ch === "{") {
+    // A StyleX condition object: { default: "150ms", ":hover": "200ms" }
+    const found = [];
+    let depth = 0;
+    for (let j = i; j < text.length; j++) {
+      if (text[j] === "{") depth++;
+      else if (text[j] === "}" && --depth === 0) break;
+      else if (text[j] === '"' || text[j] === "'" || text[j] === "`") {
+        const string = readString(j);
+        found.push(string);
+        j = string.end - 1;
+      }
+    }
+    return found;
+  }
+  // CSS, or CSS text inside a template literal: up to the end of the declaration.
+  const end = text.slice(i).search(css ? /[;{}]/ : /[;{}\n`"']/);
+  return [{ index: i, value: text.slice(i, end === -1 ? text.length : i + end) }];
+}
+
+/**
+ * Literal durations and curves on transition and animation properties, and
+ * `transition: all`. Token values (`var(--duration-*)` …), `0s`, `ease` and
+ * `linear` pass.
+ */
+function motionFindings(text, file, css, add) {
+  if (TOKEN_FILE.test(file)) return;
+  for (const match of text.matchAll(MOTION_PROP)) {
+    const base = match[1];
+    const suffix = (match[2] ?? "").replace(/^-/, "").replace(/-([a-z])/g, (_, c) => c.toUpperCase()).toLowerCase();
+    const prop = `${base}${match[2] ?? ""}`;
+    for (const { index, value } of motionValues(text, match.index + match[0].length, css)) {
+      let bare = value.replace(/\$\{[^}]*\}/g, " ");
+      for (let prev = ""; prev !== bare; ) {
+        prev = bare;
+        bare = bare.replace(/var\([^()]*\)/g, " ");
+      }
+      const shown = value.replace(/\s+/g, " ").trim();
+      if (base === "transition" && (suffix === "" || suffix === "property")) {
+        if (bare.split(",").some((part) => part.trim().split(/\s+/)[0] === "all")) {
+          add(index, "no-transition-all", `${prop}: ${shown} animates every property, layout included. Name what moves: opacity, scale or translate, and the colours.`);
+        }
+      }
+      if (suffix === "property") continue;
+      for (const duration of bare.matchAll(DURATION)) {
+        const ms = parseFloat(duration[1]) * (duration[2] === "s" ? 1000 : 1);
+        if (ms === 0) continue;
+        add(index, "raw-motion", `${prop}: ${shown} has a literal duration (${duration[0]}). ${durationAdvice(ms, base, suffix)}`);
+        break;
+      }
+      const fn = bare.match(CURVE_FN);
+      const keyword = bare.match(CURVE_KEYWORD);
+      if (fn) add(index, "raw-motion", `${prop}: ${shown} has a literal curve (${fn[1]}()). ${curveAdvice(fn[1], fn[2])}`);
+      else if (keyword) add(index, "raw-motion", `${prop}: ${shown} has a literal curve (${keyword[1]}). ${curveAdvice(keyword[1], "")}`);
+    }
+  }
+}
+
+function checkScript(text, options, add, file) {
   const eluan = importsFrom(text, "@eluan/core");
   const lucide = importsFrom(text, "lucide-react");
 
@@ -195,6 +314,7 @@ function checkScript(text, options, add) {
   }
 
   tokenFindings(text, add);
+  motionFindings(text, file, false, add);
 }
 
 /** Splits a selector list on its top-level commas. */
@@ -263,7 +383,7 @@ function themeBlockLines(clean) {
   return lines;
 }
 
-function checkStyles(text, add) {
+function checkStyles(text, add, file) {
   const clean = text.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
   // A generated theme pasted in as CSS sets custom properties to raw colours
   // under [data-theme-custom="…"]. That block is the theme, so those are fine.
@@ -276,10 +396,12 @@ function checkStyles(text, add) {
     const declaration = line.match(/^\s*([a-zA-Z-]+)\s*:\s*(.+?);?\s*$/);
     if (!declaration) continue;
     const [, prop, value] = declaration;
-    if (/^(?:box-shadow|transition|animation)(?:-|$)/.test(prop) && !/^(?:none|inherit|unset|initial)\b/.test(value)) {
-      add(start, "no-shadow-motion", `${prop} has no Eluan token yet. Use a component's own props (Card elevation), not your own shadows or motion.`);
+    if (prop === "box-shadow" && !/^(?:none|inherit|unset|initial)\b/.test(value)) {
+      add(start, "no-shadow", `${prop} is a shadow of your own. Use a component's own props (Card elevation), not your own shadows.`);
       continue;
     }
+    // Motion is checked over the whole sheet below, so a one-line rule is covered too.
+    if (/^(?:transition|animation)(?:-|$)/.test(prop)) continue;
     if (prop.startsWith("--") && !/var\(/.test(value) && COLOUR.test(value)) {
       if (themeBlock[index]) continue;
       add(start, "raw-colour", `${prop} is set to a raw colour. Point it at a semantic token, or change the theme.`);
@@ -297,6 +419,7 @@ function checkStyles(text, add) {
     }
   }
   tokenFindings(clean, add);
+  motionFindings(clean, file, true, add);
 }
 
 /** Checks one file's text. Returns `{ file, line, rule, message }` findings. */
@@ -313,8 +436,8 @@ export function checkSource(file, text, options = {}) {
     findings.push({ file, line, rule, message });
   };
   const ext = extname(file);
-  if (STYLE_EXT.has(ext)) checkStyles(text, add);
-  else if (SOURCE_EXT.has(ext)) checkScript(text, options, add);
+  if (STYLE_EXT.has(ext)) checkStyles(text, add, file);
+  else if (SOURCE_EXT.has(ext)) checkScript(text, options, add, file);
   return findings.sort((a, b) => a.line - b.line);
 }
 

@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { ChevronRight, File, Folder, FolderOpen } from "lucide-react"
 
 import { useControllableState } from "../utils"
+import { motion, motionHeight } from "./motion-shared"
 
 export interface TreeNode {
   id: string
@@ -124,6 +125,7 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeViewProps>(
                 aria-hidden="true"
                 {...stylex.props(
                   styles.chevron,
+                  motion.slide,
                   isExpanded && styles.chevronExpanded,
                   isSelected && styles.iconSelected
                 )}
@@ -142,7 +144,7 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeViewProps>(
               <span {...stylex.props(styles.label)}>{node.name}</span>
             </button>
           </CollapsiblePrimitive.Trigger>
-          <CollapsiblePrimitive.Content role="group" {...stylex.props(styles.content)}>
+          <CollapsiblePrimitive.Content role="group" {...stylex.props(motion.collapse, motionHeight.collapsible)}>
             {node.children?.map((child) => renderNode(child, depth + 1))}
           </CollapsiblePrimitive.Content>
         </CollapsiblePrimitive.Root>
@@ -158,24 +160,10 @@ const TreeView = React.forwardRef<HTMLDivElement, TreeViewProps>(
 )
 TreeView.displayName = "TreeView"
 
-const accordionDown = stylex.keyframes({
-  from: {
-    height: 0,
-  },
-  to: {
-    height: "var(--radix-collapsible-content-height)",
-  },
-})
-
-const accordionUp = stylex.keyframes({
-  from: {
-    height: "var(--radix-collapsible-content-height)",
-  },
-  to: {
-    height: 0,
-  },
-})
-
+// Motion: a branch opens with motion.collapse (TreeView is built on Radix
+// Collapsible, so its height comes from motionHeight.collapsible); the chevron's
+// turn is timed by motion.slide. Row hover is instant (rows are scanned and
+// arrowed through often, spec Rule 1) and gated to fine pointers.
 const styles = stylex.create({
   root: {
     display: "flex",
@@ -184,7 +172,6 @@ const styles = stylex.create({
   },
   node: {
     alignItems: "center",
-    backgroundColor: "transparent",
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     color: "var(--interactive-fg)",
@@ -195,8 +182,12 @@ const styles = stylex.create({
     paddingRight: "var(--spacing-sm)",
     textAlign: "left",
     width: "100%",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
     ":focus": {
       outlineStyle: "none",
@@ -205,13 +196,11 @@ const styles = stylex.create({
       boxShadow: "0 0 0 1px var(--focus-ring)",
     },
   },
+  // Replaces node's whole backgroundColor (hover included), so a selected row
+  // keeps its colour under the pointer.
   nodeSelected: {
     backgroundColor: "var(--item-selected-bg)",
     color: "var(--item-selected-fg)",
-    ":hover": {
-      backgroundColor: "var(--item-selected-bg)",
-      color: "var(--item-selected-fg)",
-    },
   },
   iconWrap: {
     alignItems: "center",
@@ -233,9 +222,6 @@ const styles = stylex.create({
     color: "var(--interactive-fg-alt)",
     flexShrink: 0,
     height: "var(--size-xxs)",
-    transitionDuration: "150ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
   },
   chevronExpanded: {
@@ -251,25 +237,6 @@ const styles = stylex.create({
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
-  },
-  content: {
-    overflow: "hidden",
-    "[data-state=open]": {
-      animationDuration: {
-        default: "200ms",
-        "@media (prefers-reduced-motion: reduce)": "0.01ms",
-      },
-      animationName: accordionDown,
-      animationTimingFunction: "ease-out",
-    },
-    "[data-state=closed]": {
-      animationDuration: {
-        default: "200ms",
-        "@media (prefers-reduced-motion: reduce)": "0.01ms",
-      },
-      animationName: accordionUp,
-      animationTimingFunction: "ease-out",
-    },
   },
 })
 

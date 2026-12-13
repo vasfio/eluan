@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Menu } from "lucide-react"
 
 import { useControllableState } from "../utils"
 import { Button } from "./button"
+import { motion } from "./motion-shared"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "./sheet"
 
 const NavigationDrawerContext = React.createContext<{
@@ -127,6 +128,7 @@ const NavigationDrawer = React.forwardRef<
       {...props}
       {...stylex.props(
         navigationDrawerStyles.drawer,
+        motion.slideWidth,
         collapsed ? navigationDrawerStyles.drawerCollapsed : navigationDrawerStyles.drawerExpanded
       )}
     >
@@ -232,6 +234,10 @@ const navigationDrawerStyles = stylex.create({
     height: "var(--size-xs)",
     width: "var(--size-xs)",
   },
+  // The desktop drawer collapses and expands by width (motion.slideWidth:
+  // --motion-slide-duration, --ease-in-out), so the content beside it
+  // reflows as it moves. Below 768px the drawer is a Sheet from the left and
+  // takes the sheet recipe from sheet.tsx.
   drawer: {
     // No border on any side: the drawer is told apart by where it sits, not
     // by a line. NavigationDrawerLayout clears the fill too, so the drawer
@@ -240,9 +246,6 @@ const navigationDrawerStyles = stylex.create({
     display: "flex",
     flexDirection: "column",
     height: "100%",
-    transitionDuration: "300ms",
-    transitionProperty: "width",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   drawerCollapsed: {
     // Icon-button width plus equal horizontal padding on each side
@@ -268,23 +271,24 @@ const navigationDrawerStyles = stylex.create({
     flex: 1,
     overflowY: "auto",
     padding: "var(--spacing-md)",
-    scrollbarColor: "transparent transparent",
-    scrollbarGutter: "stable",
-    ":hover": {
-      scrollbarColor: "var(--container-border-alt) transparent",
+    // The scrollbar shows while the pointer is over the list (gated behind
+    // (hover: hover) and (pointer: fine)). One variable feeds both the
+    // standard scrollbar-color and the WebKit thumb.
+    "--eluan-drawer-scrollbar": {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--container-border-alt)",
+      },
     },
+    scrollbarColor: "var(--eluan-drawer-scrollbar) transparent",
+    scrollbarGutter: "stable",
     "::-webkit-scrollbar": {
       width: "calc(var(--spacing-xs) + var(--spacing-xxs))",
     },
     "::-webkit-scrollbar-thumb": {
-      backgroundColor: "transparent",
+      backgroundColor: "var(--eluan-drawer-scrollbar)",
       borderRadius: "var(--radius-radius-full)",
-      transitionDuration: "150ms",
-      transitionProperty: "background-color",
-      transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    },
-    ":hover::-webkit-scrollbar-thumb": {
-      backgroundColor: "var(--container-border-alt)",
     },
   },
   footer: {
@@ -294,10 +298,25 @@ const navigationDrawerStyles = stylex.create({
     height: "var(--size-xxs)",
     width: "var(--size-xxs)",
   },
+  // Items change colour with motion.state; hover is gated behind
+  // (hover: hover) and (pointer: fine).
   item: {
     alignItems: "center",
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderRadius: "var(--control-radius)",
-    color: "var(--interactive-fg-alt)",
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+    },
     display: "flex",
     fontSize: "var(--font-size-sm)",
     fontWeight: 400,
@@ -308,16 +327,16 @@ const navigationDrawerStyles = stylex.create({
     lineHeight: "var(--line-height-sm)",
     paddingInline: "var(--spacing-md)",
     textDecorationLine: "none",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
+    // An outline, not a box-shadow (same 1px ring): motion.state transitions
+    // box-shadow, and focus rings are instant.
+    ":focus": {
+      outlineStyle: "none",
     },
     ":focus-visible": {
-      boxShadow: "0 0 0 1px var(--focus-ring)",
-      outlineStyle: "none",
+      outlineColor: "var(--focus-ring)",
+      outlineOffset: 0,
+      outlineStyle: "solid",
+      outlineWidth: "1px",
     },
   },
   // The current item is a flat capsule in the hairline colour: it reads as
@@ -327,10 +346,8 @@ const navigationDrawerStyles = stylex.create({
     boxShadow: "var(--nav-active-shadow)",
     color: "var(--interactive-fg)",
     fontWeight: 500,
-    ":hover": {
-      backgroundColor: "var(--nav-active-bg)",
-      color: "var(--interactive-fg)",
-    },
+    // Plain values replace the item's hover colours too: the current item
+    // doesn't change on hover.
   },
   itemCollapsed: {
     // Fixed square that centers its icon; the content/footer inline padding
@@ -456,6 +473,7 @@ const NavigationDrawerItem = React.forwardRef<
 
   const itemStyles = stylex.props(
     navigationDrawerStyles.item,
+    motion.state,
     active && navigationDrawerStyles.itemActive,
     collapsed && navigationDrawerStyles.itemCollapsed
   )

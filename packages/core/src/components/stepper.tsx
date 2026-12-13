@@ -2,6 +2,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { Check } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 export interface Step {
   id: string
   title: string
@@ -68,6 +70,7 @@ const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(
                   onClick={() => isClickable && onStepClick?.(index)}
                   {...stylex.props(
                     styles.button,
+                    motion.press,
                     stateStyle,
                     isClickable && styles.buttonClickable,
                     isClickable && isCompleted && styles.buttonCompletedClickable,
@@ -95,7 +98,7 @@ const Stepper = React.forwardRef<HTMLDivElement, StepperProps>(
               {index < steps.length - 1 && (
                 <div
                   {...stylex.props(
-                    styles.connector,
+                    motion.state,
                     isVertical ? styles.connectorVertical : styles.connectorHorizontal,
                     index < currentStep ? styles.connectorComplete : styles.connectorIncomplete
                   )}
@@ -129,6 +132,10 @@ const StepperContent = React.forwardRef<HTMLDivElement, StepperContentProps>(
 )
 StepperContent.displayName = "StepperContent"
 
+// Motion: step buttons press (motion.press; a step that isn't clickable is
+// disabled, and disabled buttons don't press). Hover is gated behind
+// (hover: hover) and (pointer: fine). Connectors change colour with
+// motion.state.
 const styles = stylex.create({
   root: {
     display: "flex",
@@ -166,13 +173,17 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     justifyContent: "center",
     position: "relative",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, border-color, color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-lg)",
-    ":focus-visible": {
-      boxShadow: "0 0 0 1px var(--focus-ring), 0 0 0 2px var(--container-bg)",
+    // An outline, not a box-shadow: the press recipe transitions box-shadow,
+    // and focus rings are instant.
+    ":focus": {
       outlineStyle: "none",
+    },
+    ":focus-visible": {
+      outlineColor: "var(--focus-ring)",
+      outlineOffset: 0,
+      outlineStyle: "solid",
+      outlineWidth: "1px",
     },
   },
   buttonCompleted: {
@@ -193,21 +204,48 @@ const styles = stylex.create({
   buttonClickable: {
     cursor: "pointer",
   },
+  // The clickable states repeat their resting colour as `default`: a
+  // per-property value replaces the whole property, so without it the state
+  // style's colour would be dropped.
   buttonCompletedClickable: {
-    ":hover": {
-      backgroundColor: "var(--action-primary-bg-hover)",
-      borderColor: "var(--action-primary-bg-hover)",
+    backgroundColor: {
+      default: "var(--interactive-bg-active)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-hover)",
+      },
+    },
+    borderColor: {
+      default: "var(--interactive-bg-active)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-hover)",
+      },
     },
   },
   buttonCurrentClickable: {
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    backgroundColor: {
+      default: "var(--interactive-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
   },
   buttonUpcomingClickable: {
-    ":hover": {
-      borderColor: "var(--interactive-bg-active)",
-      color: "var(--interactive-fg)",
+    borderColor: {
+      default: "var(--interactive-border-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-active)",
+      },
+    },
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
     },
   },
   checkIcon: {
@@ -233,11 +271,6 @@ const styles = stylex.create({
     fontSize: "var(--font-size-xs)",
     margin: 0,
     marginTop: "var(--spacing-xxs)",
-  },
-  connector: {
-    transitionDuration: "150ms",
-    transitionProperty: "background-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   connectorVertical: {
     marginLeft: "calc(var(--size-lg) / 2)",

@@ -5,6 +5,7 @@ import * as HoverCardPrimitive from "@radix-ui/react-hover-card"
 import * as stylex from "@stylexjs/stylex"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
 const HoverCard = HoverCardPrimitive.Root
 
@@ -21,6 +22,8 @@ export type HoverCardContentProps = Omit<
   container?: HTMLElement | null
 }
 
+// Motion: the card pops from its trigger (motion.pop with Radix's
+// transform-origin).
 const styles = stylex.create({
   content: {
     backgroundColor: "var(--container-bg)",
@@ -50,7 +53,7 @@ const HoverCardContent = React.forwardRef<
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         {...props}
-        {...stylex.props(styles.content)}
+        {...stylex.props(styles.content, motion.pop, motionOrigin.hoverCard)}
       />
     </HoverCardPrimitive.Portal>
   )

@@ -19,6 +19,7 @@ import {
   PopoverTrigger,
 } from "./popover"
 import { useControllableState } from "../utils"
+import { motion } from "./motion-shared"
 
 export interface MultiSelectOption {
   disabled?: boolean
@@ -39,6 +40,9 @@ export interface MultiSelectProps {
   value?: string[]
 }
 
+// Motion: the floating list pops via PopoverContent (motion.pop). The trigger
+// and its small buttons change colour with motion.state; the chevron turns
+// with motion.slide. Options highlight instantly (CommandItem has no motion).
 const styles = stylex.create({
   trigger: {
     alignItems: "center",
@@ -55,9 +59,6 @@ const styles = stylex.create({
     minHeight: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-lg)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     userSelect: "none",
     width: "100%",
     ":focus": {
@@ -100,20 +101,20 @@ const styles = stylex.create({
     borderRadius: "var(--radius-radius-full)",
     color: "inherit",
     cursor: "pointer",
-    opacity: 0.6,
-    padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 1,
+    opacity: {
+      default: 0.6,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
+      // Full opacity, as on :hover, so the focused button isn't faded
+      ":focus-visible": 1,
     },
+    padding: 0,
     ":focus": {
       outlineStyle: "none",
     },
     ":focus-visible": {
-      // Full opacity, as on :hover, so the focused button isn't faded
-      opacity: 1,
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
       outlineStyle: "solid",
@@ -133,7 +134,13 @@ const styles = stylex.create({
   },
   clear: {
     alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     color: "inherit",
@@ -143,12 +150,6 @@ const styles = stylex.create({
     justifyContent: "center",
     minWidth: "var(--size-sm)",
     padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "background-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
     ":focus": {
       outlineStyle: "none",
     },
@@ -167,9 +168,6 @@ const styles = stylex.create({
   chevron: {
     height: "var(--size-xxs)",
     opacity: 0.5,
-    transitionDuration: "150ms",
-    transitionProperty: "transform",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
   },
   chevronOpen: {
@@ -262,7 +260,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                 setOpen(true)
               }
             }}
-            {...stylex.props(styles.trigger, disabled && styles.triggerDisabled)}
+            {...stylex.props(styles.trigger, motion.state, disabled && styles.triggerDisabled)}
           >
             <div {...stylex.props(styles.selectedWrap)}>
               {selectedOptions.length === 0 ? (
@@ -279,7 +277,7 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={(e) => handleRemove(option.value, e)}
                           aria-label={`Remove ${option.label}`}
-                          {...stylex.props(styles.chipRemove)}
+                          {...stylex.props(styles.chipRemove, motion.state)}
                         >
                           <X aria-hidden="true" {...stylex.props(styles.removeIcon)} />
                         </button>
@@ -302,12 +300,12 @@ const MultiSelect = React.forwardRef<HTMLDivElement, MultiSelectProps>(
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleClearAll}
                   aria-label="Clear all selections"
-                  {...stylex.props(styles.clear)}
+                  {...stylex.props(styles.clear, motion.state)}
                 >
                   <Delete {...stylex.props(styles.clearIcon)} />
                 </button>
               )}
-              <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron, open && styles.chevronOpen)} />
+              <ChevronDown aria-hidden="true" {...stylex.props(styles.chevron, motion.slide, open && styles.chevronOpen)} />
             </div>
           </div>
         </PopoverTrigger>

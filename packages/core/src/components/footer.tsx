@@ -2,6 +2,7 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
 import { Button } from "./button"
+import { motion, motionStagger } from "./motion-shared"
 
 type FooterVariant = "default" | "modern" | null | undefined
 type FooterSize = "sm" | "default" | "lg" | null | undefined
@@ -95,7 +96,7 @@ export interface FooterLinkProps
 const FooterLink = React.forwardRef<HTMLAnchorElement, FooterLinkProps>(
   ({ children, ...props }, ref) => (
     <li {...stylex.props(styles.linkItem)}>
-      <a ref={ref} {...props} {...stylex.props(styles.link)}>
+      <a ref={ref} {...props} {...stylex.props(styles.link, motion.state)}>
         {children}
       </a>
     </li>
@@ -181,7 +182,7 @@ FooterBrand.displayName = "FooterBrand"
 const FooterModernLink = React.forwardRef<HTMLAnchorElement, FooterLinkProps>(
   ({ children, ...props }, ref) => (
     <li {...stylex.props(styles.linkItem)}>
-      <a ref={ref} {...props} {...stylex.props(styles.link)}>
+      <a ref={ref} {...props} {...stylex.props(styles.link, motion.state)}>
         {children}
       </a>
     </li>
@@ -203,21 +204,25 @@ FooterModernSocialLink.displayName = "FooterModernSocialLink"
 
 export interface FooterStaggerProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
-  /** Delay increment between children in ms (default 80). */
+  /**
+   * @deprecated Ignored. The gap between columns is the `--motion-stagger`
+   * token (zero under reduced motion), shared by every staggered entrance
+   * in Eluan.
+   */
   delayMs?: number
 }
 
+// Columns enter with motion.stagger: each rises --motion-stagger-travel and
+// fades in over --duration-lg, --motion-stagger apart (six at most). It runs
+// once, when the grid mounts.
 const FooterStagger = React.forwardRef<HTMLDivElement, FooterStaggerProps>(
-  ({ delayMs = 80, children, ...props }, ref) => {
+  // `delayMs` is pulled out so it doesn't reach the DOM.
+  ({ delayMs: _delayMs, children, ...props }, ref) => {
     const items = React.Children.toArray(children)
     return (
       <div ref={ref} {...props} {...stylex.props(styles.stagger)}>
         {items.map((child, i) => (
-          <div
-            key={i}
-            {...stylex.props(styles.fadeItem)}
-            style={{ animationDelay: `${i * delayMs}ms` }}
-          >
+          <div key={i} {...stylex.props(motion.stagger, motionStagger(i))}>
             {child}
           </div>
         ))}
@@ -226,17 +231,6 @@ const FooterStagger = React.forwardRef<HTMLDivElement, FooterStaggerProps>(
   }
 )
 FooterStagger.displayName = "FooterStagger"
-
-const footerFadeIn = stylex.keyframes({
-  from: {
-    opacity: 0,
-    transform: "translateY(8px)",
-  },
-  to: {
-    opacity: 1,
-    transform: "translateY(0)",
-  },
-})
 
 const styles = stylex.create({
   footer: {
@@ -316,14 +310,15 @@ const styles = stylex.create({
     color: "inherit",
     cursor: "pointer",
     fontSize: "var(--font-size-sm)",
-    opacity: 1,
-    textDecorationLine: "underline",
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 0.7,
+    // Fades on a (gated) hover, with motion.state.
+    opacity: {
+      default: 1,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 0.7,
+      },
     },
+    textDecorationLine: "underline",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
       outlineOffset: "2px",
@@ -394,15 +389,6 @@ const styles = stylex.create({
       "@media (min-width: 768px)": "repeat(2, minmax(0, 1fr))",
       "@media (min-width: 1024px)": "repeat(4, minmax(0, 1fr))",
     },
-  },
-  fadeItem: {
-    animationDuration: {
-      default: "0.5s",
-      "@media (prefers-reduced-motion: reduce)": "0.01ms",
-    },
-    animationFillMode: "both",
-    animationName: footerFadeIn,
-    animationTimingFunction: "ease",
   },
 })
 

@@ -2,6 +2,8 @@ import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 import { X } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 export type BadgeVariant =
   | "default"
   | "secondary"
@@ -30,9 +32,6 @@ const styles = stylex.create({
     borderWidth: 1,
     display: "inline-flex",
     fontWeight: 500,
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     ":focus": {
       outlineStyle: "none",
     },
@@ -108,20 +107,21 @@ const styles = stylex.create({
     cursor: "pointer",
     marginLeft: "var(--spacing-xxs)",
     marginRight: "calc(var(--spacing-xxs) * -1)",
-    opacity: 0.6,
-    padding: 0,
-    transitionDuration: "150ms",
-    transitionProperty: "opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      opacity: 1,
+    // Full opacity on (gated) hover, and on focus so the focused button isn't
+    // faded
+    opacity: {
+      default: 0.6,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": 1,
+      },
+      ":focus-visible": 1,
     },
+    padding: 0,
     ":focus": {
       outlineStyle: "none",
     },
     ":focus-visible": {
-      // Full opacity, as on :hover, so the focused button isn't faded
-      opacity: 1,
       outlineColor: "var(--focus-ring)",
       outlineOffset: "1px",
       outlineStyle: "solid",
@@ -161,7 +161,7 @@ function Badge({
   return (
     <span
       {...props}
-      {...stylex.props(styles.root, variantStyles[variant], sizeStyles[size])}
+      {...stylex.props(styles.root, motion.state, variantStyles[variant], sizeStyles[size])}
     >
       {size !== "microdot" && children}
       {size !== "microdot" && (removable || onRemove) && (
@@ -172,7 +172,7 @@ function Badge({
             onRemove?.()
           }}
           aria-label="Remove"
-          {...stylex.props(styles.removeButton)}
+          {...stylex.props(styles.removeButton, motion.state)}
         >
           <X aria-hidden="true" {...stylex.props(styles.removeIcon)} />
         </button>

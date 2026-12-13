@@ -4,6 +4,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Check, ChevronRight } from "lucide-react"
 
 import { usePortalContainer } from "../providers/portal-container"
+import { motion, motionOrigin } from "./motion-shared"
 
 const DropdownMenu = DropdownMenuPrimitive.Root
 
@@ -75,6 +76,9 @@ export type DropdownMenuShortcutProps = Omit<
   "className" | "style"
 >
 
+// Motion: Content and SubContent pop from their trigger (motion.pop with
+// Radix's transform-origin). Rows highlight instantly: a highlight that fades
+// lags behind the arrow keys, so no row has a transition.
 const styles = stylex.create({
   itemBase: {
     alignItems: "center",
@@ -105,9 +109,6 @@ const styles = stylex.create({
   },
   item: {
     gap: "var(--spacing-sm)",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   itemDestructive: {
     color: "var(--destructive-fg)",
@@ -132,20 +133,7 @@ const styles = stylex.create({
     minWidth: "8rem",
     overflow: "hidden",
     padding: "var(--spacing-xs)",
-    transformOrigin: "var(--radix-dropdown-menu-content-transform-origin)",
     zIndex: 50,
-    "[data-side=bottom]": {
-      transformOrigin: "top",
-    },
-    "[data-side=left]": {
-      transformOrigin: "right",
-    },
-    "[data-side=right]": {
-      transformOrigin: "left",
-    },
-    "[data-side=top]": {
-      transformOrigin: "bottom",
-    },
   },
   subContent: {
     boxShadow: "var(--elevation-4)",
@@ -153,24 +141,29 @@ const styles = stylex.create({
   // The same gap as a plain item's icon and shortcut slots, so a label that
   // fills the menu's width never runs into the indicator.
   checkboxItem: {
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     gap: "var(--spacing-sm)",
     justifyContent: "space-between",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
     "[data-state=checked]": {
       color: "var(--interactive-fg)",
     },
   },
   radioItem: {
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     gap: "var(--spacing-sm)",
     justifyContent: "space-between",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
   },
   // Presentational mirror of the `Checkbox` component's recipe. We cannot nest
   // the interactive Radix checkbox inside a menu item, so this replicates its
@@ -188,9 +181,6 @@ const styles = stylex.create({
     flexShrink: 0,
     height: "var(--size-xxs)",
     justifyContent: "center",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color, box-shadow",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xxs)",
   },
   checkBoxChecked: {
@@ -292,7 +282,12 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     {...props}
-    {...stylex.props(styles.content, styles.subContent)}
+    {...stylex.props(
+      styles.content,
+      styles.subContent,
+      motion.pop,
+      motionOrigin.dropdownMenu
+    )}
   />
 ))
 DropdownMenuSubContent.displayName =
@@ -309,7 +304,7 @@ const DropdownMenuContent = React.forwardRef<
         ref={ref}
         sideOffset={sideOffset}
         {...props}
-        {...stylex.props(styles.content)}
+        {...stylex.props(styles.content, motion.pop, motionOrigin.dropdownMenu)}
       />
     </DropdownMenuPrimitive.Portal>
   )
@@ -348,6 +343,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
       aria-hidden
       {...stylex.props(
         styles.checkBox,
+        motion.state,
         checked === true && styles.checkBoxChecked
       )}
     >

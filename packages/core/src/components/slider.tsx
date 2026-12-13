@@ -2,11 +2,17 @@ import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type SliderProps = Omit<
   React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>,
   "className" | "style"
 >
 
+// Motion: the range and the thumb's position never transition: Radix places
+// them with inline styles on every pointer move, and they must track the
+// pointer exactly. The thumb itself changes colour with motion.state (no
+// transform or position is in that recipe).
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -42,9 +48,6 @@ const styles = stylex.create({
     boxShadow: "var(--control-thumb-shadow)",
     display: "block",
     height: "var(--size-xs)",
-    transitionDuration: "150ms",
-    transitionProperty: "color, background-color, border-color",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
     width: "var(--size-xs)",
     ":focus-visible": {
       outlineColor: "var(--focus-ring)",
@@ -75,7 +78,7 @@ const Slider = React.forwardRef<
       <SliderPrimitive.Range {...stylex.props(styles.range)} />
     </SliderPrimitive.Track>
     {(Array.isArray(value) ? value : defaultValue ?? [0]).map((_, i) => (
-      <SliderPrimitive.Thumb key={i} {...stylex.props(styles.thumb)} />
+      <SliderPrimitive.Thumb key={i} {...stylex.props(styles.thumb, motion.state)} />
     ))}
   </SliderPrimitive.Root>
 ))

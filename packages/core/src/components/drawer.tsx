@@ -5,6 +5,7 @@ import { Slot } from "@radix-ui/react-slot"
 import * as stylex from "@stylexjs/stylex"
 
 import { useControllableState } from "../utils"
+import { motion } from "./motion-shared"
 
 // ---------------------------------------------------------------------------
 // Context
@@ -72,6 +73,9 @@ export type DrawerContentProps = DrawerDivProps & {
 // Styles
 // ---------------------------------------------------------------------------
 
+// Motion: the panel is inline, not an overlay, so it opens by width and the
+// main content reflows beside it (motion.slideWidth: --motion-slide-duration,
+// --ease-in-out; instant under reduced motion).
 const styles = stylex.create({
   layout: {
     display: "flex",
@@ -88,9 +92,6 @@ const styles = stylex.create({
     flexShrink: 0,
     height: "100%",
     overflow: "hidden",
-    transitionDuration: "300ms",
-    transitionProperty: "width",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   panelLeft: {
     borderLeftWidth: 0,
@@ -301,6 +302,7 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(
         {...props}
         {...stylex.props(
           styles.panel,
+          motion.slideWidth,
           side === "left" ? styles.panelLeft : styles.panelRight,
           open ? dynamicStyles.width(resolvedWidth) : styles.panelClosed
         )}

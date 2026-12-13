@@ -17,6 +17,8 @@ import "prismjs/components/prism-markdown"
 import "prismjs/components/prism-yaml"
 import { Check, Copy } from "lucide-react"
 
+import { motion } from "./motion-shared"
+
 type Language =
   | "javascript"
   | "typescript"
@@ -122,6 +124,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
                       onClick={() => setActiveLangIndex(idx)}
                       {...stylex.props(
                         styles.languageButton,
+                        motion.state,
                         idx === activeLangIndex ? styles.languageButtonActive : styles.languageButtonInactive
                       )}
                     >
@@ -135,19 +138,17 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
               <button
                 type="button"
                 onClick={handleCopy}
-                {...stylex.props(styles.copyButton)}
+                {...stylex.props(styles.copyButton, motion.press)}
               >
-                {copied ? (
-                  <>
-                    <Check aria-hidden="true" {...stylex.props(styles.buttonIcon)} />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy aria-hidden="true" {...stylex.props(styles.buttonIcon)} />
-                    Copy
-                  </>
-                )}
+                <span aria-hidden="true" {...stylex.props(styles.iconStack)}>
+                  <Copy
+                    {...stylex.props(styles.buttonIcon, styles.iconLayer, motion.swap, copied && motion.swapOut)}
+                  />
+                  <Check
+                    {...stylex.props(styles.buttonIcon, styles.iconLayer, motion.swap, !copied && motion.swapOut)}
+                  />
+                </span>
+                {copied ? "Copied" : "Copy"}
               </button>
             )}
           </div>
@@ -195,6 +196,10 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;")
 }
 
+// Motion: the language buttons change colour with motion.state; the copy
+// button presses (motion.press) and its Copy and Check icons swap in place
+// (motion.swap, the hidden one with motion.swapOut). Hover is gated to fine
+// pointers.
 const styles = stylex.create({
   root: {
     backgroundColor: "var(--container-bg-alt)",
@@ -244,9 +249,6 @@ const styles = stylex.create({
     fontWeight: 500,
     paddingBlock: "var(--spacing-xxs)",
     paddingInline: "var(--spacing-sm)",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, color, box-shadow",
-    transitionTimingFunction: "ease",
   },
   languageButtonActive: {
     backgroundColor: "var(--control-bg)",
@@ -255,17 +257,32 @@ const styles = stylex.create({
   },
   languageButtonInactive: {
     backgroundColor: "transparent",
-    color: "var(--interactive-fg-alt)",
-    ":hover": {
-      color: "var(--interactive-fg)",
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
     },
   },
   copyButton: {
     alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderRadius: "var(--control-radius)",
     borderWidth: 0,
-    color: "var(--interactive-fg-alt)",
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+    },
     cursor: "pointer",
     display: "flex",
     flexShrink: 0,
@@ -274,10 +291,14 @@ const styles = stylex.create({
     marginLeft: "auto",
     paddingBlock: "var(--spacing-xs)",
     paddingInline: "var(--spacing-sm)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
-    },
+  },
+  // Copy and Check share one grid cell so they can swap in place.
+  iconStack: {
+    display: "inline-grid",
+    flexShrink: 0,
+  },
+  iconLayer: {
+    gridArea: "1 / 1",
   },
   buttonIcon: {
     height: 12,

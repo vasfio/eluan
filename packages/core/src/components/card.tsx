@@ -1,6 +1,8 @@
 import * as React from "react"
 import * as stylex from "@stylexjs/stylex"
 
+import { motion } from "./motion-shared"
+
 export type CardElevation = "auto" | "none" | "sm" | "md" | "lg"
 
 export interface CardProps
@@ -28,6 +30,7 @@ const styles = stylex.create({
     borderRadius: "var(--surface-radius)",
     borderStyle: "solid",
     borderWidth: 1,
+    boxShadow: "var(--eluan-card-shadow)",
     color: "var(--container-fg)",
   },
   // The elevation tokens draw the card's edge as a hairline ring, so a raised
@@ -36,36 +39,41 @@ const styles = stylex.create({
     borderColor: "transparent",
   },
   // A card is a flat surface: the surface fill and a hairline, no shadow.
+  // Each elevation names its resting shadow in --eluan-card-shadow; `root`
+  // draws it, so `clickable` can add hover and pressed shadows without
+  // overriding the resting one.
   elevationAuto: {
+    "--eluan-card-shadow": "var(--surface-shadow)",
     backgroundColor: "var(--surface-bg)",
     borderColor: "var(--surface-border)",
-    boxShadow: "var(--surface-shadow)",
   },
   elevationNone: {
-    boxShadow: "none",
+    "--eluan-card-shadow": "none",
   },
   elevationSm: {
-    boxShadow: "var(--elevation-1)",
+    "--eluan-card-shadow": "var(--elevation-1)",
   },
   elevationMd: {
-    boxShadow: "var(--elevation-2)",
+    "--eluan-card-shadow": "var(--elevation-2)",
   },
   elevationLg: {
-    boxShadow: "var(--elevation-3)",
+    "--eluan-card-shadow": "var(--elevation-3)",
   },
+  // A clickable card presses (motion.press). Its shadow rises on a (gated)
+  // hover and settles while pressed; a static card never moves.
   clickable: {
+    boxShadow: {
+      default: "var(--eluan-card-shadow)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--elevation-3)",
+      },
+      ":active": {
+        default: "var(--elevation-2)",
+        "@media (hover: hover) and (pointer: fine)": "var(--elevation-2)",
+      },
+    },
     cursor: "pointer",
-    transitionDuration: "200ms",
-    transitionProperty: "all",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-    ":hover": {
-      boxShadow: "var(--elevation-3)",
-      transform: "translateY(-1px)",
-    },
-    ":active": {
-      boxShadow: "var(--elevation-2)",
-      transform: "translateY(0)",
-    },
   },
   header: {
     display: "flex",
@@ -104,7 +112,9 @@ const elevationStyles = {
   sm: styles.elevationSm,
   md: styles.elevationMd,
   lg: styles.elevationLg,
-} satisfies Record<CardElevation, stylex.StyleXStyles | null>
+  // `unknown`: StyleX's types don't accept a style that only sets a custom
+  // property as `StyleXStyles`, though `stylex.props` applies it fine.
+} satisfies Record<CardElevation, unknown>
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ clickable = false, elevation = "auto", ...props }, ref) => (
@@ -115,7 +125,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
         styles.root,
         elevation !== "none" && elevation !== "auto" && styles.raised,
         elevationStyles[elevation],
-        clickable && styles.clickable
+        clickable && styles.clickable,
+        clickable && motion.press
       )}
     />
   )

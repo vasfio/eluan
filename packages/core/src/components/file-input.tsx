@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 
 import { composeRefs } from "../utils"
+import { motion } from "./motion-shared"
 
 type FileType = "image" | "document" | "video" | "audio" | "archive" | "other"
 
@@ -221,6 +222,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
             }}
             {...stylex.props(
               styles.dropzone,
+              motion.state,
               isDragging ? styles.dropzoneDragging : styles.dropzoneIdle,
               disabled && styles.dropzoneDisabled
             )}
@@ -262,7 +264,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
                       e.stopPropagation()
                       removeFile(index)
                     }}
-                    {...stylex.props(styles.removeButton)}
+                    {...stylex.props(styles.removeButton, motion.press)}
                   >
                     <X aria-hidden="true" {...stylex.props(styles.removeIcon)} />
                   </button>
@@ -282,7 +284,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
             type="button"
             onClick={() => !disabled && inputRef.current?.click()}
             disabled={disabled}
-            {...stylex.props(styles.chooseButton, disabled && styles.disabled)}
+            {...stylex.props(styles.chooseButton, motion.press, disabled && styles.disabled)}
           >
             <Upload aria-hidden="true" {...stylex.props(styles.chooseIcon)} />
             Choose {maxFiles > 1 ? "files" : "file"}
@@ -306,7 +308,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
                   type="button"
                   aria-label={`Remove ${fileInfo.file.name}`}
                   onClick={() => removeFile(index)}
-                  {...stylex.props(styles.removeChipButton)}
+                  {...stylex.props(styles.removeChipButton, motion.press)}
                 >
                   <X aria-hidden="true" {...stylex.props(styles.removeChipIcon)} />
                 </button>
@@ -367,6 +369,8 @@ const DocumentInput = React.forwardRef<HTMLInputElement, DocumentInputProps>(
 )
 DocumentInput.displayName = "DocumentInput"
 
+// Motion: the dropzone's fill and border use motion.state; the choose and
+// remove buttons press (motion.press). Every hover is gated to fine pointers.
 const styles = stylex.create({
   root: {
     display: "flex",
@@ -400,16 +404,17 @@ const styles = stylex.create({
     justifyContent: "center",
     padding: "var(--spacing-xl)",
     position: "relative",
-    transitionDuration: "150ms",
-    transitionProperty: "background-color, border-color, opacity",
-    transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
   },
   dropzoneIdle: {
-    borderColor: "var(--interactive-border-alt)",
     // Hover only fills the background — border stays put.
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
+    backgroundColor: {
+      default: null,
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
     },
+    borderColor: "var(--interactive-border-alt)",
   },
   // Drag-over / active mirrors the hover fill, no border change.
   dropzoneDragging: {
@@ -421,13 +426,11 @@ const styles = stylex.create({
     opacity: 0.5,
   },
   // Disabled dropzone: filled disabled surface, no hover, cursor blocked.
+  // Its backgroundColor replaces dropzoneIdle's whole value, hover included.
   dropzoneDisabled: {
     backgroundColor: "var(--interactive-bg-disabled)",
     color: "var(--interactive-fg-disabled)",
     cursor: "not-allowed",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-disabled)",
-    },
   },
   dropzoneIcon: {
     color: "var(--interactive-fg-alt)",
@@ -488,14 +491,17 @@ const styles = stylex.create({
     margin: 0,
   },
   removeButton: {
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--control-radius)",
     cursor: "pointer",
     padding: "var(--spacing-xs)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
   },
   removeIcon: {
     height: "var(--size-xxs)",
@@ -507,7 +513,13 @@ const styles = stylex.create({
   },
   chooseButton: {
     alignItems: "center",
-    backgroundColor: "var(--interactive-bg)",
+    backgroundColor: {
+      default: "var(--interactive-bg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderColor: "var(--interactive-border-alt)",
     borderRadius: "var(--control-radius)",
     borderStyle: "solid",
@@ -519,9 +531,6 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-md)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
   },
   chooseIcon: {
     height: "var(--size-xxs)",
@@ -563,14 +572,17 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
   removeChipButton: {
-    backgroundColor: "transparent",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
     borderWidth: 0,
     borderRadius: "var(--radius-radius-full)",
     cursor: "pointer",
     padding: "var(--spacing-xxs)",
-    ":hover": {
-      backgroundColor: "var(--interactive-bg-hover)",
-    },
   },
   removeChipIcon: {
     height: "calc(var(--spacing-sm) + var(--spacing-xxs))",
