@@ -30,7 +30,7 @@ RadioGroup is a set of mutually exclusive options built on Radix RadioGroup. Rad
 
 1. **Group**: RadioGroup, a `<div role="radiogroup">`. A grid with a `--spacing-sm` gap, or a wrapping row with a `--spacing-lg` gap when `orientation="horizontal"`.
 2. **Item**: RadioGroupItem, a round `--size-xxs` `<button role="radio">` with a 1px `--interactive-border-alt` border.
-3. **Dot**: always mounted and faded in when checked. Half the ring's size, in `--interactive-bg` on the `--interactive-bg-selected` fill.
+3. **Dot**: always mounted; fades in and grows from 90% when checked. Half the ring's size, in `--interactive-bg` on the `--interactive-bg-selected` fill.
 4. **Row** (yours): a flex row with a `--spacing-sm` gap holding the item and its Label. With a description, align to the top and wrap the Label in a box with a `--size-xxs` minimum height so it stays centred on the radio.
 5. **Label** (yours): a Label with `htmlFor` matching the item's `id`, plus an optional description under it.
 
@@ -139,7 +139,7 @@ RadioGroup has no `size` prop. Items are `--size-xxs` and follow density.
 
 - Responsive: the vertical layout stacks rows; the horizontal layout wraps them when they don't fit.
 - Overflow and truncation: labels and descriptions wrap. Items don't shrink.
-- Motion: colours change and the dot fades over 150ms. Don't add your own.
+- Motion: the ring's colours change over 150ms, and the dot springs in from half size with a small bounce and leaves with a 150ms fade (it only fades under reduced motion). Hover applies only with a mouse or trackpad. Don't add your own.
 - Forms: inside a `<form>`, Radix adds hidden native radio inputs so the selected `value` submits under `name`.
 
 ## 12. API

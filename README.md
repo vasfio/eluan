@@ -326,9 +326,10 @@ import {
   shadows,              // { sm, default, md, lg, xl, "2xl", inner, none }
   zIndices,             // { hide: -1, base: 0, docked: 10, dropdown: 1000, ..., tooltip: 1800 }
 
-  // -- Animation --
-  durations,            // { fastest: 50, faster: 100, fast: 150, ..., slowest: 500 } (ms)
-  easings,              // { linear, easeIn, easeOut, easeInOut } (cubic-bezier strings)
+  // -- Motion (mirrors motion.css: --duration-*, --ease-*, --motion-*) --
+  durations,            // { xs: 100, sm: 150, md: 200, lg: 280, xl: 420 } (ms)
+  easings,              // { out, inOut, sheet, state, linear }
+  motion,               // { pressScale: 0.97, popScale: 0.96, shift: 4, stagger: 40, ... }
 
   // -- Dynamic Font Loader --
   loadThemeFonts,       // (theme: Theme) => Promise<void>

@@ -215,7 +215,7 @@ Separators are a hairline (`--container-bg-alt`, the hairline's shade). Don't dr
 - Responsive: no breakpoint behaviour. The panel is at least 8rem wide and grows with its widest item.
 - Overflow and truncation: the panel has no maximum height or scroll. Keep menus short; move long lists to [Command](./command.md).
 - Closing: selecting an item closes the menu unless `onSelect` calls `event.preventDefault()`.
-- Motion: item background and colour transition over 150ms. There is no open or close animation. Don't add one.
+- Motion: the menu pops from its trigger: it grows from 96% and 4px towards the trigger with a fade over 200ms, and leaves in 150ms. Under reduced motion it only fades. Item highlights are instant, so they keep up with the arrow keys. Don't add one.
 
 ## 12. API
 

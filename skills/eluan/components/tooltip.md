@@ -29,7 +29,7 @@ Tooltip shows a short text hint next to a control on pointer hover or keyboard f
 
 ## 3. Anatomy
 
-1. **TooltipProvider**: wraps your app once. Sets the shared open delay (200ms in Eluan) and lets the user move between tooltips without waiting again.
+1. **TooltipProvider**: wraps your app once. Sets the shared open delay (400ms in Eluan) and lets the user move between tooltips without waiting again.
 2. **Tooltip**: the root for one tooltip. Holds its open state.
 3. **TooltipTrigger**: the element the tooltip describes. Wrap a focusable element, usually a Button, with `asChild`.
 4. **TooltipContent**: the floating label. Renders in a portal with `--tooltip-bg`, a `--container-border` border, `--curves-md` corners, `--container-fg` text in `--font-size-sm`, and `--spacing-xs` by `--spacing-sm` padding.
@@ -128,9 +128,9 @@ No size prop. The panel fits its text.
 ## 11. Behaviour
 
 - Placement: above the trigger by default (`side="top"`), 4px away. It flips and shifts to stay inside the viewport.
-- Timing: the provider's `delayDuration` is 200ms in Eluan. After one tooltip closes, the next opens without delay for 300ms (`skipDelayDuration`). The pointer can move onto the tooltip without it closing, unless `disableHoverableContent` is set.
+- Timing: the provider's `delayDuration` is 400ms in Eluan. After one tooltip closes, the next opens without delay for 300ms (`skipDelayDuration`). The pointer can move onto the tooltip without it closing, unless `disableHoverableContent` is set.
 - Overflow and truncation: the panel clips overflow. Keep the text short.
-- Motion: appears and disappears without animation. Don't add your own.
+- Motion: the first tooltip pops from its trigger over 150ms and leaves in 100ms. Moving to the next trigger within the skip window swaps tooltips with no animation. Don't add your own.
 - Portal: TooltipContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one tooltip. See `../foundations/theming.md`.
 
 ## 12. API
@@ -140,7 +140,7 @@ No size prop. The panel fits its text.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `delayDuration` | `number` | `200` | Milliseconds of hover before a tooltip opens. |
+| `delayDuration` | `number` | `400` | Milliseconds of hover before a tooltip opens. |
 | `skipDelayDuration` | `number` | `300` | Window after a tooltip closes in which the next one opens at once. |
 | `disableHoverableContent` | `boolean` | `false` | Closes the tooltip as soon as the pointer leaves the trigger. |
 | `children` | `ReactNode` | | Your app or region. |

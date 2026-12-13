@@ -182,7 +182,7 @@ SheetTitle uses `--interactive-fg` and SheetDescription `--interactive-fg-alt`, 
 
 - Responsive: `left` and `right` sheets take 75% of the width on small screens and stop at 24rem from 640px. Below 640px the header centres its text and the footer stacks its buttons with the last one on top.
 - Overflow and truncation: a `left` or `right` panel scrolls when its content is taller than the viewport; the footer then sits after the body rather than pinned. To keep the footer in view while only the body scrolls, wrap the body in a [ScrollArea](./scroll-area.md) with a bounded height. `top` and `bottom` sheets don't scroll; keep them short.
-- Motion: the panel slides in from its edge and the scrim fades in over 300ms, and both reverse on close. Under `prefers-reduced-motion: reduce` the animation is near instant. Don't add your own.
+- Motion: the panel slides in from its edge over 420ms and out over 280ms (`--ease-sheet`) while the scrim fades. Under reduced motion it fades instead of sliding. Don't add your own.
 - Dismissal: Escape, a click on the scrim, the close button or a SheetClose all close it and fire `onOpenChange(false)`.
 - Portal: SheetContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one sheet. See `../foundations/theming.md`.
 

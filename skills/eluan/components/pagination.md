@@ -153,7 +153,7 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 - Responsive: no breakpoint behaviour. The row doesn't wrap, so on narrow screens show fewer numbers (Previous, the current page, Next). <!-- REVIEW: small-screen range drafted; source has no responsive handling. -->
 - Overflow and truncation: link labels don't wrap.
 - State: Pagination stores nothing. Read the current page from the URL or your data layer and render the links from it.
-- Motion: link colours transition over 150ms. Don't add more.
+- Motion: link colours transition over 150ms and links press in when pushed. Don't add more.
 
 ## 12. API
 

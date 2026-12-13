@@ -29,7 +29,7 @@ Checkbox is a square control for one on/off choice, built on Radix Checkbox. It 
 ## 3. Anatomy
 
 1. **Box**: the `<button role="checkbox">`. `--size-xxs` square, `--curves-xs` radius, 1px `--interactive-border-alt` border.
-2. **Indicator**: always mounted; fades the check in and out with opacity.
+2. **Indicator**: always mounted; the check fades in and grows from 90% when checked, and back out when cleared.
 3. **Check icon**: a Lucide `Check` at stroke width 3, `--spacing-md` square. White (`--interactive-fg-selected`) on the filled box when checked.
 4. **Hidden input**: inside a `<form>`, Radix adds a hidden native checkbox so `name` and `value` submit with the form.
 5. **Label** (yours): a Label beside the box, with `htmlFor` matching the Checkbox `id`.
@@ -125,7 +125,7 @@ Checkbox has no `size` prop. The box is `--size-xxs` and follows density.
 ## 11. Behaviour
 
 - Responsive: the box has a fixed size and doesn't shrink beside long labels. Centre it on a one-line label; for a label with a description, align to the top and wrap the label in a `--size-xxs` minimum-height box, as CheckboxGroup does.
-- Motion: colours change over 150ms and the check fades over 150ms. Don't add your own.
+- Motion: the box's colours change over 150ms, and the check springs in from half size with a small bounce and leaves with a 150ms fade (it only fades under reduced motion). Hover applies only with a mouse or trackpad. Don't add your own.
 - Forms: inside a `<form>`, a hidden input submits `value` (default `"on"`) under `name` when checked.
 
 ## 12. API

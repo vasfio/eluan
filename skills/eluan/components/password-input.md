@@ -131,7 +131,7 @@ const meetsPolicy = password.length >= 12 && /[0-9]/.test(password);
 - Scoring: five checks, each passing or failing: at least `minLength` characters (default 8), an uppercase letter, a lowercase letter, a digit, and one of `!@#$%^&*(),.?":{}|<>`. The score is the share that pass: below 40% is Weak, below 80% Medium, otherwise Strong.
 - A requirement you turn off is skipped in the checklist but still counts as passed, so fewer requirements read Strong sooner. With only a length rule, any non-empty value reads Strong. <!-- REVIEW: source oddity, not in the fix plan; calculateStrength scores disabled checks as true. -->
 - `onStrengthChange` fires on every change while the field has a value, not only when the bucket changes.
-- Motion: the bar animates its fill over 300ms; the field's colours transition over 150ms. Don't add your own.
+- Motion: the show and hide button presses in and its icon swaps with a fade over 150ms; the strength bar's fill slides to its new value over 200ms (from Progress, at once under reduced motion); the field's colours change over 150ms. Don't add your own.
 
 ## 12. API
 

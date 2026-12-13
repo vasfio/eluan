@@ -155,7 +155,7 @@ There's no hover style.
 
 - Responsive: the wrapper is `width: 100%`. Constrain the field with a wrapper you own. Height comes from `--size-*` and follows density.
 - Overflow and truncation: single line; long values scroll inside the field. Leading and trailing elements reserve padding, so text never runs under them.
-- Motion: colour and border transitions over 150ms. Don't add your own.
+- Motion: border, background and shadow changes over 150ms. A trailing button presses in, and the password reveal icon swaps with a fade and a slight scale over 150ms. Don't add your own.
 - `type="search"` hides the browser's own clear button and decoration.
 - The password toggle keeps its state inside Input; you can't control it.
 

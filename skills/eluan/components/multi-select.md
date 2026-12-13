@@ -146,7 +146,7 @@ MultiSelect has no size prop. The trigger is at least `--size-lg` tall with `--f
 - Overflow and truncation: only the first `maxDisplayedItems` chips render (default 4); the rest collapse into "+N". Chips don't truncate long labels.
 - Ordering: selected options sort to the top of the list each time it renders.
 - Removing: a chip's remove button and clear-all change the value without opening the panel.
-- Motion: field colours transition over 150ms and the chevron turns on open. Don't add your own.
+- Motion: field colours transition over 150ms, the chevron turns, and the list pops from the field (200ms in, 150ms out). Don't add your own.
 
 ## 12. API
 

@@ -176,7 +176,7 @@ SelectTrigger has no size prop. It is `--size-lg` tall with `--font-size-sm` tex
 - Responsive: the trigger fills its container. The panel is at least the trigger's width, at most 24rem tall, and scrolls with chevron buttons when it overflows.
 - Position: Eluan defaults SelectContent to `position="popper"`, so the panel opens below the trigger with a small offset and flips when there's no room. Eluan's offset and sizing styles only apply in popper mode; keep the default.
 - Overflow and truncation: the trigger doesn't truncate long values. Keep option text short.
-- Motion: none. The panel opens and closes without a transition. Don't add one.
+- Motion: the trigger's colours change over 150ms. The list pops from the trigger: it grows from 96% and 4px towards it with a fade over 200ms (only the fade under reduced motion), and closes at once, because Radix Select has no exit animation. Options highlight instantly. Don't add one.
 - Portal: the panel mounts into the nearest `PortalContainerProvider` container, else `document.body`. `container` on SelectContent overrides both.
 
 ## 12. API

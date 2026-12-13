@@ -139,7 +139,7 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 
 - Placement: below the trigger and centred on it by default (`side="bottom"`, `align="center"`, `sideOffset={4}`). It flips and shifts to stay inside the viewport, keeping 8px (`collisionPadding={8}`) from its edges.
 - Overflow and truncation: the panel is never taller than the room Radix measures between the trigger and the viewport edge, less the collision padding. Content taller than that scrolls inside the panel.
-- Motion: appears and disappears without animation. Don't add your own.
+- Motion: the panel pops from its trigger: it grows from 96% and 4px towards the trigger with a fade over 200ms, and leaves in 150ms. Under reduced motion it only fades. Don't add your own.
 - Dismissal: Escape, a click outside or a second click on the trigger close it and fire `onOpenChange(false)`.
 - Portal: PopoverContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one popover. See `../foundations/theming.md`.
 

@@ -9,7 +9,7 @@ source: packages/core/src/components/collapsible.tsx
 
 ## 1. Overview
 
-Collapsible shows and hides one region of content in place. It re-exports Radix Collapsible with no styles of its own: you supply the trigger (an Eluan Button) and the layout of the content. Unlike [Accordion](./accordion.md), it has no built-in look, icons or animation.
+Collapsible shows and hides one region of content in place. It re-exports Radix Collapsible with no styles of its own: you supply the trigger (an Eluan Button) and the layout of the content. Unlike [Accordion](./accordion.md), it has no built-in look or icons, and its content opens and closes with the same motion as Accordion's.
 
 ## 2. When to use
 
@@ -129,7 +129,7 @@ No size prop. Use the trigger Button's `size`.
 
 - Responsive: the content takes the width of its container.
 - Overflow and truncation: the content grows to its natural height and pushes the page down.
-- Motion: none. The content appears and disappears at once. Don't add a height animation of your own. <!-- REVIEW: foundations/motion.md lists Collapsible as a component that already animates; collapsible.tsx adds no animation. -->
+- Motion: CollapsibleContent opens in place over 280ms and closes over 200ms, its text fading with the height; at once under reduced motion. Don't add a height animation of your own.
 - Controlled or uncontrolled: pass `open` and `onOpenChange` to control it, or `defaultOpen` to start open.
 - Closing unmounts the content, so uncontrolled fields inside lose what the user typed and drop out of a submitted `FormData`. Keep their values in state (controlled fields) or in your form library.
 

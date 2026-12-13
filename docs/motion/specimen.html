@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en" data-mode="light" data-theme="eluan" data-spacing="standard" data-curves="slight" data-set="proposed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eluan Motion — proposal</title>
+<!-- Eluan's built stylesheet: real tokens, real fonts. build-standalone.mjs inlines it. -->
+<link rel="stylesheet" href="../../packages/core/dist/styles.css" data-inline>
+<style>
+/* ============================================================
+ * PROPOSED TOKENS — what would ship in @eluan/tokens (motion.css)
+ * --speed exists only on this page, for the slow-motion switch.
+ * ============================================================ */
+:root {
+  --speed: 1;
+
+  --duration-xs: calc(100ms * var(--speed));
+  --duration-sm: calc(150ms * var(--speed));
+  --duration-md: calc(200ms * var(--speed));
+  --duration-lg: calc(280ms * var(--speed));
+  --duration-xl: calc(420ms * var(--speed));
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-state: ease;
+
+  --motion-press-scale: 0.97;
+  --motion-pop-scale: 0.96;
+  --motion-shift: 4px;
+  --motion-stagger: calc(40ms * var(--speed));
+}
+
+/* ============================================================
+ * RECIPES — each one is a few variables, so the page can swap
+ * between what ships today and what is proposed.
+ * ============================================================ */
+html[data-set="proposed"] {
+  --state-d: var(--duration-sm);   --state-e: var(--ease-state);
+  --press-scale: var(--motion-press-scale); --press-y: 0px;
+  --press-in-d: var(--duration-xs); --press-out-d: var(--duration-sm); --press-e: var(--ease-out);
+  --slide-d: var(--duration-md);   --slide-e: var(--ease-in-out);
+  --tick-d: var(--duration-sm);
+  --pop-in-d: var(--duration-md);  --pop-out-d: var(--duration-sm);
+  --tip-in-d: var(--duration-sm);  --tip-out-d: var(--duration-xs);
+  --pop-scale: var(--motion-pop-scale); --pop-shift: var(--motion-shift); --pop-e: var(--ease-out);
+  --item-d: 0ms;
+  --rise-in-d: var(--duration-lg); --rise-out-d: var(--duration-md); --rise-scale: var(--motion-pop-scale);
+  --sheet-in-d: var(--duration-xl); --sheet-out-d: var(--duration-lg); --sheet-e: var(--ease-sheet);
+  --scrim-e: var(--ease-state);
+  --collapse-in-d: var(--duration-lg); --collapse-out-d: var(--duration-md); --collapse-e: var(--ease-out);
+  --chevron-d: var(--duration-md); --chevron-e: var(--ease-out);
+  --swap-d: var(--duration-sm); --swap-scale: 0.9; --swap-blur: 2px;
+  --stagger-d: var(--duration-lg); --stagger-step: var(--motion-stagger); --stagger-y: 8px;
+  --spin-d: 0.8s;
+}
+html[data-set="current"] {
+  --material: cubic-bezier(0.4, 0, 0.2, 1);
+  --state-d: calc(150ms * var(--speed)); --state-e: var(--material);
+  --press-scale: 1; --press-y: 0.5px;
+  --press-in-d: calc(150ms * var(--speed)); --press-out-d: calc(150ms * var(--speed)); --press-e: var(--material);
+  --slide-d: calc(150ms * var(--speed)); --slide-e: var(--material);
+  --tick-d: calc(150ms * var(--speed));
+  --pop-in-d: 0ms; --pop-out-d: 0ms; --tip-in-d: 0ms; --tip-out-d: 0ms;
+  --pop-scale: 1; --pop-shift: 0px; --pop-e: linear;
+  --item-d: calc(150ms * var(--speed));
+  --rise-in-d: 0ms; --rise-out-d: 0ms; --rise-scale: 1;
+  --sheet-in-d: calc(300ms * var(--speed)); --sheet-out-d: calc(300ms * var(--speed)); --sheet-e: var(--material);
+  --scrim-e: var(--material);
+  --collapse-in-d: 0ms; --collapse-out-d: 0ms; --collapse-e: linear;
+  --chevron-d: calc(200ms * var(--speed)); --chevron-e: var(--material);
+  --swap-d: 0ms; --swap-scale: 1; --swap-blur: 0px;
+  --stagger-d: 0ms; --stagger-step: 0ms; --stagger-y: 0px;
+  --spin-d: 1s;
+}
+/* Proposed reduced motion: movement goes, opacity and colour stay. */
+html[data-set="proposed"][data-reduced] {
+  --press-scale: 1; --pop-scale: 1; --pop-shift: 0px; --rise-scale: 1;
+  --slide-d: 0ms; --swap-scale: 1; --swap-blur: 0px; --stagger-y: 0px; --stagger-step: 0ms;
+  --collapse-in-d: 0ms; --collapse-out-d: 0ms; --chevron-d: 0ms;
+  --spin-d: 1.6s;
+}
+/* Today's reduced motion: everything collapses to nothing, loops included. */
+html[data-set="current"][data-reduced] *,
+html[data-set="current"][data-reduced] *::before,
+html[data-set="current"][data-reduced] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* ============================================================
+ * Page
+ * ============================================================ */
+* { box-sizing: border-box; }
+html { background: var(--shell-ground); }
+body {
+  margin: 0; color: var(--container-fg); font-family: var(--font-body);
+  font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 56px 28px 120px; }
+h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 14px; }
+h2 { font-size: 22px; letter-spacing: -0.01em; font-weight: 600; margin: 72px 0 6px; }
+h3 { font-size: 15px; font-weight: 600; margin: 0; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lede { font-size: 18px; color: var(--container-fg-alt); max-width: 62ch; }
+.muted { color: var(--container-fg-alt); }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--container-fg-alt); margin-bottom: 14px; }
+code, .mono { font-family: var(--font-mono); font-size: 12.5px; }
+.sub { color: var(--container-fg-alt); margin-bottom: 22px; }
+
+.bar {
+  position: sticky; top: 0; z-index: 40; background: var(--shell-ground);
+  border-bottom: 1px solid var(--surface-border);
+}
+.bar-in { max-width: 1080px; margin: 0 auto; padding: 10px 28px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.bar label { font-size: 13px; color: var(--container-fg-alt); display: flex; gap: 8px; align-items: center; }
+
+.card {
+  background: var(--surface-bg); border: 1px solid var(--surface-border);
+  border-radius: var(--surface-radius); padding: 20px;
+}
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .grid, .grid3 { grid-template-columns: 1fr; } }
+.demo { display: flex; flex-direction: column; gap: 14px; }
+.demo .desc { color: var(--container-fg-alt); font-size: 14px; margin: 2px 0 0; }
+.stage {
+  flex: 1; min-height: 168px; border-radius: calc(var(--surface-radius) - 4px);
+  background: var(--shell-ground); display: flex; align-items: center; justify-content: center;
+  gap: 14px; flex-wrap: wrap; padding: 20px; position: relative;
+}
+.spec { font-family: var(--font-mono); font-size: 12px; display: grid; grid-template-columns: 68px 1fr; gap: 3px 10px; }
+.spec dt { color: var(--container-fg-alt); }
+.spec dd { margin: 0; }
+html[data-set="current"] .spec .was, html[data-set="proposed"] .spec .now { color: var(--container-fg); }
+html[data-set="current"] .spec .now, html[data-set="proposed"] .spec .was { color: var(--container-fg-alt); opacity: 0.6; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--container-fg-alt); font-size: 13px; }
+th, td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--surface-border); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; font-weight: 500; }
+.tablecard { padding: 6px 20px; }
+
+/* ============================================================
+ * Eluan-look parts
+ * ============================================================ */
+.btn {
+  appearance: none; border: 0; font: inherit; font-size: 14px; font-weight: 450; cursor: pointer;
+  height: 36px; padding: 0 16px; border-radius: var(--control-radius);
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  background: var(--control-bg); color: var(--container-fg); box-shadow: var(--control-shadow);
+  transition: background-color var(--state-d) var(--state-e), color var(--state-d) var(--state-e),
+    box-shadow var(--state-d) var(--state-e), transform var(--press-out-d) var(--press-e);
+}
+.btn:focus-visible { outline: 1px solid var(--focus-ring); outline-offset: 1px; }
+.btn:active { transform: translateY(var(--press-y)) scale(var(--press-scale)); transition-duration: var(--state-d), var(--state-d), var(--state-d), var(--press-in-d); }
+.btn.primary { background-color: var(--action-primary-bg); background-image: var(--control-solid-sheen); color: var(--action-primary-fg); box-shadow: var(--control-solid-shadow); }
+.btn.ghost { background: transparent; box-shadow: none; }
+.btn.icon { width: 36px; padding: 0; justify-content: center; }
+.btn.sm { height: 30px; padding: 0 12px; font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background-color: var(--control-bg-hover); }
+  .btn.primary:hover { background-color: var(--action-primary-bg-hover); }
+  .btn.ghost:hover { background-color: var(--interactive-bg-hover); }
+}
+.btn svg, .ico { width: 16px; height: 16px; flex: none; }
+
+/* Segmented control: a well with a raised, sliding segment */
+.seg {
+  position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  background: var(--control-well-bg); box-shadow: var(--control-well-shadow);
+  border-radius: var(--control-radius); padding: 3px; --i: 0; --n: 3;
+}
+.seg button {
+  appearance: none; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 450;
+  color: var(--control-well-fg); height: 28px; padding: 0 14px; border-radius: var(--control-radius);
+  cursor: pointer; position: relative; z-index: 1; transition: color var(--state-d) var(--state-e);
+}
+.seg button[aria-pressed="true"] { color: var(--container-fg); }
+.seg::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px;
+  width: calc((100% - 6px) / var(--n)); border-radius: var(--control-radius);
+  background: var(--control-bg); box-shadow: var(--control-shadow);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--slide-d) var(--slide-e);
+}
+
+/* Switch */
+.switch {
+  appearance: none; border: 0; cursor: pointer; width: 40px; height: 22px; padding: 2px; border-radius: 999px;
+  background: var(--control-well-bg); box-shadow: var(--control-well-shadow);
+  transition: background-color var(--state-d) var(--state-e);
+}
+.switch[aria-checked="true"] { background: var(--action-primary-bg); }
+.switch i { display: block; width: 23px; height: 18px; border-radius: 999px; background: var(--control-thumb-bg); box-shadow: var(--control-thumb-shadow); transition: transform var(--slide-d) var(--slide-e); }
+.switch[aria-checked="true"] i { transform: translateX(13px); }
+
+/* Checkbox */
+.check { appearance: none; cursor: pointer; width: 18px; height: 18px; padding: 0; border-radius: 5px; border: 1px solid var(--control-field-border); background: var(--control-field-bg); display: grid; place-items: center; color: var(--action-primary-fg); transition: background-color var(--state-d) var(--state-e), border-color var(--state-d) var(--state-e); }
+.check[aria-checked="true"] { background: var(--action-primary-bg); border-color: var(--action-primary-bg); }
+.check path { stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset var(--tick-d) var(--ease-out); }
+.check[aria-checked="true"] path { stroke-dashoffset: 0; }
+html[data-set="current"] .check path { stroke-dashoffset: 0; opacity: 0; transition: opacity var(--tick-d) var(--material); }
+html[data-set="current"] .check[aria-checked="true"] path { opacity: 1; }
+.field { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+
+/* Floating: pop (menus, popovers) and tip (tooltips) */
+.anchor { position: relative; display: inline-flex; }
+.pop {
+  position: absolute; top: calc(100% + 6px); left: 0; min-width: 190px; z-index: 5; padding: 4px;
+  background: var(--surface-bg); border-radius: var(--curves-lg, 12px); box-shadow: var(--elevation-3);
+  transform-origin: top left; opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(calc(var(--pop-shift) * -1)) scale(var(--pop-scale));
+  transition: opacity var(--pop-out-d) var(--pop-e), transform var(--pop-out-d) var(--pop-e), visibility 0s linear var(--pop-out-d);
+}
+.pop[data-state="open"] {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  transition: opacity var(--pop-in-d) var(--pop-e), transform var(--pop-in-d) var(--pop-e), visibility 0s;
+}
+.pop button {
+  appearance: none; border: 0; background: none; font: inherit; font-size: 14px; color: inherit; cursor: pointer;
+  display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; text-align: left;
+  transition: background-color var(--item-d) var(--state-e);
+}
+.pop button:hover, .pop button:focus-visible { background: var(--interactive-bg-hover); outline: 0; }
+.pop kbd { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--container-fg-alt); }
+.tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; z-index: 5; white-space: nowrap;
+  background: var(--container-fg); color: var(--surface-bg); font-size: 12px; padding: 4px 9px; border-radius: 7px;
+  transform-origin: bottom center; opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(var(--pop-shift)) scale(var(--pop-scale));
+  transition: opacity var(--tip-out-d) var(--pop-e), transform var(--tip-out-d) var(--pop-e);
+}
+.tip[data-state="open"] { opacity: 1; transform: translateX(-50%); transition-duration: var(--tip-in-d); }
+.tip[data-instant] { transition-duration: 0ms; }
+
+/* Dialog and sheet */
+.scrim { position: fixed; inset: 0; z-index: 50; background: var(--overlay-bg); opacity: 0; visibility: hidden; transition: opacity var(--out-d) var(--scrim-e), visibility 0s linear var(--out-d); }
+.scrim[data-state="open"] { opacity: 0.5; visibility: visible; transition: opacity var(--in-d) var(--scrim-e), visibility 0s; }
+.scrim.for-dialog { --in-d: var(--rise-in-d); --out-d: var(--rise-out-d); }
+.scrim.for-sheet { --in-d: var(--sheet-in-d); --out-d: var(--sheet-out-d); }
+.dialog {
+  position: fixed; z-index: 51; left: 50%; top: 50%; width: min(420px, calc(100% - 40px)); padding: 24px;
+  background: var(--surface-bg); border-radius: var(--surface-radius); box-shadow: var(--elevation-4);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -50%) scale(var(--rise-scale));
+  transition: opacity var(--rise-out-d) var(--ease-out), transform var(--rise-out-d) var(--ease-out), visibility 0s linear var(--rise-out-d);
+}
+.dialog[data-state="open"] { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity var(--rise-in-d) var(--ease-out), transform var(--rise-in-d) var(--ease-out), visibility 0s; }
+.dialog h3 { font-size: 17px; margin-bottom: 6px; }
+.dialog .row, .sheet .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.sheet {
+  position: fixed; z-index: 51; top: 0; right: 0; bottom: 0; width: min(380px, 92vw); padding: 24px;
+  background: var(--surface-bg); box-shadow: var(--elevation-4); display: flex; flex-direction: column;
+  transform: translateX(100%); visibility: hidden;
+  transition: transform var(--sheet-out-d) var(--sheet-e), opacity var(--sheet-out-d) var(--sheet-e), visibility 0s linear var(--sheet-out-d);
+}
+.sheet[data-state="open"] { transform: none; visibility: visible; transition: transform var(--sheet-in-d) var(--sheet-e), opacity var(--sheet-in-d) var(--sheet-e), visibility 0s; }
+.sheet h3 { font-size: 17px; margin-bottom: 6px; }
+.sheet .row { margin-top: auto; }
+html[data-set="proposed"][data-reduced] .sheet { transform: none; opacity: 0; }
+html[data-set="proposed"][data-reduced] .sheet[data-state="open"] { opacity: 1; }
+
+/* Collapse */
+.acc { width: 100%; max-width: 380px; background: var(--surface-bg); border: 1px solid var(--surface-border); border-radius: 14px; padding: 2px 16px; }
+.acc-item + .acc-item { border-top: 1px solid var(--surface-border); }
+.acc-head { appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: inherit; cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
+.acc-head svg { color: var(--container-fg-alt); transition: transform var(--chevron-d) var(--chevron-e); }
+.acc-item[data-state="open"] .acc-head svg { transform: rotate(180deg); }
+.acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--collapse-out-d) var(--collapse-e); }
+.acc-item[data-state="open"] .acc-panel { grid-template-rows: 1fr; transition-duration: var(--collapse-in-d); }
+.acc-panel > div { overflow: hidden; }
+.acc-panel p { font-size: 14px; color: var(--container-fg-alt); padding-bottom: 14px; margin: 0; opacity: 0; transition: opacity var(--collapse-out-d) var(--ease-state); }
+.acc-item[data-state="open"] .acc-panel p { opacity: 1; transition-duration: var(--collapse-in-d); }
+
+/* Swap */
+.swap { position: relative; width: 16px; height: 16px; display: inline-block; }
+.swap svg { position: absolute; inset: 0; transition: opacity var(--swap-d) var(--ease-out), transform var(--swap-d) var(--ease-out), filter var(--swap-d) var(--ease-out); }
+.swap .b, [data-on] .swap .a { opacity: 0; transform: scale(var(--swap-scale)); filter: blur(var(--swap-blur)); }
+[data-on] .swap .b { opacity: 1; transform: none; filter: none; }
+
+/* Stagger */
+.list { width: 100%; max-width: 380px; background: var(--surface-bg); border: 1px solid var(--surface-border); border-radius: 14px; padding: 4px 16px; }
+.list > div { display: flex; justify-content: space-between; font-size: 14px; padding: 10px 0; }
+.list > div + div { border-top: 1px solid var(--surface-border); }
+.list.play > div { animation: rise var(--stagger-d) var(--ease-out) both; animation-delay: calc(var(--k) * var(--stagger-step)); }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--stagger-y)); } }
+
+/* Loops */
+.spinner { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--surface-border); border-top-color: var(--container-fg); animation: spin var(--spin-d) linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.skel { height: 12px; border-radius: 6px; background: var(--backgrounds-quaternary); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.45; } }
+html[data-set="proposed"][data-reduced] .skel { animation: none; opacity: 0.7; }
+
+/* Token visualisers */
+.race { display: grid; grid-template-columns: 150px 56px 1fr; gap: 12px 16px; align-items: center; }
+.race .name { font-family: var(--font-mono); font-size: 12.5px; }
+.race .val { font-family: var(--font-mono); font-size: 12px; color: var(--container-fg-alt); }
+.race .use { font-size: 13px; color: var(--container-fg-alt); grid-column: 1 / -1; margin-top: -8px; }
+.track { height: 26px; border-radius: 999px; background: var(--control-well-bg); box-shadow: var(--control-well-shadow); padding: 3px; }
+.runner { width: 100%; height: 20px; transition: transform var(--d) var(--e); }
+.runner::before { content: ""; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--control-thumb-bg); box-shadow: var(--control-thumb-shadow); }
+.go .runner { transform: translateX(calc(100% - 20px)); }
+.curve { width: 56px; height: 56px; overflow: visible; }
+.curve rect { fill: none; stroke: var(--surface-border); }
+.curve path { fill: none; stroke: var(--container-fg); stroke-width: 2; stroke-linecap: round; }
+.curve .old { stroke: var(--container-fg-alt); stroke-dasharray: 3 3; stroke-width: 1.5; opacity: 0.7; }
+.headrow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.notice { display: none; margin-top: 18px; padding: 12px 16px; border-radius: 12px; background: var(--surface-bg); border: 1px solid var(--surface-border); font-size: 14px; }
+.materials { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+@media (max-width: 760px) { .materials { grid-template-columns: 1fr 1fr; } }
+.materials .card { padding: 16px; }
+.materials b { display: block; font-weight: 600; margin-bottom: 4px; }
+.materials span { font-size: 13.5px; color: var(--container-fg-alt); }
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="bar-in">
+  <label>Motion
+    <span class="seg" style="--n:2; --i:1" data-ctl="set"><button aria-pressed="false" data-v="current">Today</button><button aria-pressed="true" data-v="proposed">Proposed</button></span>
+  </label>
+  <label>Speed
+    <span class="seg" style="--n:3" data-ctl="speed"><button aria-pressed="true" data-v="1">1×</button><button aria-pressed="false" data-v="4">¼×</button><button aria-pressed="false" data-v="10">⅒×</button></span>
+  </label>
+  <label>Reduced motion
+    <button class="switch" role="switch" aria-checked="false" data-ctl="reduced"><i></i></button>
+  </label>
+  <label>Mode
+    <span class="seg" style="--n:2" data-ctl="mode"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </label>
+</div></div>
+
+<main>
+  <div class="eyebrow">Eluan · Motion · proposal for sign-off · 8 Dec 2026</div>
+  <h1>Quick, quiet, physical.</h1>
+  <p class="lede">Eluan already says what things are made of: paper ground, flat cards, raised controls, recessed fields, floating overlays. Motion should say the same thing. A thing moves the way its material would, and most things don't move at all.</p>
+  <p class="muted">Flip <b>Today / Proposed</b> in the bar to compare against what ships in 0.7.2. Use ¼× or ⅒× to inspect a move frame by frame; a good move still looks right slowed down.</p>
+  <div class="notice" id="os-reduced">Your system has Reduce Motion on. The built Eluan stylesheet this page loads cancels all animation in that case, so the demos won't move until you turn it off.</div>
+
+  <div class="materials">
+    <div class="card"><b>Flat</b><span>Cards, tables, rows. They don't move. Colour changes only.</span></div>
+    <div class="card"><b>Raised</b><span>Buttons, triggers. They press in when you push and come back.</span></div>
+    <div class="card"><b>Recessed</b><span>Wells and tracks. The thumb or segment slides inside them.</span></div>
+    <div class="card"><b>Floating</b><span>Menus, popovers, dialogs. They arrive from where you called them.</span></div>
+    <div class="card"><b>Sheets</b><span>Side panels. They slide in from an edge, like paper over paper.</span></div>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>Tokens</h2>
+  <p class="sub">Five durations, four curves, four amounts. Components never write a number of their own.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="headrow"><h3>Duration</h3><button class="btn sm" data-race="dur">Play</button></div>
+      <div class="race" id="dur">
+        <div class="name">--duration-xs</div><div class="val">100ms</div><div class="track"><div class="runner" style="--d:var(--duration-xs); --e:var(--ease-out)"></div></div>
+        <div class="use">press down, small things leaving</div>
+        <div class="name">--duration-sm</div><div class="val">150ms</div><div class="track"><div class="runner" style="--d:var(--duration-sm); --e:var(--ease-out)"></div></div>
+        <div class="use">hover and colour, press release, tooltips, ticks</div>
+        <div class="name">--duration-md</div><div class="val">200ms</div><div class="track"><div class="runner" style="--d:var(--duration-md); --e:var(--ease-out)"></div></div>
+        <div class="use">menus, popovers, selects, thumbs and segments</div>
+        <div class="name">--duration-lg</div><div class="val">280ms</div><div class="track"><div class="runner" style="--d:var(--duration-lg); --e:var(--ease-out)"></div></div>
+        <div class="use">dialogs, accordions, list entrances</div>
+        <div class="name">--duration-xl</div><div class="val">420ms</div><div class="track"><div class="runner" style="--d:var(--duration-xl); --e:var(--ease-out)"></div></div>
+        <div class="use">sheets and drawers only</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="headrow"><h3>Easing <span class="muted" style="font-weight:400">· all at 600ms so the shape shows</span></h3><button class="btn sm" data-race="ease">Play</button></div>
+      <div class="race" id="ease" style="grid-template-columns: 56px 1fr">
+        <svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100" rx="6"/><path d="M0,100 C40,100 20,0 100,0"/></svg>
+        <div><div class="name">today · cubic-bezier(0.4, 0, 0.2, 1)</div><div class="track" style="margin-top:6px"><div class="runner" style="--d:calc(600ms * var(--speed)); --e:cubic-bezier(0.4,0,0.2,1)"></div></div></div>
+        <svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100" rx="6"/><path class="old" d="M0,100 C40,100 20,0 100,0"/><path d="M0,100 C23,0 32,0 100,0"/></svg>
+        <div><div class="name">--ease-out · entering, leaving, pressing</div><div class="track" style="margin-top:6px"><div class="runner" style="--d:calc(600ms * var(--speed)); --e:var(--ease-out)"></div></div></div>
+        <svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100" rx="6"/><path class="old" d="M0,100 C40,100 20,0 100,0"/><path d="M0,100 C77,100 17.5,0 100,0"/></svg>
+        <div><div class="name">--ease-in-out · moving while on screen</div><div class="track" style="margin-top:6px"><div class="runner" style="--d:calc(600ms * var(--speed)); --e:var(--ease-in-out)"></div></div></div>
+        <svg class="curve" viewBox="0 0 100 100"><rect width="100" height="100" rx="6"/><path class="old" d="M0,100 C40,100 20,0 100,0"/><path d="M0,100 C32,28 0,0 100,0"/></svg>
+        <div><div class="name">--ease-sheet · sheets and drawers</div><div class="track" style="margin-top:6px"><div class="runner" style="--d:calc(600ms * var(--speed)); --e:var(--ease-sheet)"></div></div></div>
+      </div>
+      <p class="muted" style="font-size:13.5px; margin:16px 0 0">Colour changes use plain <code>ease</code> (<code>--ease-state</code>). Spinners and progress use <code>linear</code>. Nothing in the UI eases in: a slow start reads as lag.</p>
+    </div>
+  </div>
+
+  <div class="card tablecard" style="margin-top:16px">
+    <table>
+      <tr><th>Amount</th><th>Value</th><th>What it is</th></tr>
+      <tr><td class="mono">--motion-press-scale</td><td class="mono">0.97</td><td>How far a raised control gives when pressed.</td></tr>
+      <tr><td class="mono">--motion-pop-scale</td><td class="mono">0.96</td><td>The size a floating surface starts from. Never from nothing: things don't appear out of a point.</td></tr>
+      <tr><td class="mono">--motion-shift</td><td class="mono">4px</td><td>How far a floating surface travels from its trigger.</td></tr>
+      <tr><td class="mono">--motion-stagger</td><td class="mono">40ms</td><td>The gap between rows entering one after another. Six rows at most, then the rest arrive together.</td></tr>
+    </table>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>Recipes</h2>
+  <p class="sub">Ten named moves. Every component is assigned one of them, or none.</p>
+
+  <div class="grid">
+
+    <div class="card demo">
+      <div><h3>Press</h3><p class="desc">Raised controls give under the finger. Down is faster than up.</p></div>
+      <div class="stage">
+        <button class="btn primary">Save changes</button>
+        <button class="btn">Cancel</button>
+        <button class="btn ghost">Skip</button>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">0.5px nudge · 150ms · transition: all</dd><dt>proposed</dt><dd class="now">scale 0.97 · 100ms down, 150ms up · ease-out</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Slide</h3><p class="desc">Inside a well, the thumb or segment travels; it does not blink from place to place.</p></div>
+      <div class="stage" style="flex-direction:column; gap:20px">
+        <span class="seg" data-seg><button aria-pressed="true">Day</button><button aria-pressed="false">Week</button><button aria-pressed="false">Month</button></span>
+        <div style="display:flex; gap:28px">
+          <span class="field"><button class="switch" role="switch" aria-checked="true" data-toggle><i></i></button>Notify me</span>
+          <span class="field"><button class="check" role="checkbox" aria-checked="true" data-toggle><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button>Remember</span>
+        </div>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">segment jumps · thumb 150ms · tick fades</dd><dt>proposed</dt><dd class="now">200ms · ease-in-out · tick draws in 150ms</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Pop</h3><p class="desc">Menus, popovers and selects grow from their trigger and leave faster than they came. Rows highlight instantly.</p></div>
+      <div class="stage" style="align-items:flex-start; padding-top:28px; min-height:230px">
+        <span class="anchor">
+          <button class="btn" data-menu>Options <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button>
+          <div class="pop" data-state="closed" role="menu">
+            <button role="menuitem">Rename <kbd>⌘R</kbd></button>
+            <button role="menuitem">Duplicate <kbd>⌘D</kbd></button>
+            <button role="menuitem">Move to…</button>
+            <button role="menuitem">Archive</button>
+          </div>
+        </span>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">appears and vanishes · rows fade 150ms</dd><dt>proposed</dt><dd class="now">scale 0.96 + 4px + fade · 200ms in, 150ms out · ease-out</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Tip</h3><p class="desc">Tooltips wait before the first one, then follow the pointer with no delay and no animation.</p></div>
+      <div class="stage" style="padding-top:48px">
+        <span class="anchor" data-tip><button class="btn icon" aria-label="Bold"><b>B</b></button><span class="tip">Bold</span></span>
+        <span class="anchor" data-tip><button class="btn icon" aria-label="Italic"><i style="font-family:serif">I</i></button><span class="tip">Italic</span></span>
+        <span class="anchor" data-tip><button class="btn icon" aria-label="Underline"><u>U</u></button><span class="tip">Underline</span></span>
+        <span class="anchor" data-tip><button class="btn icon" aria-label="Strike"><s>S</s></button><span class="tip">Strikethrough</span></span>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">200ms delay · appears · no hand-off</dd><dt>proposed</dt><dd class="now">400ms delay, then instant · 150ms in, 100ms out</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Rise</h3><p class="desc">A dialog comes up from the centre while the page dims behind it. One move leads; the scrim supports.</p></div>
+      <div class="stage"><button class="btn" data-open="dialog">Delete project…</button></div>
+      <dl class="spec"><dt>today</dt><dd class="was">appears and vanishes</dd><dt>proposed</dt><dd class="now">scale 0.96 + fade · 280ms in, 200ms out · ease-out</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Sheet</h3><p class="desc">The one long move in the system. Fast off the edge, a long soft landing.</p></div>
+      <div class="stage"><button class="btn" data-open="sheet">Edit details</button></div>
+      <dl class="spec"><dt>today</dt><dd class="was">300ms in and out · material curve</dd><dt>proposed</dt><dd class="now">420ms in, 280ms out · ease-sheet</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Collapse</h3><p class="desc">Content opens in place and pushes what's below it. The only move allowed to change layout.</p></div>
+      <div class="stage" style="align-items:flex-start; min-height:250px">
+        <div class="acc">
+          <div class="acc-item" data-state="open"><button class="acc-head">Shipping <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="acc-panel"><div><p>Order #4821 left the warehouse on 12 March and arrives in three to five days.</p></div></div></div>
+          <div class="acc-item" data-state="closed"><button class="acc-head">Returns <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="acc-panel"><div><p>Send anything back within 30 days. We email a label as soon as you ask.</p></div></div></div>
+          <div class="acc-item" data-state="closed"><button class="acc-head">Payment <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button><div class="acc-panel"><div><p>Charged to the card ending 6411 when the order ships.</p></div></div></div>
+        </div>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">content snaps · chevron 200ms</dd><dt>proposed</dt><dd class="now">280ms open, 200ms close · ease-out · text fades with it</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Stagger</h3><p class="desc">When a view arrives, its rows follow one another. Used on page and panel entrances, never on something you open fifty times a day.</p></div>
+      <div class="stage" style="flex-direction:column; min-height:250px">
+        <div class="list play" id="list">
+          <div style="--k:0"><span>Rent</span><span class="muted">NT$ 28,000</span></div>
+          <div style="--k:1"><span>Groceries</span><span class="muted">NT$ 6,420</span></div>
+          <div style="--k:2"><span>Transport</span><span class="muted">NT$ 1,880</span></div>
+          <div style="--k:3"><span>Surf wax</span><span class="muted">NT$ 350</span></div>
+          <div style="--k:4"><span>Coffee</span><span class="muted">NT$ 2,140</span></div>
+        </div>
+        <button class="btn sm" id="replay">Replay</button>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">everything at once</dd><dt>proposed</dt><dd class="now">8px + fade · 280ms · ease-out · 40ms apart</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Swap</h3><p class="desc">One icon or label replaces another in the same spot. A touch of blur hides the crossing.</p></div>
+      <div class="stage">
+        <button class="btn" id="copy"><span class="swap"><svg class="a" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 3.5v-.5a1.5 1.5 0 00-1.5-1.5H4A1.5 1.5 0 002.5 3v5A1.5 1.5 0 004 9.5h.5"/></svg><svg class="b" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>Copy link</button>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">icon swaps in one frame</dd><dt>proposed</dt><dd class="now">fade + scale 0.9 + blur 2px · 150ms · ease-out</dd></dl>
+    </div>
+
+    <div class="card demo">
+      <div><h3>Loop</h3><p class="desc">Waiting. The only motion that runs without being asked, and it never stops under Reduce Motion: a frozen spinner says nothing.</p></div>
+      <div class="stage" style="gap:36px">
+        <div class="spinner"></div>
+        <div style="width:200px; display:grid; gap:9px"><div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div></div>
+      </div>
+      <dl class="spec"><dt>today</dt><dd class="was">1s spin · 2s pulse · both freeze when reduced</dd><dt>proposed</dt><dd class="now">0.8s spin · 1.6s pulse · reduced: slower spin, still skeleton</dd></dl>
+    </div>
+
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>What never moves</h2>
+  <p class="sub">How often you see a thing decides whether it may animate at all.</p>
+  <div class="card tablecard">
+    <table>
+      <tr><th>How often</th><th>Examples</th><th>Rule</th></tr>
+      <tr><td>All day</td><td>Command palette, keyboard shortcuts, arrow-key highlight in menus and lists, typing, focus rings, tab content, table sort and paging</td><td>No animation. It appears.</td></tr>
+      <tr><td>Many times a day</td><td>Hover, tooltips after the first, menu rows, context menus</td><td>Colour only, or instant. A context menu appears at once and fades out.</td></tr>
+      <tr><td>Now and then</td><td>Menus, popovers, dialogs, sheets, toasts, accordions</td><td>The recipes above.</td></tr>
+      <tr><td>Rarely</td><td>First run, empty state to first item, a finished upload</td><td>Stagger and the longer durations are allowed here.</td></tr>
+    </table>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>The twelve principles, in Eluan</h2>
+  <p class="sub">Disney's list, read for an interface. Each one lands on a token or a recipe, or on a decision not to use it.</p>
+  <div class="card tablecard">
+    <table>
+      <tr><th>Principle</th><th>What it means here</th><th>Where it lives</th></tr>
+      <tr><td>Squash and stretch</td><td>A raised control gives 3% under the finger. No bounce, no wobble.</td><td class="mono">press</td></tr>
+      <tr><td>Anticipation</td><td>Hover and pressed states are the wind-up; the action follows the release.</td><td class="mono">state, press</td></tr>
+      <tr><td>Staging</td><td>One thing leads. The scrim dims so the dialog reads; one entrance per container.</td><td class="mono">rise, sheet</td></tr>
+      <tr><td>Pose to pose</td><td>Motion is a transition between two states, so it can be interrupted and reversed mid-way.</td><td>transitions before keyframes</td></tr>
+      <tr><td>Follow through, overlap</td><td>Rows arrive 40ms apart; text fades in as its panel opens.</td><td class="mono">stagger, collapse</td></tr>
+      <tr><td>Slow in, slow out</td><td>Arrivals decelerate. Moves across the screen ease both ways. Nothing eases in.</td><td class="mono">--ease-*</td></tr>
+      <tr><td>Arcs</td><td>Things travel from where they were called: a menu grows out of its trigger, not out of its own centre.</td><td>transform-origin</td></tr>
+      <tr><td>Secondary action</td><td>The chevron turns as the panel opens; the icon swaps as the link is copied.</td><td class="mono">swap, collapse</td></tr>
+      <tr><td>Timing</td><td>Small and frequent is short; large and rare is long. Leaving is quicker than arriving.</td><td class="mono">--duration-*</td></tr>
+      <tr><td>Exaggeration</td><td>Held back on purpose: 3–4% of scale, 4–8px of travel.</td><td class="mono">--motion-*</td></tr>
+      <tr><td>Solid drawing</td><td>Motion obeys the look. Raised presses down, floating keeps its shadow, flat stays put.</td><td>the materials</td></tr>
+      <tr><td>Appeal</td><td>The same ten moves everywhere, so the app feels like one object.</td><td>the recipes</td></tr>
+    </table>
+  </div>
+
+  <!-- ====================================================== -->
+  <h2>Component map</h2>
+  <p class="sub">Every component in @eluan/core, assigned.</p>
+  <div class="card tablecard">
+    <table>
+      <tr><th>Recipe</th><th>Components</th></tr>
+      <tr><td class="mono">state</td><td>Input and its variants, Textarea, Select trigger, nav items, Table rows, Breadcrumb, links, Badge</td></tr>
+      <tr><td class="mono">press</td><td>Button, Toggle, ToggleGroup, Pagination, Stepper buttons, Card when it is clickable, NumberInput steppers</td></tr>
+      <tr><td class="mono">slide</td><td>Switch, SegmentedControl, Tabs, RadioGroup dot, Checkbox tick, Progress, NavigationDrawer collapse</td></tr>
+      <tr><td class="mono">pop</td><td>DropdownMenu, Select, Popover, ActionPopover, MultiSelect, DatePicker, DateTimePicker, Menubar, NavigationMenu, HoverCard</td></tr>
+      <tr><td class="mono">tip</td><td>Tooltip</td></tr>
+      <tr><td class="mono">rise</td><td>Dialog, AlertDialog</td></tr>
+      <tr><td class="mono">sheet</td><td>Sheet, Drawer, NavigationDrawer on small screens</td></tr>
+      <tr><td class="mono">collapse</td><td>Accordion, Collapsible, TreeView</td></tr>
+      <tr><td class="mono">swap</td><td>CodeBlock copy, PasswordInput reveal, Button loading state</td></tr>
+      <tr><td class="mono">loop</td><td>Spinner, Skeleton, indeterminate Progress, InputOTP caret</td></tr>
+      <tr><td>none</td><td>Command, ContextMenu (fade out only), Table, Card, Calendar, Slider while dragging, Separator, typography, layout. Toast keeps Sonner's own motion.</td></tr>
+    </table>
+  </div>
+</main>
+
+<!-- overlays -->
+<div class="scrim for-dialog" data-scrim="dialog" data-state="closed"></div>
+<div class="dialog" id="dialog" role="dialog" aria-modal="true" data-state="closed">
+  <h3>Delete “Lazeance”?</h3>
+  <p class="muted" style="margin:0">This removes the project and its 214 transactions. You can't undo it.</p>
+  <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" data-close>Delete</button></div>
+</div>
+<div class="scrim for-sheet" data-scrim="sheet" data-state="closed"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" data-state="closed">
+  <h3>Edit details</h3>
+  <p class="muted">Sheets carry a task you finish and leave. They get the longest move because they cover the most ground.</p>
+  <div class="row"><button class="btn" data-close>Cancel</button><button class="btn primary" data-close>Save</button></div>
+</div>
+
+<script>
+const root = document.documentElement;
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+// Segmented controls (toolbar and demo)
+function wireSeg(seg, onChange) {
+  const btns = $$("button", seg);
+  btns.forEach((b, i) => b.addEventListener("click", () => {
+    btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    seg.style.setProperty("--i", i);
+    onChange && onChange(b.dataset.v);
+  }));
+}
+wireSeg(document.querySelector('[data-ctl="set"]'), (v) => root.setAttribute("data-set", v));
+wireSeg(document.querySelector('[data-ctl="speed"]'), (v) => root.style.setProperty("--speed", v));
+wireSeg(document.querySelector('[data-ctl="mode"]'), (v) => root.setAttribute("data-mode", v));
+$$("[data-seg]").forEach((s) => wireSeg(s));
+
+const reduced = document.querySelector('[data-ctl="reduced"]');
+reduced.addEventListener("click", () => {
+  const on = reduced.getAttribute("aria-checked") !== "true";
+  reduced.setAttribute("aria-checked", String(on));
+  root.toggleAttribute("data-reduced", on);
+});
+$$("[data-toggle]").forEach((b) => b.addEventListener("click", () =>
+  b.setAttribute("aria-checked", String(b.getAttribute("aria-checked") !== "true"))));
+
+// Token races
+$$("[data-race]").forEach((b) => b.addEventListener("click", () =>
+  document.getElementById(b.dataset.race).classList.toggle("go")));
+
+// Menu
+const menuBtn = document.querySelector("[data-menu]");
+const menu = menuBtn.nextElementSibling;
+const setMenu = (open) => menu.setAttribute("data-state", open ? "open" : "closed");
+menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(menu.dataset.state !== "open"); });
+document.addEventListener("click", () => setMenu(false));
+
+// Tooltips: wait before the first, then hand off instantly
+let tipTimer, lastClosed = 0;
+$$("[data-tip]").forEach((a) => {
+  const tip = a.querySelector(".tip");
+  a.addEventListener("pointerenter", () => {
+    const today = root.dataset.set === "current";
+    const warm = !today && performance.now() - lastClosed < 300;
+    tip.toggleAttribute("data-instant", warm);
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => tip.setAttribute("data-state", "open"), warm ? 0 : today ? 200 : 400);
+  });
+  a.addEventListener("pointerleave", () => {
+    clearTimeout(tipTimer);
+    if (tip.dataset.state === "open") lastClosed = performance.now();
+    tip.setAttribute("data-state", "closed");
+  });
+});
+
+// Dialog and sheet
+function setOverlay(id, open) {
+  const s = open ? "open" : "closed";
+  document.getElementById(id).setAttribute("data-state", s);
+  document.querySelector(`[data-scrim="${id}"]`).setAttribute("data-state", s);
+}
+$$("[data-open]").forEach((b) => b.addEventListener("click", () => setOverlay(b.dataset.open, true)));
+$$("[data-scrim]").forEach((s) => s.addEventListener("click", () => setOverlay(s.dataset.scrim, false)));
+$$("[data-close]").forEach((b) => b.addEventListener("click", () => setOverlay(b.closest("[role=dialog]").id, false)));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setOverlay("dialog", false); setOverlay("sheet", false); setMenu(false); } });
+
+// Accordion (single open)
+$$(".acc-head").forEach((h) => h.addEventListener("click", () => {
+  const item = h.parentElement, open = item.dataset.state === "open";
+  $$(".acc-item", item.parentElement).forEach((i) => i.setAttribute("data-state", "closed"));
+  item.setAttribute("data-state", open ? "closed" : "open");
+}));
+
+// Stagger replay
+document.getElementById("replay").addEventListener("click", () => {
+  const l = document.getElementById("list");
+  l.classList.remove("play"); void l.offsetWidth; l.classList.add("play");
+});
+
+// Swap
+const copy = document.getElementById("copy");
+let copyTimer;
+copy.addEventListener("click", () => {
+  copy.toggleAttribute("data-on", true);
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => copy.toggleAttribute("data-on", false), 1400);
+});
+
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("os-reduced").style.display = "block";
+</script>
+</body>
+</html>

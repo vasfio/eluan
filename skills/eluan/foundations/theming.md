@@ -15,6 +15,7 @@ Eluan's look comes from CSS custom properties in three layers: primitives (raw v
 | `data-spacing` | `compact`, `standard`, `wide` | `defaultSpacing`, `setSpacing` | every `--spacing-*` and `--size-*`: the room around text, never the text |
 | `data-curves` | `sharp`, `slight`, `sweeping` (default) | `defaultCurves`, `setCurves` | `--surface-radius` and the `--curves-*` scale. Controls stay capsules |
 | `data-typeset` | `app`, `small`, `medium`, `large`, or absent | `defaultTypeset`, `setTypeset` | absent keeps type fluid; `app` pins the whole-pixel scale for app screens; the others pin one column of the fluid scale |
+| `data-motion` | `reduced`, `none`, or absent (`"system"`, the default) | `defaultMotion`, `setMotion` | absent lets the OS `prefers-reduced-motion` setting decide; `reduced` removes movement and keeps fades; `none` takes every duration to near zero. See [motion.md](./motion.md) |
 
 `eluan` is the only built-in theme: concrete greys (a warm, faintly green grey) with blaze orange as the accent. A brand theme is a custom theme made with `createTheme()`, usually from `@eluan/theme-generator` output. It changes colour only. The look (what is flat, raised, lit and recessed; see [look.md](./look.md)) is the same in every theme.
 
@@ -34,7 +35,7 @@ Contrast is checked when the theme is generated. The generator auto-corrects any
 3. Never override one token of a foreground and background pair. Regenerate the theme instead, so contrast stays checked.
 4. Use `defaultCurves` for corner style and `defaultSpacing` for density. Don't override `--surface-radius`, `--curves-*` or `--spacing-*` values.
 5. Let `EluanProvider` own the `data-*` attributes. Never set them in your own effects.
-6. Use `useEluanTheme()` to read or change theme, mode, spacing, curves and typeset at runtime.
+6. Use `useEluanTheme()` to read or change theme, mode, spacing, curves, typeset and motion at runtime.
 7. Never add a second built-in theme to the library. Custom themes live in the app.
 8. Give custom themes a unique name that starts with a letter. `eluan` is taken.
 9. A theme sets colour and fonts. Never use one to change the look: don't override `--control-*`, `--surface-*`, `--shell-*` or `--elevation-*` in a theme.
@@ -148,13 +149,14 @@ export const forest = createTheme({
 
 Don't apply `createThemeTokens` alone: it has no dim or dark values. `result.css.theme` is for pages without `EluanProvider`; it needs `data-theme` and `data-mode` on the same element, and that element must be the root (`<html>`). On a nested element only the ramp-built greys (`--backgrounds-*`, `--foregrounds-*`, `--borders-*`) follow the theme; `--container-*`, `--interactive-*` and the other grey tokens keep the root theme's values. To theme one region, register `customTheme` in `customThemes` on a scoped `EluanProvider` (with `target`) instead.
 
-Dark mode, density and corner style are separate axes:
+Dark mode, density, corner style and motion are separate axes:
 
 ```tsx
-const { setMode, setSpacing, setCurves } = useEluanTheme();
+const { setMode, setSpacing, setCurves, setMotion } = useEluanTheme();
 setMode("dark"); // light | dim | dark
 setSpacing("compact"); // compact | standard | wide
 setCurves("sharp"); // sharp | slight | sweeping
+setMotion("reduced"); // system | reduced | none
 ```
 
 The Provider persists these choices to `localStorage` and follows the OS colour scheme until the user picks a mode.

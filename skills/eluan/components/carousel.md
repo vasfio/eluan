@@ -155,7 +155,7 @@ Carousel has no size prop. It fills its parent's width. CarouselItem `basis` set
 
 - Responsive: fills its parent's width; `basis` is a fraction of that width, so slides shrink with it. Change `basis` at small widths in your own code if three slides get too narrow.
 - Overflow and truncation: the viewport clips off-screen slides. Slide content isn't truncated.
-- Motion: Embla animates snapping and drag. Eluan adds no reduced-motion handling; pass Embla's `duration` option if you need faster scrolling. <!-- REVIEW: reduced-motion behaviour is not handled in source. -->
+- Motion: Embla animates snapping and drag; Eluan's previous and next Buttons press in. Eluan adds no reduced-motion handling to the scroll; pass Embla's `duration` option if you need faster scrolling. <!-- REVIEW: reduced-motion behaviour of Embla's scroll is not handled in source. -->
 - Looping and alignment: pass Embla options through `opts`, for example `opts={{ loop: true, align: "start" }}`. Orientation always comes from `orientation`, not `opts.axis`.
 - Counters and custom controls: use `setApi` to get the Embla API, then read `api.selectedScrollSnap()` and `api.scrollSnapList()` and listen for `"select"`.
 

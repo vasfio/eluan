@@ -138,7 +138,7 @@ No size prop. The trigger is always Button's `icon` size.
 
 - Placement: below the trigger and aligned to its end by default (`side="bottom"`, `align="end"`), so it opens inward from a row's trailing edge. It flips to stay inside the viewport.
 - Overflow and truncation: the menu is at least 8rem wide and grows to fit its longest label. Keep labels short.
-- Motion: the menu appears without animation; item highlights fade over 150ms. Don't add your own.
+- Motion: the menu pops from its trigger: it grows from 96% and 4px towards the trigger with a fade over 200ms, and leaves in 150ms. Under reduced motion it only fades. Item highlights are instant. Don't add your own.
 - Portal: the menu mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`. See `../foundations/theming.md`.
 
 ## 12. API

@@ -118,7 +118,7 @@ There's no hover style.
 - Responsive: `width: 100%`; constrain it with a wrapper. The font size steps down at 768px (see Sizes).
 - Overflow and truncation: text wraps and scrolls vertically once it passes the field's height. The field doesn't grow with its content.
 - Resize: users can drag the browser's handle to enlarge the field.
-- Motion: none.
+- Motion: border, background and shadow changes over 150ms, as Input. Don't add your own.
 
 ## 12. API
 

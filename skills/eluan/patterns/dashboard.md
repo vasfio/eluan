@@ -52,7 +52,7 @@ Top to bottom, most summarised first:
 | Tooltip surface | `--container-bg` with a `--container-border` border and `--curves-md` corners |
 | Text in the tooltip | Typography, never the series colour |
 
-Hold the chart in an [AspectRatio](../components/aspect-ratio.md) (`ratio={16 / 5}` across the full column, `16 / 9` in half of it) so its height needs no raw value. <!-- REVIEW: drafted. No chart component or chart-height token exists; AspectRatio is the only token-free way to size one. A full-width chart at 16/5 gets short on phones. --> Give the frame `role="img"` and an `aria-label` that says what it shows, and keep the same numbers reachable in a table on the screen. Turn the library's animation off: Eluan has no motion tokens.
+Hold the chart in an [AspectRatio](../components/aspect-ratio.md) (`ratio={16 / 5}` across the full column, `16 / 9` in half of it) so its height needs no raw value. <!-- REVIEW: drafted. No chart component or chart-height token exists; AspectRatio is the only token-free way to size one. A full-width chart at 16/5 gets short on phones. --> Give the frame `role="img"` and an `aria-label` that says what it shows, and keep the same numbers reachable in a table on the screen. Turn the library's animation off: a chart that redraws whenever its data changes is seen all day, and frequent things don't move (see [motion](../foundations/motion.md)).
 
 **States.** Each section loads on its own and shows one of four states, as in [app-shell.md](./app-shell.md). When the whole screen has no data yet (nothing synced, nothing connected), replace the figures and everything under them with one [empty state](./empty-states.md) that says how to get data; keep the page header and the scope bar.
 

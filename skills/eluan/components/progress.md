@@ -130,7 +130,7 @@ The non-default tones exist for scales such as password strength (PasswordInput 
 
 - Responsive: the track is 100% wide; control width with a wrapper you own.
 - Overflow and truncation: the fill is clipped to the rounded track.
-- Motion: the fill slides to each new value over 300ms. This transition isn't turned off under `prefers-reduced-motion`. Don't add your own.
+- Motion: the fill slides to each new value over 200ms, at once under reduced motion. Don't add your own.
 - Density: both heights come from `--spacing-*`, so the bar gets thinner in compact density and thicker in wide.
 
 ## 12. API

@@ -71,6 +71,8 @@ export function context({ mode = "light", spacing = "standard", curves = "sweepi
   add(block("spacing.css", `[data-spacing="${spacing}"]`));
   add(blocks("curves.css", ":root"));
   add(block("curves.css", `[data-curves="${curves}"]`));
+  // Full motion: the media query and [data-motion] overrides are left out.
+  add(blocks("motion.css", ":root"));
   // :root in typeset.css is several rules: the fluid scale, then the size aliases
   add(blocks("typeset.css", ":root"));
   if (typeset) add(block("typeset.css", `[data-typeset="${typeset}"]`));

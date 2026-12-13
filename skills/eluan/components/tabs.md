@@ -159,7 +159,7 @@ Tabs has no size prop. Triggers use `--font-size-sm` and `--spacing-sm` padding,
 - Overflow and truncation: trigger labels don't wrap (`white-space: nowrap`).
 - Mounting: inactive panels unmount. Lift state you need to keep (form drafts, scroll position) above `Tabs`, or pass `forceMount` on `TabsContent`.
 - URL: Tabs don't change the URL. If a tab must be linkable, control `value` from a query parameter.
-- Motion: trigger colour, background and shadow transition over 150ms. Panels swap without animation. Don't add any.
+- Motion: the selected trigger's raised background bubbles to the new trigger: its leading edge leaves first (200ms), the trailing edge follows on a small spring (420ms), so it stretches in flight and lands. A resize puts it in place without animating; under reduced motion it moves at once. Colours change over 150ms. Panels swap without animation. Don't add any.
 
 ## 12. API
 

@@ -128,7 +128,7 @@ No size prop. The field and the square stepper buttons are `--size-lg` and follo
 - With `clampOnBlur={false}`, an out-of-range typed value stays after blur.
 - `allowNegative={false}` strips the minus sign as the user types.
 - Setting `value` back to `undefined` doesn't clear the field; the component only syncs defined values. Set a number, or remount with a new `key` to reset. <!-- REVIEW: source oddity, not in the fix plan. -->
-- Motion: colour transitions over 150ms. Don't add your own.
+- Motion: colour transitions over 150ms, and the stepper buttons press in when pushed. Don't add your own.
 
 ## 12. API
 

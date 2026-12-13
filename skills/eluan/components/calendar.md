@@ -125,7 +125,7 @@ const [day, setDay] = React.useState<Date | undefined>();
 - Responsive: the grid fills its container. With `numberOfMonths={2}`, months sit side by side from a 640px viewport and stack below it, with a divider between them.
 - Navigation: the arrows step one month. The month Select lists all twelve months; the year Select lists ten years, from five before the current year to four after. Dates outside that window are still reachable with the arrows, but the year Select then shows no matching year.
 - Month state: uncontrolled by default (starts at `defaultMonth` or today). Pass `month` and `onMonthChange` to control it; the arrows, Selects and keyboard all report through `onMonthChange`.
-- Motion: day colours and corners transition over 150ms. Don't add your own.
+- Motion: none. Days highlight at once, under the pointer and under the arrow keys, and hover applies only with a mouse or trackpad. Changing month doesn't animate. Don't add your own.
 
 ## 12. API
 

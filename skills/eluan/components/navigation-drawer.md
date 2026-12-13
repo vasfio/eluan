@@ -145,7 +145,7 @@ NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) *
 - Phone sheet: uncontrolled by default; control it with `mobileOpen` and `onMobileOpenChange` on the provider or layout. Clicking any item closes it.
 - Collapse: uncontrolled. Start collapsed with `defaultCollapsed`; change it later with `setCollapsed` from `useNavigationDrawer`. There is no controlled `collapsed` prop.
 - Overflow and truncation: item labels truncate with an ellipsis; `NavigationDrawerContent` scrolls while the header and footer stay put.
-- Motion: the width animates over 300ms when collapsing; item colours transition over 150ms. Don't add more.
+- Motion: collapsing and expanding animates the width over 200ms (`--ease-in-out`), at once under reduced motion; item colours change over 150ms, and hover colours apply only with a mouse or trackpad. On phones the drawer is a Sheet that slides in from the left. Don't add more.
 
 ## 12. API
 

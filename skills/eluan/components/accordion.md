@@ -133,7 +133,7 @@ Accordion has no size prop. Text uses `--font-size-base` (trigger) and `--font-s
 
 - Responsive: Accordion fills its parent's width. Constrain it with a wrapper.
 - Overflow and truncation: trigger labels and content wrap; nothing truncates.
-- Motion: the chevron turns over 200ms. Content opens and closes without a height animation. Don't add your own. <!-- REVIEW: the stories say "animated by default", but accordion.tsx only transitions the chevron; the content's transition has nothing to animate. -->
+- Motion: content opens in place over 280ms and closes over 200ms, its text fading with the height, and the chevron turns. Under reduced motion it opens and closes at once. Don't add your own.
 - Controlled or not: pass `defaultValue` to open sections on first render, or `value` with `onValueChange` to control them. `value` is a string for `single` and a string array for `multiple`.
 
 ## 12. API

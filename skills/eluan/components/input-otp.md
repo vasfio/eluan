@@ -124,7 +124,7 @@ InputOTP has no size prop. Slots are fixed at `--size-lg` by `--size-xl` and fol
 - Responsive: slots sit in one row and don't wrap. Six slots and the divider fit a phone width.
 - Value: `onValueChange` sends the digits joined with nothing between them. Empty slots are skipped, so check the length before using it.
 - Length changes: growing `length` keeps the digits already entered; shrinking it drops the tail.
-- Motion: slot colours transition over 150ms. InputOTPSlot's optional fake caret blinks and stops under reduced motion. Don't add your own.
+- Motion: slot colours, borders and shadows change over 150ms; the active slot's outline moves at once. InputOTPSlot's optional fake caret blinks once a second (`--motion-blink-duration`) and keeps blinking under reduced motion: it shows where the next digit goes. Don't add your own.
 
 ## 12. API
 

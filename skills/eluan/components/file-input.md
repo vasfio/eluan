@@ -148,7 +148,7 @@ FileInput has no size prop. The Choose button is `--size-lg` tall; the dropzone 
 - Overflow and truncation: file names truncate with an ellipsis, at a fixed width in chips and at the row's width in dropzone rows.
 - Previews: every file shows an icon, including images; there are no thumbnails. <!-- REVIEW: file-input.tsx creates object URLs for images but never renders them, and the docs describe thumbnails. Not in the fix plan. -->
 - Errors: one message at a time. Picking again clears it.
-- Motion: the dropzone's background and border transition over 150ms. Don't add your own.
+- Motion: the dropzone's background and border transition over 150ms, and the choose and remove buttons press in when pushed. Hover applies only with a mouse or trackpad. Don't add your own.
 
 ## 12. API
 

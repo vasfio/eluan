@@ -52,7 +52,7 @@ Skeleton has no size prop. `width` defaults to `100%` and `height` to `var(--siz
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | Fill pulsing between full and half opacity every 2 seconds | |
-| Reduced motion | Static fill | Under `prefers-reduced-motion` the pulse runs once, almost instantly, and stops. |
+| Reduced motion | Pulsing fill | The pulse keeps running under reduced motion: it changes opacity only, and a placeholder that stops reads as broken. |
 
 ## 7. Content guidelines
 
@@ -120,7 +120,7 @@ Skeletons have no text. Make them look like the content they stand in for:
 - Label: none. Mark the loading region `aria-busy="true"`, hide the skeletons with `aria-hidden="true"`, and add a visually hidden status message. See Rules.
 - Keyboard: not focusable; no keys.
 - Focus: Skeleton never takes focus. Don't move focus when the real content replaces it.
-- Motion: the pulse respects `prefers-reduced-motion`.
+- Motion: the pulse keeps running under reduced motion; it is opacity only.
 - Contrast: `--container-bg-alt` is a subtle fill meant for `--container-bg` surfaces. Don't override colours.
 
 ## 11. Behaviour
@@ -128,7 +128,7 @@ Skeletons have no text. Make them look like the content they stand in for:
 - Responsive: the default `width="100%"` fills the container. Percentage widths track the container.
 - Flex rows: Skeleton sets `flex-shrink: 0`, so a full-width skeleton in a flex row won't shrink. Wrap it in an element with `flex: 1`, as the stories do for table cells.
 - Density: heights from `--size-*` grow and shrink with density, like the content they stand in for.
-- Motion: 2-second opacity pulse, forever, until unmounted. Don't add your own.
+- Motion: a 1.6-second opacity pulse (`--motion-pulse-duration`), forever, until unmounted. Don't add your own.
 
 ## 12. API
 

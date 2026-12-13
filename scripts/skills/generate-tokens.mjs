@@ -10,8 +10,9 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  alias, allNames, colourNames, curveNames, curvesValue, densityValue, fluidRange, lookNames,
+  alias, allNames, block, blocks, colourNames, curveNames, curvesValue, densityValue, fluidRange, lookNames,
   scaleSort, spacingNames, steps, surfaceRadiusValue, themeNames, typeAliasNames, value, context,
+  TOKENS,
 } from "./lib/tokens.mjs";
 
 const SKILL = "skills/eluan";
@@ -108,6 +109,30 @@ const LOOK_USE = {
   "focus-ring": "Keyboard focus outline on every other control; components draw it",
 };
 
+// Motion: every token motion.css declares at :root, in source order (durations,
+// curves, amounts, then the recipe-level values). The value cell adds what
+// reduced motion and data-motion="none" change it to; the "Use for" default is
+// the comment beside the declaration.
+const MOTION_CSS = readFileSync(join(TOKENS, "motion.css"), "utf8");
+const MOTION_USE = Object.fromEntries(
+  [...MOTION_CSS.matchAll(/--([a-z0-9-]+)\s*:[^;]+;[ \t]*\/\*\s*(.*?)\s*\*\//g)].map(([, n, c]) => [
+    n,
+    c[0].toUpperCase() + c.slice(1),
+  ]),
+);
+// A comment that only continues the line above it ("...and closing").
+MOTION_USE["motion-collapse-close-duration"] = "An accordion or collapsible closing";
+const motionNames = () => [...blocks("motion.css", ":root").keys()].map((k) => k.slice(2));
+const motionValue = (name) => {
+  const full = value(name);
+  const reduced = block("motion.css", '[data-motion="reduced"]').get(`--${name}`) ?? full;
+  const none = block("motion.css", '[data-motion="none"]').get(`--${name}`) ?? reduced;
+  const notes = [];
+  if (reduced !== full) notes.push(`reduced ${reduced}`);
+  if (none !== reduced) notes.push(`none ${none}`);
+  return notes.length ? `${full} (${notes.join(", ")})` : full;
+};
+
 const GROUPS = {
   "colour.md": () => colourNames().map((n) => [n, colourValue(n)]),
   "typography.md": () => [
@@ -144,7 +169,7 @@ const GROUPS = {
     ...themeNames.filter((n) => n.startsWith("font-")).map((n) => [n, value(n).split(",")[0]]),
   ],
   "elevation.md": () => ELEVATION.map(([n, v]) => [`elevation-${n}`, v]),
-  "motion.md": () => [],
+  "motion.md": () => motionNames().map((n) => [n, motionValue(n)]),
 };
 
 // ---------- Default "Use for" text ----------
@@ -190,6 +215,7 @@ function defaultUse(name) {
   if (name.startsWith("spacing-")) return "Gap, padding, margin";
   if (name.startsWith("size-")) return "Control height, icon size";
   if (ELEVATION_USE[name]) return ELEVATION_USE[name];
+  if (MOTION_USE[name]) return MOTION_USE[name];
   if (name.startsWith("curves-")) return "Corner radius";
   if (name === "radius-radius-full") return "Pills and circles only";
   for (const f of Object.keys(FAMILY).sort((a, b) => b.length - a.length)) {
