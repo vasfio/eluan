@@ -198,7 +198,8 @@ export function lintTokens(files, { families = SCHEMA_FAMILIES, palettes = new S
     }
   }
 
-  const legacy = new RegExp(`(${LEGACY_NAMES.map((n) => n.replace(/[-]/g, "\\-")).join("|")})(?![\\w-])`, "g");
+  const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const legacy = new RegExp(`(${LEGACY_NAMES.map(escapeRegExp).join("|")})(?![\\w-])`, "g");
   for (const f of files) {
     if (LEGACY_ALLOWED.includes(f.path)) continue;
     for (const m of f.text.matchAll(legacy)) {
