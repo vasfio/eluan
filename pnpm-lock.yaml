@@ -15,6 +15,8 @@ overrides:
   brace-expansion@2: ^2.1.7
   brace-expansion@>=3.0.0 <5.0.12: ^5.0.12
   compression@<1.8.2: ^1.8.2
+  cross-spawn@>=6.0.0 <6.0.8: ^6.0.8
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   decode-uri-component@<0.5.0: ^0.5.0
   fast-uri@<3.1.8: ^3.1.8
   form-data@>=3.0.0 <3.0.5: ^3.0.5
@@ -266,7 +268,7 @@ importers:
         version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)
       '@storybook/react-vite':
         specifier: ^8.1.10
-        version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@storybook/test':
         specifier: ^8.6.15
         version: 8.6.15(storybook@8.6.19(prettier@2.8.8))
@@ -296,7 +298,7 @@ importers:
         version: 18.3.7(@types/react@18.3.28)
       '@vitejs/plugin-react':
         specifier: ^4.3.1
-        version: 4.7.0(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 4.7.0(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@vitest/coverage-v8':
         specifier: 4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -313,11 +315,11 @@ importers:
         specifier: ^2.3.11
         version: 2.3.11
       vite:
-        specifier: ^6.4.4
-        version: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
 
   packages/native:
     dependencies:
@@ -345,7 +347,7 @@ importers:
         version: 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)
       '@storybook/react-vite':
         specifier: ^8.1.0
-        version: 8.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 8.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@testing-library/react-native':
         specifier: ^13.3.3
         version: 13.3.3(react-native@0.76.6(@babel/core@7.29.7)(@babel/preset-env@7.29.5(@babel/core@7.29.7))(@types/react@18.3.28)(react@18.3.1))(react-test-renderer@18.3.1(react@18.3.1))(react@18.3.1)
@@ -377,11 +379,11 @@ importers:
         specifier: ^5.4.5
         version: 5.9.3
       vite:
-        specifier: ^6.4.4
-        version: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+        specifier: ^6.4.6
+        version: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
       vitest:
         specifier: 4.1.12
-        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
 
   packages/theme-generator:
     dependencies:
@@ -403,7 +405,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+        version: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
 
   packages/tokens:
     dependencies:
@@ -4413,12 +4415,12 @@ packages:
   cross-fetch@3.2.0:
     resolution: {integrity: sha512-Q+xVJLoGOeIMXZmbUK4HYk+69cQH6LudR0Vu/pRm2YlU/hDV9CiS0gKUMaWY5f2NeUH9C1nV3bsTlCo0FsTV1Q==}
 
-  cross-spawn@6.0.6:
-    resolution: {integrity: sha512-VqCUuhcd1iB+dsv8gxPttb5iZh/D0iubSP21g36KXdEuf6I5JiioesUVjpCdHV9MZRUfVFlvwtIUyPfxo5trtw==}
+  cross-spawn@6.0.10:
+    resolution: {integrity: sha512-mnRI2snHxN8nPvnqtsrVOngbIkcUnyary9aVcA7+tlvMDPRMo0Uo5zqrQl6AvuIdzlbiXGyOTvQ+meGTYaTi4A==}
     engines: {node: '>=4.8'}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypt@0.0.2:
@@ -7256,8 +7258,8 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  vite@6.4.5:
-    resolution: {integrity: sha512-4enwjFfi4IwtEh0w+jPzpLVOFQiPHmmzPxcHXQOyEur47o6u0jE573DmGpjA+7irXoMLYRZD5ZaFUEneS3abPg==}
+  vite@6.4.6:
+    resolution: {integrity: sha512-RtsraAwEG68idOA6iUOoIpOlcSKROnf815aIq9qHTSrDNpLoBrBa12suyfcEd8qn0xwOVQI1Yhm1GbmTjF600A==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
     peerDependencies:
@@ -9521,7 +9523,7 @@ snapshots:
 
   '@expo/spawn-async@1.7.2':
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
 
   '@expo/sudo-prompt@9.3.2': {}
 
@@ -9683,12 +9685,12 @@ snapshots:
       '@types/yargs': 17.0.35
       chalk: 4.1.2
 
-  '@joshwooding/vite-plugin-react-docgen-typescript@0.5.0(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@joshwooding/vite-plugin-react-docgen-typescript@0.5.0(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
       glob: 10.5.0
       magic-string: 0.27.0
       react-docgen-typescript: 2.4.0(typescript@5.9.3)
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
     optionalDependencies:
       typescript: 5.9.3
 
@@ -11004,13 +11006,13 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@storybook/builder-vite@8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@storybook/builder-vite@8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
       '@storybook/csf-plugin': 8.6.18(storybook@8.6.19(prettier@2.8.8))
       browser-assert: 1.2.1
       storybook: 8.6.19(prettier@2.8.8)
       ts-dedent: 2.2.0
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
 
   '@storybook/components@8.6.18(storybook@8.6.19(prettier@2.8.8))':
     dependencies:
@@ -11157,11 +11159,11 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@storybook/react-vite@8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@storybook/react-vite@8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.5.0(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      '@joshwooding/vite-plugin-react-docgen-typescript': 0.5.0(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@rollup/pluginutils': 5.3.0(rollup@4.62.3)
-      '@storybook/builder-vite': 8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      '@storybook/builder-vite': 8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@storybook/react': 8.6.18(@storybook/test@8.6.15(storybook@8.6.19(prettier@2.8.8)))(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)
       find-up: 5.0.0
       magic-string: 0.30.21
@@ -11171,7 +11173,7 @@ snapshots:
       resolve: 1.22.12
       storybook: 8.6.19(prettier@2.8.8)
       tsconfig-paths: 4.2.0
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
     optionalDependencies:
       '@storybook/test': 8.6.15(storybook@8.6.19(prettier@2.8.8))
     transitivePeerDependencies:
@@ -11179,11 +11181,11 @@ snapshots:
       - supports-color
       - typescript
 
-  '@storybook/react-vite@8.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@storybook/react-vite@8.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rollup@4.62.3)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.5.0(typescript@5.9.3)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      '@joshwooding/vite-plugin-react-docgen-typescript': 0.5.0(typescript@5.9.3)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@rollup/pluginutils': 5.3.0(rollup@4.62.3)
-      '@storybook/builder-vite': 8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      '@storybook/builder-vite': 8.6.18(storybook@8.6.19(prettier@2.8.8))(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@storybook/react': 8.6.18(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(storybook@8.6.19(prettier@2.8.8))(typescript@5.9.3)
       find-up: 5.0.0
       magic-string: 0.30.21
@@ -11193,7 +11195,7 @@ snapshots:
       resolve: 1.22.12
       storybook: 8.6.19(prettier@2.8.8)
       tsconfig-paths: 4.2.0
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
     transitivePeerDependencies:
       - rollup
       - supports-color
@@ -11757,7 +11759,7 @@ snapshots:
       '@urql/core': 5.2.0
       wonka: 6.3.6
 
-  '@vitejs/plugin-react@4.7.0(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@vitejs/plugin-react@4.7.0(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/plugin-transform-react-jsx-self': 7.27.1(@babel/core@7.29.7)
@@ -11765,7 +11767,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-beta.27
       '@types/babel__core': 7.20.5
       react-refresh: 0.17.0
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
     transitivePeerDependencies:
       - supports-color
 
@@ -11781,7 +11783,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.2.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      vitest: 4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
 
   '@vitest/expect@2.0.5':
     dependencies:
@@ -11799,13 +11801,13 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.0
 
-  '@vitest/mocker@4.1.12(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
+  '@vitest/mocker@4.1.12(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
 
   '@vitest/pretty-format@2.0.5':
     dependencies:
@@ -12439,7 +12441,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  cross-spawn@6.0.6:
+  cross-spawn@6.0.10:
     dependencies:
       nice-try: 1.0.5
       path-key: 2.0.1
@@ -12447,7 +12449,7 @@ snapshots:
       shebang-command: 1.2.0
       which: 1.3.1
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -12821,7 +12823,7 @@ snapshots:
       '@humanwhocodes/retry': 0.4.3
       '@types/estree': 1.0.9
       ajv: 6.15.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3
       escape-string-regexp: 4.0.0
       eslint-scope: 9.1.2
@@ -12877,7 +12879,7 @@ snapshots:
 
   execa@1.0.0:
     dependencies:
-      cross-spawn: 6.0.6
+      cross-spawn: 6.0.10
       get-stream: 4.1.0
       is-stream: 1.1.0
       npm-run-path: 2.0.2
@@ -12887,7 +12889,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -13152,7 +13154,7 @@ snapshots:
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   form-data@3.0.5:
@@ -15159,7 +15161,7 @@ snapshots:
 
   spawndamnit@3.0.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   split-on-first@1.1.0: {}
@@ -15514,7 +15516,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1):
+  vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1):
     dependencies:
       esbuild: 0.25.12
       fdir: 6.5.0(picomatch@4.0.5)
@@ -15529,10 +15531,10 @@ snapshots:
       lightningcss: 1.32.0
       terser: 5.47.1
 
-  vitest@4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)):
+  vitest@4.1.12(@types/node@20.19.41)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@28.1.0)(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
+      '@vitest/mocker': 4.1.12(vite@6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -15549,7 +15551,7 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.0
-      vite: 6.4.5(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
+      vite: 6.4.6(@types/node@20.19.41)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.47.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 20.19.41
