@@ -1,5 +1,262 @@
 # @eluan/core
 
+## 0.9.0
+
+### Minor Changes
+
+- 3d1fd76: **Breaking: every Button variant reads only its own `--action-*` tokens, named for it.** `default` reads `--action-primary-*`, `secondary` `--action-secondary-*`, `tertiary` `--action-tertiary-*`, `ghost` the new `--action-ghost-*`, `destructive` `--destructive-solid-*`. (The `dashed` variant is removed in this release: see `foundations-buttons-focus-tooltips.md`.) Every variant computes the same colours as before in light and dim, in every state. In dark, Secondary and Tertiary change on purpose (below); the other variants are unchanged.
+
+  | Variant     | Tokens                                                                                                                                                                                                                                                                                                              |
+  | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `default`   | `--action-primary-bg`, `-bg-hover`, `-bg-active`, `-fg`, `--action-primary-border`                                                                                                                                                                                                                                  |
+  | `secondary` | `--action-secondary-fg`, `-border` (now read for the border; it is `--action-secondary-fg` by default), new `-bg` (the rest fill, which used to be `--interactive-bg-raised`), `-bg-hover`, `-bg-active`, new `-sheen` and `-shadow` (which used to be `--elevation-control-sheen` and `--elevation-control-solid`) |
+  | `tertiary`  | `--action-tertiary-fg` (new meaning, below), `-bg`, `-bg-hover`, `-bg-active`, `-border`, `-border-hover`; the tints are laid over the new `--action-tertiary-bg-base`, which the component does not read                                                                                                           |
+  | `ghost`     | new: `--action-ghost-fg`, `--action-ghost-fg-hover` (`--foregrounds-primary`), `--action-ghost-bg-hover` (`--interactive-bg-hover`)                                                                                                                                                                                 |
+
+  `--action-neutral-*` stays: the Toast's cancel button reads it. The `--action-primary-*` state tokens no component reads (`-bg-selected`, `-bg-disabled`, `-bg-inverse`, `-fg-active`, `-fg-selected`, `-fg-disabled`, `-fg-inverse`) stay too, because `@eluan/theme-generator` themes set them.
+
+  **One name changed meaning.** If you read or set it, check it:
+
+  | Token                  | Was                                             | Is now                                                                                                                                                                                                                                |
+  | ---------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `--action-tertiary-fg` | the Ghost button's ink, `--foregrounds-primary` | the Tertiary button's label: the accent mixed 45% toward `--foregrounds-primary`, the same colour as `--action-secondary-fg` but its own token, so a theme can set one without the other. For the Ghost ink, read `--action-ghost-fg` |
+
+  **Removed**, nothing read them (`pnpm lint` now flags them):
+
+  | Removed                                                                                                                                                                                      | Use instead                                                             |
+  | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+  | `--action-tertiary-fg-alt`                                                                                                                                                                   | `--action-ghost-fg-hover` (the Ghost button's hover text)               |
+  | `--action-secondary-bg-selected`, `-bg-disabled`, `-border-alt`, `-border-disabled`, `-border-inverse`, `-fg-alt`, `-fg-active`, `-fg-selected`, `-fg-disabled`, `-fg-inverse`               | nothing: no Button state used them (disabled buttons fade with opacity) |
+  | `--action-tertiary-bg-alt`, `-bg-selected`, `-bg-disabled`, `-bg-inverse`, `-border-alt`, `-border-disabled`, `-border-inverse`, `-fg-active`, `-fg-selected`, `-fg-disabled`, `-fg-inverse` | nothing, as above                                                       |
+
+  **Visual change: in dark mode, Secondary and Tertiary take the surface they sit on, and Secondary is flat.** Both used to be built on the raised fill (`--interactive-bg-raised`, a step lighter than the page in dark), and Secondary had the raised sheen and drop. In dark, Secondary now has no fill at rest, no sheen and no drop: just its accent border and label, with the accent laid thinly over whatever is behind it on hover and press (the accent at 6% and 10%). Tertiary's tints (8%, 12%, 16%) are laid over the surface behind it too. On the page, a card, a dialog, a popover or a sheet, the two buttons take that surface's colour. Each variant has its own per-mode tokens in `styles.css`: `--action-secondary-bg` (Secondary's rest fill), `--action-secondary-sheen` and `--action-secondary-shadow` (Secondary's material), and `--action-tertiary-bg-base` (what Tertiary's tints are laid over). In light and dim they are `var(--interactive-bg-raised)`, `var(--elevation-control-sheen)` and `var(--elevation-control-solid)`, so those modes compute exactly the same styles as before. In dark they are `transparent` and `none`. Secondary keeps its border, label and press scale.
+
+  Measured in dark on the built-in theme: the WCAG contrast of the label on the tint over each surface, at rest / hover / pressed. Before, the buttons had their own fill, so the label did not depend on the surface; Secondary's figures were under its sheen at the top of the glyphs.
+
+  | Dark                                             | Before               | After: ground (`--backgrounds-page`) | After: card, dialog, popover, sheet (`--container-bg`) | After: `--container-bg-alt` panel (Banner) | After: `--backgrounds-tertiary` panel |
+  | ------------------------------------------------ | -------------------- | ------------------------------------ | ------------------------------------------------------ | ------------------------------------------ | ------------------------------------- |
+  | Secondary label                                  | 4.71 / 4.49 / 4.26:1 | 8.65 / 8.14 / 7.76:1                 | 6.94 / 6.52 / 6.27:1                                   | 6.03 / 5.74 / 5.51:1                       | 5.18 / 4.92 / 4.80:1                  |
+  | Tertiary label                                   | 4.73 / 4.50 / 5.59:1 | 7.97 / 7.59 / 7.18:1                 | 6.37 / 6.11 / 5.82:1                                   | 5.59 / 5.36 / 5.13:1                       | 4.87 / 4.67 / 4.52:1                  |
+  | Tertiary tint vs the surface (ground and card)   | 1.24–1.92:1          | 1.09 / 1.14 / 1.20:1                 | 1.09 / 1.14 / 1.19:1                                   | 1.08 / 1.12 / 1.17:1                       | 1.06 / 1.11 / 1.15:1                  |
+  | Tertiary border vs the surface (ground and card) | 1.82–2.78:1          | 1.52 / 2.05 / 2.16:1                 | 1.45 / 1.88 / 1.96:1                                   | 1.39 / 1.75 / 1.82:1                       | 1.32 / 1.63 / 1.67:1                  |
+
+  Every label clears 4.5:1 on these surfaces, where it used to fall under it inside the glyphs on Secondary's hover and press. The Tertiary pressed tint needs no darkening, so it is the next step of the tint after hover, as in light and dim. The surfaces get lighter from left to right, and the labels have less to spare on the lighter ones. On `--backgrounds-quaternary` (neutral 700, which no component uses as a surface) both labels measure about 3.2:1, so don't place these buttons on it in dark.
+
+  **`@eluan/theme-generator`**
+
+  - **Generated themes set `--interactive-accent`**, the focus colour's input, in every mode: the second accent when you give one, otherwise a colour derived from the first (its complement on the OKLCH wheel, moved out of the error red's way; a quiet blue for a grey accent). The generator picks the step of its ramp (`primitives.secondary`, now always present) whose focus ring, as `styles.css` derives it per mode, clears 3:1 on the card, the ground and a raised control in light, dim and dark, and reports it under "Focus". Generated themes used to inherit `eluan`'s teal.
+  - **Status colours keep their own hues.** Error, warning, success and info are anchored to fixed OKLCH hues (27, 75, 147, 255), step up to 16 degrees aside when the accent sits within 24 of one, and keep error and warning at least 44 degrees apart. Chroma is 90% of the accent's, but at least 0.14. A grey accent used to send all four to one blue, and a dark, greyish accent (`#2f3a40`) gave four near-identical colours. Status colours change for accents near a status hue (an orange accent's error is now a cooler red) and for low-chroma accents.
+  - **The model follows the current token meanings.** The contrast pass now checks the Secondary label (the accent mixed toward the ink) on the card, the ground, its rest fill (`action-secondary-bg`: the raised fill in light and dim; in dark, the surface it sits on, modelled as the lightest one a component uses, `--container-bg-alt`) and its hover and pressed tints over that fill; the Tertiary label on its tint at rest, hover and pressed (over the same base as Secondary's); the Ghost ink on the card, the ground and its hover fill; `--interactive-fg-selected` on the quiet selected row (`--interactive-bg-selected`; the accent fill of checks and switches is `--interactive-bg-active`); the tooltip text on `--container-bg-inverse`; the focus ring at 3:1; and the default and destructive labels on rest, hover and pressed. It used to model the Secondary and Tertiary tokens as neutral greys, the selected row as the accent and the inverse container as `--foregrounds-secondary`. An accent label that falls short (a light or a dark, greyish accent) is moved toward the ink and stated in every mode.
+  - Refs can now be a weighted OKLAB blend (`primary.500*55+neutral.800*45`, what a `color-mix()` gives) or a hex. New exports: `statusHues`, `autoSecondaryAccent`, `solveInteractiveAccent`, `focusRefs`, `parseBlend`, `blendRef`, `isBlendRef` and the status constants. The semantic map drops the secondary and tertiary tokens removed above and adds `interactive-bg-raised`, `action-secondary-bg`, `interactive-bg-inverse-hover`, `interactive-accent`, `interactive-border-focus`, `action-ghost-*` and `destructive-solid-*` (the last two, and the focus ring, are modelled only, not stated).
+
+- 3d1fd76: Button: a deeper red destructive, defined edges, a flat tertiary and a one-colour secondary.
+
+  **Breaking (visual)**
+
+  - **Destructive is a deeper red.** `--destructive-solid-bg`, `-bg-hover` and `-bg-active` move from Torch Red 600/700/700 to Torch Red 700/800/900 in every mode: the same hue as before (oklch 29, against the accent's 38), a step darker (lightness 0.54 against the accent's 0.67), so it is told apart from the blaze-orange primary by depth. White on it measures 5.6:1 at rest, 7.6:1 on hover and 9.8:1 pressed (Torch Red 600 was 4.1:1). It matches the destructive tints, text and borders (`--destructive-bg`, `--destructive-fg`, …), which are Torch Red as before.
+  - **Default and destructive draw a 1px edge** a step darker than the fill, under the sheen: new tokens `--action-primary-border` (`--action-primary-bg` mixed 18% toward black) and `--destructive-solid-border` (the same on `--destructive-solid-bg`). A theme can set either. The border is inside the box (border-box), so heights don't change and every size still lines up with Input and Select; text buttons gain the 2px of width the secondary button already had.
+  - **Tertiary is flat.** No sheen and no drop any more: the accent tint plus a 1px accent border at 24% (`--action-tertiary-border`), 40% on hover and press (`--action-tertiary-border-hover`). It still presses like every button.
+  - **Secondary's border is its label colour.** `--action-secondary-border` now resolves to `--action-secondary-fg` (the accent mixed 45% toward the ink), and the button reads `--action-secondary-fg` for both. It holds 4.5:1 or better on the card, the page, the raised fill and the hover and pressed tints in light, dim and dark (lowest: 4.62:1, pressed, dark). The border is darker than the old pure-accent border in light and dim and lighter in dark.
+
+- 3d1fd76: **Breaking: the corner tokens for containers and controls are renamed into the curves scale.** Every corner now comes from one `--curves-*` family: `--curves-xxs` … `--curves-xl` for small parts, `--curves-container` for cards, tables, dialogs and panels, and `--curves-control` for controls. No token in the surface family is left. The old names are removed with no aliases; values are unchanged in every `data-curves` × `data-spacing` combination, and controls are still capsules.
+
+  | Old                          | New                          |
+  | ---------------------------- | ---------------------------- |
+  | `--surface-radius`           | `--curves-container`         |
+  | `--surface-radius-base`      | `--curves-container-base`    |
+  | `--surface-radius-step`      | `--curves-container-step`    |
+  | `--control-radius`           | `--curves-control`           |
+  | `--control-radius-multiline` | `--curves-control-multiline` |
+
+  To migrate, two find-and-replaces cover all five: `--surface-radius` → `--curves-container` and `--control-radius` → `--curves-control`. Every `@eluan/core` component reads the new names, so a custom stylesheet that still reads an old name gets no radius once you upgrade.
+
+- 3d1fd76: Foundations: button hierarchy and material, one focus standard, inverse tooltips, thinner dark surfaces.
+
+  **Breaking (visual and semantic)**
+
+  - **Button `secondary` changed meaning.** It used to be the neutral grey fill. It is now the old `outline` look coloured from the brand accent: the raised surface with an accent border and accent text, accent-tinted on hover and press. If you used `variant="secondary"` for the grey fill, move to `variant="tertiary"` (or `ghost`).
+  - **New Button `tertiary`.** A flat, soft accent tint with a faint accent border and accent text: quieter than `secondary`. The hierarchy is now `default` > `secondary` > `tertiary` > `ghost`.
+  - **Button `outline` is deprecated.** It still type-checks and renders exactly as `secondary`. Replace `variant="outline"` with `variant="secondary"`.
+  - **Button `dashed` is removed**, with no alias: `variant="dashed"` no longer type-checks or renders. Migration: use `variant="secondary"`, or `variant="tertiary"` for a quieter button.
+  - **Button `destructive` is now solid.** A full red fill with white text (`--destructive-solid-bg`, `-bg-hover`, `-bg-active`, `-fg`), as prominent as the primary button. It was a red tint, and its pressed state put red text on a dark red fill; every state is now legible.
+  - **Tooltips are inverse.** `Tooltip` content is a dark note with light text in light and dim modes and a light note with dark text in dark mode. New `--container-fg-inverse`; `--container-bg-inverse` is now `--foregrounds-primary` in every mode, and the border takes the fill.
+  - **Focus ring tokens.** Keyboard focus now comes from the theme's second accent, new theme token `--interactive-accent` (teal, Blue Chill 600, in `eluan`). `--interactive-border-focus` is derived from it in `styles.css` per mode (as set in light, mixed 15% toward black in dim, 40% toward white in dark) so it clears 3:1 on the card, the ground and a raised control, and falls back to `--action-primary-bg` when a theme sets `--interactive-accent: initial`. `--elevation-focus` is a 3px halo of `--interactive-border-focus` at 22%; a focused field's border also reads `--interactive-border-focus`. The focus colour is no longer set per mode in `modes.css`. Custom themes built on `eluan` inherit the teal ring unless they set `--interactive-accent`.
+
+  **Material**
+
+  - Filled and raised buttons share one material: a top-to-bottom sheen over the fill and one light `0 1px 2px` drop. `--elevation-control-solid-sheen` now runs from white 14% to black 8%; new `--elevation-control-sheen` (white 6% to black 4%) for raised buttons. Filled buttons cast `--elevation-control-solid` (a light on the top edge and the `0 1px 2px` drop); the accent glow is gone. `--elevation-control` drops its `0 4px 10px` ambient layer, so select triggers, tabs and segmented controls get the same lighter drop. The secondary and tertiary buttons tint from `--action-primary-bg` (`--action-secondary-*`, `--action-tertiary-*`).
+
+  **Dark surfaces**
+
+  - Dark mode's elevation is fainter so floating surfaces read as a thin sheet of paper: `--elevation-ring` 9% → 5%, `--elevation-ring-strong` 14% → 9%, `--elevation-highlight` 8% → 4%, `--elevation-key` 45% → 32%, `--elevation-ambient` 30% → 22%. Cards, hover cards, popovers, menus, dialogs and sheets follow without component changes.
+
+- 3d1fd76: Inputs and overlays: proportionate card and dialog type, visible card elevation, UI text in popovers, tighter command and multi-select rows, a subtle segmented control and a new slider.
+
+  **Card**
+
+  - Smaller, proportionate text and padding. `CardTitle` is `--font-size-lg` (was `--font-size-xl`) with its own line height and tracking; the card sets `--font-size-base` UI text instead of inheriting the page's fluid body size; padding is `--spacing-xl` (was `--spacing-2xl`), with `--spacing-md` between the header and the content.
+  - Raised cards now show their shadow. `elevation="sm"`, `"md"` and `"lg"` use new tokens `--elevation-card-sm`, `-md` and `-lg`: each a soft shadow, firmer at the contact edge than `--elevation-1`/`-2` (which read as almost flat on a card), visibly deeper at each step, in light and dark. A `clickable` card rises to the `lg` step on hover and settles to `md` while pressed. The default (`auto`) stays flat.
+
+  **Dialog**
+
+  - `DialogContent` sets `--font-size-base` UI text with its line height and tracking, and pads `--spacing-2xl` (was `--spacing-lg`) with `--spacing-lg` between children.
+  - `DialogTitle` keeps `--font-size-lg` but takes that step's line height and tracking (it was set solid, line height 1). `DialogDescription` takes its step's line height.
+  - The close button is a `--size-md` square centred on the title's first line, with a hover fill, and `DialogHeader` keeps its width clear so a long title never runs under it. Its keyboard focus ring now shows (a `:focus` reset was hiding it).
+
+  **Popover and HoverCard**
+
+  - `PopoverContent` and `HoverCardContent` set UI text by default: `--font-size-sm`, its line height and normal tracking, so headings and text inside are compact without styling them.
+
+  **Command and MultiSelect**
+
+  - `CommandItem` matches DropdownMenu and Select items: `--spacing-sm` between an icon and the label and at the sides, `--font-size-sm` on its own line height. An icon passed straight into an item is fitted to `--size-xxs`.
+  - `CommandInput density="compact"` is `--size-md` tall (was `--size-lg`), so MultiSelect's search row and option rows sit in scale with its trigger and chips. MultiSelect's chip-remove and clear buttons now show their keyboard focus ring.
+
+  **SegmentedControl**
+
+  - New `variant="subtle"`: no track (no fill, edge or shadow), and the selected segment takes a flat `--interactive-bg-selected` fill, a step darker than the page in light and dim and a step lighter in dark, with no raised shadow. The selection still slides with the bubble motion. `variant="default"` is unchanged.
+
+  **Slider**
+
+  - Restyled after Cloudflare's Kumo slider. The track is a sunken well (the segmented control's); the filled range is a raised neutral chip (`--interactive-bg-raised`, `--elevation-control`) that runs to the thumb, and the thumb is the chip's rounded end with a grip line, a grab cursor and a 2px focus ring. The range no longer uses the accent colour, and the thumb is no longer a separate knob.
+  - New `showValue` prints each value in an inverse badge under its thumb and the minimum and maximum at the ends; `formatValue` formats them. Both are hidden from assistive technology.
+  - New `size="sm"` for dense layouts. Disabled sliders render at 50% opacity, as disabled Buttons do.
+  - The slider is taller than before (a `--size-md` thumb in a 3px well, the segmented control's height). Check layouts that placed it in a tight row.
+
+- 3d1fd76: Navigation and wayfinding: quieter nav items, a compact Tabs, a monochrome Stepper, and a collapsed NavigationDrawer that keeps its brand and section breaks.
+
+  **Banner**
+
+  - No borders in any variant. A banner is a full-width strip at the top of the viewport (or of its region); its tinted fill separates it from the page. No hairline is added: every variant's fill differs from the page and card surfaces in light, dim and dark.
+
+  **Footer**
+
+  - **`FooterSocialLink` is a plain icon link, not a ghost Button.** Its icon is sized by the link (midway between `--size-xxs` and `--size-xs`: 16px at standard density, following density) whatever size it was drawn at, in muted ink that inks in on hover, with a small padded hit area pulled back by a negative margin. `FooterModernSocialLink` is now a deprecated alias of it (it was a round ghost Button).
+  - **`FooterBrand` is opt-in.** With no `text` and no children it renders nothing; it used to show "ELUAN". Pass `text` or children to keep a brand block. The full-bleed `wordmark` was already opt-in; the Modern story no longer uses it.
+  - Spacing: columns sit `--spacing-xl` apart and wrapped rows `--spacing-3xl` apart, so every section title has clear room above it; a title sits `--spacing-sm` above its own links. FooterBottom sits `--spacing-3xl` below the columns, FooterBrand keeps `--spacing-3xl` below its rule, and the `sm` / `default` / `lg` paddings move up one step (`--spacing-xl` / `--spacing-3xl` / 1.5 × `--spacing-3xl`).
+  - The `modern` variant's titles, copyright and social icons were near-invisible (`--container-fg-alt` on the dark fill). They now use a muted ink mixed from the footer's own ink and fill, legible in every mode.
+
+  **Header**
+
+  - **Nav items are plain text links, not Buttons.** Muted ink at rest, full ink on hover, no fill, border or shadow. The current page (`active`) is full ink at medium weight with a hairline underline, never a raised or tinted button. Items without `href` render an unstyled `<button>` that looks the same, and now also get `aria-current="page"` when active. If you relied on the nav items being `Button` elements (for example, selecting them by Button classes), update that.
+
+  **NavigationMenu**
+
+  - The bar (`NavigationMenuList`) is now the one raised surface: `--container-bg` on `--elevation-1`. Triggers are quiet text on it: transparent, muted, `--size-md` tall, with a soft `--interactive-bg-hover` tint on hover and while open. They no longer sit on their own `--container-bg` fill, and focus shows the `--interactive-border-focus` outline instead of a fill.
+  - `[data-active]` (the `active` link) is full ink at medium weight, no fill; it used to fill with `--interactive-bg-current`.
+  - New `NavigationMenuBarLink`: a plain link in the bar that matches a trigger exactly, minus the chevron. New `NavigationMenuPanelLink`: a row link inside a panel. `navigationMenuTriggerStyle()` still returns the trigger's classes for router links. `NavigationMenuLink` stays the unstyled Radix link.
+
+  **NavigationDrawer**
+
+  - Collapsed to the icon rail, a group's `label` becomes a thin `--container-border-alt` separator between sections (none above the first group); the heading stays, visually hidden, for screen readers. It used to fade to transparent and leave a gap.
+  - `NavigationDrawerToggle` uses the sidebar panel icons (`PanelLeftClose` / `PanelLeftOpen`) instead of chevrons.
+  - New `collapsedMark` prop on `NavigationDrawerHeader`: shown in place of the children while collapsed, centred over the item icons. Pass your logomark. Without it the collapsed header stays empty, as before.
+
+  **Pagination**
+
+  - Every item shows a pointer cursor (Previous and Next showed the text cursor).
+  - `PaginationLink` (and Previous / Next) render a `<button type="button">` when there is no `href`, so page state held in React stays focusable and keyboard-operable. With an `href` they are links, as before.
+  - New `disabled` prop: renders a disabled `<button>` with `--interactive-fg-disabled` text, no hover and a not-allowed cursor.
+
+  **Stepper**
+
+  - Monochrome: completed is a solid ink disc (`--interactive-bg-inverse`) with an inverse check, current an ink ring with a semibold number, upcoming a hairline ring with a muted number; completed connectors are ink. The brand accent (`--interactive-bg-active`, `--action-primary-bg-hover`) is no longer used.
+
+  **Tabs**
+
+  - Compact: triggers are `--size-md` tall (as SegmentedControl's segment and a `sm` Button) with `--spacing-md` inline padding, down from `--spacing-sm` block and `--spacing-lg` inline padding; the list's inset is 3px, as SegmentedControl's track. On a coarse pointer triggers grow to `--size-lg`. Triggers show a pointer cursor. The sliding indicator is measured from the trigger, so it still lines up.
+
+- 3d1fd76: **Breaking (visual): NavigationMenu's bar is flat.** `NavigationMenuList` no longer draws a background, an `--elevation-1` shadow or its own padding and radius. The bar sits straight on whatever holds it (a Header, the page ground); if it should read as raised, raise that container. Triggers and bar links are unchanged subtle text links, and the dropdown viewport keeps its floating surface (`--container-bg`, `--container-border`, `--elevation-4`).
+- 3d1fd76: **Breaking: every token is now in a schema family.** The tokens that sat outside the schema (`--control-*`, `--nav-*`, `--item-*`, `--shell-*`, `--tooltip-*`, `--overlay-*`, `--focus-*`, `--accent-*`, `--density-*`) are renamed into the families every other token uses: `--backgrounds-*`, `--container-*`, `--interactive-*`, `--action-*`, `--destructive-*`, `--spacing-*` and `--elevation-*`. Nothing is kept under the old names. It is a rename, not a restyle: every component computes the same colours, borders and shadows in light, dim and dark as before.
+
+  `styles.css` still declares the tokens that are built from other tokens (the raised and recessed control fills, the accent tints of the secondary and tertiary buttons, the focus colour), but they are ordinary schema tokens now, not a separate "look" layer. `pnpm lint` runs a new token lint (`scripts/lint-tokens.mjs`) that fails on any custom property outside the schema, on reads of tokens nothing defines, and on the old names below.
+
+  | Old                                  | New                                                              |
+  | ------------------------------------ | ---------------------------------------------------------------- |
+  | `--shell-ground`                     | `--backgrounds-page`                                             |
+  | `--overlay-bg`                       | `--backgrounds-overlay`                                          |
+  | `--tooltip-bg`                       | `--container-bg-inverse`                                         |
+  | `--tooltip-fg`                       | `--container-fg-inverse`                                         |
+  | `--nav-active-bg`                    | `--interactive-bg-current`                                       |
+  | `--nav-active-shadow`                | removed (it was `none`)                                          |
+  | `--item-selected-bg`                 | `--interactive-bg-selected`                                      |
+  | `--item-selected-fg`                 | `--interactive-fg-selected`                                      |
+  | `--control-bg`                       | `--interactive-bg-raised`                                        |
+  | `--control-bg-hover`                 | `--interactive-bg-raised-hover`                                  |
+  | `--control-thumb-bg`                 | `--interactive-bg-thumb`                                         |
+  | `--control-well-bg`                  | `--interactive-bg-well`                                          |
+  | `--control-well-fg`                  | `--interactive-fg-well`                                          |
+  | `--control-field-bg`                 | `--interactive-bg-field`                                         |
+  | `--control-field-border`             | `--interactive-border-field`                                     |
+  | `--focus-ring`                       | `--interactive-border-focus`                                     |
+  | `--control-focus-border`             | `--interactive-border-focus` (it was an alias of `--focus-ring`) |
+  | `--focus-ring-mix`                   | `--interactive-border-focus-mix`                                 |
+  | `--accent-secondary`                 | `--interactive-accent`                                           |
+  | `--control-primary-border`           | `--action-primary-border`                                        |
+  | `--control-destructive-border`       | `--destructive-solid-border`                                     |
+  | `--control-accent-fg`                | `--action-secondary-fg`                                          |
+  | `--control-accent-border`            | `--action-secondary-border`                                      |
+  | `--control-accent-bg-hover`          | `--action-secondary-bg-hover`                                    |
+  | `--control-accent-bg-active`         | `--action-secondary-bg-active`                                   |
+  | `--control-accent-tint`              | `--action-tertiary-bg`                                           |
+  | `--control-accent-tint-hover`        | `--action-tertiary-bg-hover`                                     |
+  | `--control-accent-tint-active`       | `--action-tertiary-bg-active`                                    |
+  | `--control-accent-tint-border`       | `--action-tertiary-border`                                       |
+  | `--control-accent-tint-border-hover` | `--action-tertiary-border-hover`                                 |
+  | `--control-shadow`                   | `--elevation-control`                                            |
+  | `--control-sheen`                    | `--elevation-control-sheen`                                      |
+  | `--control-solid-shadow`             | `--elevation-control-solid`                                      |
+  | `--control-solid-sheen`              | `--elevation-control-solid-sheen`                                |
+  | `--control-thumb-shadow`             | `--elevation-thumb`                                              |
+  | `--control-well-shadow`              | `--elevation-well`                                               |
+  | `--control-field-shadow`             | `--elevation-field`                                              |
+  | `--control-focus-ring`               | `--elevation-focus`                                              |
+  | `--density-step`                     | `--spacing-density-step`                                         |
+
+  Most old names were aliases of an `--elevation-*` token, which you can now read directly.
+
+  **Six of the new names already existed with a different value.** If you read or set one of these, check it:
+
+  | Token                                                                                                               | Was                                                                              | Is now                                                                                                                                                                                                                |
+  | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `--interactive-bg-selected`, `--interactive-fg-selected`                                                            | the accent fill and its text (switches, checks, radios, the chosen calendar day) | the quiet selected row (was `--item-selected-*`). For the accent, read `--interactive-bg-active` / `--interactive-fg-active`, which have the same value the old names had                                             |
+  | `--container-bg-inverse`                                                                                            | `--foregrounds-secondary` (only the Stepper's completed-step hover read it)      | the tooltip's inverse fill, `--foregrounds-primary` (was `--tooltip-bg`). The Stepper hover now reads the new `--interactive-bg-inverse-hover` (`--foregrounds-secondary`)                                            |
+  | `--action-secondary-fg`, `--action-secondary-border`, `--action-secondary-bg-hover`, `--action-secondary-bg-active` | neutral greys, read only by the `dashed` Button in 0.8.0                         | the accent-tinted Secondary button (were `--control-accent-*`). The `dashed` Button is removed in this release (see `foundations-buttons-focus-tooltips.md`)                                                          |
+  | `--action-tertiary-bg`, `--action-tertiary-bg-hover`, `--action-tertiary-bg-active`, `--action-tertiary-border`     | neutral greys no component read                                                  | the Tertiary button's accent tint (were `--control-accent-tint*`). `--action-tertiary-fg` is re-valued as well (now the Tertiary label) and the Ghost button reads `--action-ghost-*`: see `action-variant-tokens.md` |
+
+  `--container-fg-inverse` keeps its value but is now declared per mode in `modes.css`, next to `--container-bg-inverse`.
+
+  New token: `--interactive-bg-inverse-hover` (above).
+
+  To migrate, replace each old name with its new one, matching whole names (so `--control-bg` does not match inside `--control-bg-hover`), then check any use of the six re-valued names. The `eluan` CLI no longer flags `--backgrounds-page` and `--backgrounds-overlay` as mode-layer tokens.
+
+- 3d1fd76: **New: `TooltipGroup` and `TooltipGroupItem`**, exported next to `Tooltip` from `@eluan/core`.
+
+  Wrap a row (or rail) of icon buttons in `TooltipGroup` and each trigger in `TooltipGroupItem label="…"`: they share one tooltip that travels and resizes between triggers instead of closing and reopening, while the label cross-fades. The first tip waits 400ms and pops like a Tooltip (keyboard focus opens at once); leaving the group or pressing Escape closes it with the normal exit. It needs no `TooltipProvider`, is inverse like every tooltip (`--container-bg-inverse`, `--container-fg-inverse`), and its travel is timed by the shared motion tokens (`--motion-bubble-lead-duration`, `--motion-bubble-trail-duration`, `--ease-out`, `--ease-bubble`), so reduced motion makes it jump and `data-motion="none"` stills it. Props: `side`, `sideOffset`, `delayDuration`, `skipDelayDuration`, `closeDelay`, `container`.
+
+  The prototype (`tooltip-group.prototype.tsx`, Storybook "Prototypes/TooltipGroup") is gone; its stories are now under Components/Tooltip.
+
+### Patch Changes
+
+- 3d1fd76: Keyboard focus rings that never showed, and a flat country select in PhoneInput.
+
+  - **Focus rings now show.** StyleX emits `:focus` after `:focus-visible` at the same specificity, so a `":focus": { outlineStyle: "none" }` reset hid the ring on keyboard focus. Removed from Badge (root and remove button), Banner dismiss, Footer social links, Header nav links, Media controls, NavigationDrawer items, NavigationMenu triggers and links, RadioGroup items, Select trigger, Sheet close and Stepper steps. TreeView keeps its ring and moves its outline reset into `:focus-visible`. A test guards against the reset coming back.
+  - **Rings added where there were none** (the browser's default ring, or nothing): AccordionTrigger, BreadcrumbLink, clickable Card, CodeBlock language and copy buttons, FileInput's Choose button, dropzone and remove buttons, the password reveal button in Input, Menubar triggers, toast action, cancel and close buttons, and RichText, which now rings the whole field (border and `--elevation-focus` halo) while the editor has focus. All use `--interactive-border-focus` (1px outline, 1px offset) or the field halo.
+  - **Calendar's month and year selects** keep the trigger's focus outline; `calendarCaption` no longer removes it.
+  - **FileInput's hidden native input** is out of the Tab order; the Choose button or dropzone is the Tab stop.
+  - **PhoneInput's country select is flat.** SelectTrigger `variant="countryCode"` is no longer a raised control: it takes the field's fill, border and inner shade, squared at the end, so the dial code and the number read as one field with a hairline between them. Focus rings it as a field. The default Select trigger is unchanged.
+
+- 3d1fd76: Motion: Carousel's Previous and Next buttons (and arrow keys) jump to the slide instead of scrolling when reduced motion or `data-motion="none"` is on (Embla animates in JS, which the motion tokens can't reach, so it now reads `--motion-slide-duration`). A new guard test fails when a component file writes a raw duration, a curve, its own keyframes or its own transition timing, or when a stylesheet other than `motion.css` declares a transition or animation.
+- 3d1fd76: **Breaking: `--surface-bg`, `--surface-border` and `--surface-shadow` are removed.** They were leftover aliases from the old multi-look system and only pointed at `--container-bg`, `--container-border` and `none`. Card and Fieldset now read `--container-bg` and `--container-border` directly (a flat card's shadow is `none`), and `--interactive-bg-current` points at `--container-border`. If you overrode one of the three, override `--container-bg` or `--container-border` instead (note those also colour other surfaces); if you read one, read the container token. The corner radius that used to sit beside them has moved into the curves scale as `--curves-container` (see the curves rename changeset).
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+- Updated dependencies [3d1fd76]
+  - @eluan/tokens@0.8.0
+
 ## 0.8.0
 
 ### Minor Changes
