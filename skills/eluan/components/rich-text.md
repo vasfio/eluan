@@ -46,7 +46,7 @@ No size prop. `minHeight` sets the editing area's minimum height (default `"150p
 | --- | --- | --- |
 | Default | Bordered container, toolbar above the editing area | |
 | Focus (toolbar) | Toggle's focus outline on the focused button | Never remove or restyle the focus ring. |
-| Focus (editing area) | No visible change | The content area removes its outline and the container has no focus style, so keyboard users can't see when the editor has focus. Don't patch it with your own CSS. <!-- REVIEW: source accessibility issue, not in the fix plan; rich-text.tsx sets `outline: none` on the content and ProseMirror with no replacement. --> |
+| Focus (editing area) | The whole field rings as Input does: border in `--interactive-border-focus` and the `--elevation-focus` halo, while the editor has focus | Never remove or restyle the focus ring. |
 | Pressed (toolbar) | Toggle's pressed style | When the selection already has that mark or block. |
 | Empty | Placeholder text | |
 | Disabled | `--interactive-bg-disabled` surface, `--interactive-fg-disabled` text; editor read-only, every toolbar button disabled | |
@@ -110,7 +110,7 @@ There's no error state. Show a FormMessage below the editor.
 - Roles: the editing area is a contenteditable `textbox` (role added by TipTap). Toolbar buttons are Toggles: `button` with `aria-pressed`.
 - Labels: toolbar buttons are named "Bold", "Italic", "Strikethrough", "Code", "Heading 1" to "Heading 3", "Bullet List", "Ordered List", "Quote", "Horizontal Rule", "Undo" and "Redo". The editing area has no accessible name and RichText can't give it one (see Rules).
 - Keyboard: Tab moves through each toolbar button, then into the editor; the toolbar has no `toolbar` role or arrow-key navigation. Enter or Space runs a button, and focus moves into the editor. In the editor: ⌘/Ctrl+B bold, ⌘/Ctrl+I italic, ⌘/Ctrl+Shift+S strikethrough, ⌘/Ctrl+E inline code, ⌘/Ctrl+Shift+B quote, ⌘/Ctrl+Z undo, ⌘/Ctrl+Shift+Z or ⌘/Ctrl+Y redo. Inside a list, Tab and Shift+Tab indent and outdent instead of leaving the editor. <!-- REVIEW: editor shortcuts and list Tab handling are TipTap StarterKit defaults, not Eluan source. -->
-- Focus: every toolbar command returns focus to the editor. The editing area shows no focus indicator (see States).
+- Focus: every toolbar command returns focus to the editor. The field rings while the editor has focus (see States).
 - Contrast: handled by the theme. Don't override colours.
 
 ## 11. Behaviour

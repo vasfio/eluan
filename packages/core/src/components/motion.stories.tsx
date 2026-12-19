@@ -75,7 +75,7 @@ const staggerIn = stylex.keyframes({
 
 const styles = stylex.create({
   page: {
-    backgroundColor: "var(--shell-ground)",
+    backgroundColor: "var(--backgrounds-page)",
     color: "var(--container-fg)",
     display: "flex",
     flexDirection: "column",
@@ -85,9 +85,9 @@ const styles = stylex.create({
   },
   bar: {
     alignItems: "center",
-    backgroundColor: "var(--surface-bg)",
-    borderColor: "var(--surface-border)",
-    borderRadius: "var(--surface-radius)",
+    backgroundColor: "var(--container-bg)",
+    borderColor: "var(--container-border)",
+    borderRadius: "var(--curves-container)",
     borderStyle: "solid",
     borderWidth: 1,
     display: "flex",
@@ -110,9 +110,9 @@ const styles = stylex.create({
     gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 22rem), 1fr))",
   },
   card: {
-    backgroundColor: "var(--surface-bg)",
-    borderColor: "var(--surface-border)",
-    borderRadius: "var(--surface-radius)",
+    backgroundColor: "var(--container-bg)",
+    borderColor: "var(--container-border)",
+    borderRadius: "var(--curves-container)",
     borderStyle: "solid",
     borderWidth: 1,
     display: "flex",
@@ -174,9 +174,9 @@ const styles = stylex.create({
   },
   track: {
     alignSelf: "center",
-    backgroundColor: "var(--control-well-bg)",
-    borderRadius: "var(--control-radius)",
-    boxShadow: "var(--control-well-shadow)",
+    backgroundColor: "var(--interactive-bg-well)",
+    borderRadius: "var(--curves-control)",
+    boxShadow: "var(--elevation-well)",
     height: "var(--size-xxs)",
     position: "relative",
   },
@@ -210,7 +210,7 @@ const styles = stylex.create({
     width: "100%",
   },
   cell: {
-    borderBottomColor: "var(--surface-border)",
+    borderBottomColor: "var(--container-border)",
     borderBottomStyle: "solid",
     borderBottomWidth: 1,
     paddingBlock: "var(--spacing-sm)",
@@ -316,7 +316,7 @@ function Race({ title, children }: { title: string; children: (go: boolean) => R
         <Typography variant="subheading" as="h3" size="base">
           {title}
         </Typography>
-        <Button size="sm" variant="secondary" onClick={() => setGo((value) => !value)}>
+        <Button size="sm" variant="tertiary" onClick={() => setGo((value) => !value)}>
           {go ? "Back" : "Play"}
         </Button>
       </div>
@@ -507,7 +507,7 @@ function MotionPage() {
                 spec="scale --motion-press-scale · xs down, sm up · --ease-out"
               >
                 <Button>Save changes</Button>
-                <Button variant="secondary">Cancel</Button>
+                <Button variant="tertiary">Cancel</Button>
                 <Button variant="ghost">Skip</Button>
               </Demo>
 
@@ -535,7 +535,7 @@ function MotionPage() {
               >
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="secondary">Options</Button>
+                    <Button variant="tertiary">Options</Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
                     <DropdownMenuItem>Rename</DropdownMenuItem>
@@ -547,7 +547,7 @@ function MotionPage() {
                 </DropdownMenu>
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button variant="secondary">Details</Button>
+                    <Button variant="tertiary">Details</Button>
                   </PopoverTrigger>
                   <PopoverContent>
                     <Typography variant="body" size="sm">
@@ -570,7 +570,7 @@ function MotionPage() {
                 ].map(([letter, label]) => (
                   <Tooltip key={label}>
                     <TooltipTrigger asChild>
-                      <Button size="icon" variant="secondary" aria-label={label}>
+                      <Button size="icon" variant="tertiary" aria-label={label}>
                         {letter}
                       </Button>
                     </TooltipTrigger>
@@ -586,7 +586,7 @@ function MotionPage() {
               >
                 <Dialog>
                   <DialogTrigger asChild>
-                    <Button variant="secondary">Delete project…</Button>
+                    <Button variant="tertiary">Delete project…</Button>
                   </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
@@ -607,7 +607,7 @@ function MotionPage() {
               >
                 <Sheet>
                   <SheetTrigger asChild>
-                    <Button variant="secondary">Edit details</Button>
+                    <Button variant="tertiary">Edit details</Button>
                   </SheetTrigger>
                   <SheetContent>
                     <SheetHeader>
@@ -659,7 +659,7 @@ function MotionPage() {
                     </li>
                   ))}
                 </ul>
-                <Button size="sm" variant="secondary" onClick={() => setReplay((count) => count + 1)}>
+                <Button size="sm" variant="tertiary" onClick={() => setReplay((count) => count + 1)}>
                   Replay
                 </Button>
               </Demo>

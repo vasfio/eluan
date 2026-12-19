@@ -41,7 +41,7 @@
 }
 
 [data-sonner-toaster].eluan-toaster .eluan-toast-action {
-  border-radius: var(--control-radius) !important;
+  border-radius: var(--curves-control) !important;
   background-color: var(--action-primary-bg) !important;
   color: var(--action-primary-fg) !important;
   font-family: var(--font-body) !important;
@@ -49,10 +49,19 @@
 }
 
 [data-sonner-toaster].eluan-toaster .eluan-toast-cancel {
-  border-radius: var(--control-radius) !important;
+  border-radius: var(--curves-control) !important;
   background-color: var(--action-neutral-bg) !important;
   color: var(--action-neutral-fg) !important;
   font-family: var(--font-body) !important;
+}
+
+/* Keyboard focus on a toast's buttons takes the standard ring in place of
+ * sonner's own dark box-shadow. */
+[data-sonner-toaster].eluan-toaster [data-sonner-toast] [data-button]:focus-visible,
+[data-sonner-toaster].eluan-toaster [data-sonner-toast] [data-close-button]:focus-visible {
+  box-shadow: none !important;
+  outline: 1px solid var(--interactive-border-focus) !important;
+  outline-offset: 1px !important;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {

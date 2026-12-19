@@ -28,7 +28,7 @@ HoverCard shows a floating preview when the pointer rests on its trigger, or whe
 
 1. **HoverCard**: the root. Holds open state and the open and close delays.
 2. **HoverCardTrigger**: the element that opens the card. Renders an `<a>` by default; give it an `href`, or use `asChild` around your own link.
-3. **HoverCardContent**: the floating panel. Renders in a portal with `--container-bg`, a `--container-border` border, `--curves-md` corners, `--spacing-md` padding and `--container-fg` text, 16rem wide.
+3. **HoverCardContent**: the floating panel. Renders in a portal with `--container-bg`, a `--container-border` border, `--curves-md` corners, `--spacing-md` padding and `--container-fg` text, 16rem wide. Text inside defaults to `--font-size-sm` with that step's line height and normal tracking, as in PopoverContent.
 4. **Your content**: read-only preview content inside HoverCardContent.
 
 ## 4. Variants
@@ -87,7 +87,7 @@ No size prop. The panel is a fixed 16rem wide and as tall as its content. <!-- R
 <HoverCardContent>
   <Typography variant="label" as="p">Maya Chen</Typography>
   <Button>Follow</Button>
-  <Button variant="outline">Message</Button>
+  <Button variant="secondary">Message</Button>
 </HoverCardContent>
 ```
 

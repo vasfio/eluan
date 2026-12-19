@@ -73,10 +73,11 @@ result.createThemeTokens  // light-mode token map only, the same object as creat
 A generated theme is small on purpose. It states:
 
 - **The grey ramp**, `--color-neutral-0` to `--color-neutral-950`, once. Eluan's modes build every surface, text colour and border from that ramp, so paper, cards, hairlines, ink and the dark ground all follow it in light, dim and dark without the theme naming them.
-- **The accent**: `--action-primary-*`. Step 500 of the primary ramp is the colour you picked, and the primary button uses it unchanged in every mode, with 600 for hover. Switches, checks, sliders and the focus ring take it from there.
+- **The accent**: `--action-primary-*`. Step 500 of the primary ramp is the colour you picked, and the primary button uses it unchanged in every mode, with 600 for hover. Switches, checks and sliders take it from there, and the Secondary and Tertiary buttons tint from it.
+- **The focus colour's input**: `--interactive-accent`, per mode. The base theme derives keyboard focus (`--interactive-border-focus`) from it. See [Focus](#focus).
 - **Status and chart colours**: `--destructive-*`, `--positive-*`, `--cautionary-*`, `--informative-*`, `--important-*`, `--dataviz-*`, per mode.
 
-Every grey token (`--container-*`, `--interactive-*`, Outline, Ghost and Secondary buttons) is left to the base theme. The generator still models them: `result.semanticMap` holds every token with `inherit: true` on the ones the theme leaves alone, and the contrast pass checks them against your ramp. If a correction has to move one, the theme states it in all three modes and the report lists it. `compileResolvedTokens(result.semanticMap, primitives, mode)` returns every token's value for a mode, stated or not, for swatches and audits. Pass that mode's primitives: `result.primitives`, `result.primitivesDim` or `result.primitivesDark`.
+Every token the base theme derives is left to it: the greys (`--container-*`, `--interactive-*`, the Ghost button's `--action-ghost-*`), the accent-tinted Secondary and Tertiary buttons (`--action-secondary-*`, `--action-tertiary-*`, the accent mixed with the greys), and the focus colour. The generator still models them: `result.semanticMap` holds every token with `inherit: true` on the ones the theme leaves alone, and the contrast pass checks them against your ramp. If a correction has to move one, the theme states it in all three modes and the report lists it. `compileResolvedTokens(result.semanticMap, primitives, mode)` returns every token's value for a mode, stated or not, for swatches and audits. Pass that mode's primitives: `result.primitives`, `result.primitivesDim` or `result.primitivesDark`.
 
 `customTheme` and `createThemeOptions` cover light, dim and dark mode and layer on top of the built-in `eluan` theme, so its fonts and everything else stay in place. `css.theme` is the same theme as a stylesheet scoped to `[data-theme="ocean"]`, for pages that don't use `EluanProvider`. Load it after `@eluan/tokens`, and put `data-mode` on the same element as `data-theme`: its selectors need both. Apply it at the root (`<html>`): on a nested element only the greys built straight from the ramp (`--backgrounds-*`, `--foregrounds-*`, `--borders-*`) follow it, while `--container-*`, `--interactive-*` and the other grey tokens keep the root theme's values, because `@eluan/tokens` derives them on `:root` and `[data-theme="eluan"]` only. To theme one region, register `customTheme` in `customThemes` on a scoped `EluanProvider` (with `target`) instead.
 
@@ -109,11 +110,25 @@ The first accent is used as picked: its ramp is built around it so step 500 is e
 
 Text on the accent is white wherever white reaches 3:1, which is the look: white on a saturated mid-tone such as `#FF5100` is about 3.3:1, under the 4.5:1 text floor. When that happens the report says so under "Primary action text". An accent too light for white (a yellow, say) gets the theme's ink instead, at the full floor. Text is checked on the fill and its hover together, so the label is the same colour in every state. To hold the primary button to 4.5:1 as well, pick a darker accent or set `--action-primary-fg` yourself.
 
+### Focus
+
+`--interactive-accent` is the theme's second accent: the second colour in `accents` or, when you give only one, a colour derived from it: its complement on the OKLCH wheel (moved out of the error red's way), at lightness 0.6 and a moderate chroma; a grey accent gets a quiet blue. It is the ramp `secondary`, so `result.primitives.secondary` is always there.
+
+The base theme draws keyboard focus from it: the accent as set in light, 15% toward black in dim and 40% toward white in dark. The generator models that ring (`semanticMap['interactive-border-focus']`, `follows: 'interactive-accent'`) and picks the step of the second accent's ramp, 500 first, whose ring clears 3:1 (WCAG 1.4.11) on the card, the ground and a raised control in all three modes. The report's "Focus" section gives the step and the ratios. The ring itself is never stated: the base theme builds it.
+
+### Button labels
+
+The contrast pass checks every Button label on the fills it sits on, modelled the way `@eluan/tokens` derives them (a weighted OKLAB blend such as `primary.500*55+neutral.800*45` is a `color-mix()`): the default button's label on its fill, hover and pressed fill; the Secondary label (the accent mixed 45% toward the ink) on the card, the ground, its rest fill and its hover and pressed tints; the Tertiary label on its tint at rest, hover and pressed (in light and dim both are built on the raised fill; in dark they take the surface they sit on, so the tints are modelled over the lightest surface a component uses, `--container-bg-alt`, and labels that hold there hold on every darker one); the Ghost ink on the card, the ground and its hover fill; and white on the destructive red. An accent label that falls short (a light or a dark, greyish accent can) is moved toward the ink, 5 points at a time, and the theme then states it in every mode.
+
+### Status colours
+
+Error, warning, success and info each have a fixed OKLCH hue (27, 75, 147 and 255 degrees; `DEFAULT_SYSTEM_HUES`) that the accent doesn't set. A status hue within 24 degrees of the accent steps away from it by up to 16, and error and warning are held at least 44 degrees apart. Their chroma is 90% of the accent's but never under 0.14, so a dark, greyish accent such as `#2f3a40` still gets four distinct status colours. `systemHues` overrides a hue outright.
+
 ### Contrast correction
 
-When a foreground falls short of the minimum against its background, the generator moves it the fewest steps along its own ramp that pass: darker in light mode, lighter in dark mode, and in dim whichever way suits the ground. Only when no step on the ramp passes does it fall back to the theme's ink or paper, then black or white. Text that sits on more than one surface is checked against each, and the hardest decides: body text must clear the minimum on the card, the paper ground and a raised fill; muted text on the card and the ground. Every correction is listed in `result.report`.
+When a foreground falls short of the minimum against its background, the generator moves it the fewest steps along its own ramp that pass (a blend moves toward its last term, the ink, instead): darker in light mode, lighter in dark mode, and in dim whichever way suits the ground. Only when no step on the ramp passes does it fall back to the theme's ink or paper, then black or white. Text that sits on more than one surface is checked against each, and the hardest decides: body text must clear the minimum on the card, the paper ground and a raised fill; muted text on the card and the ground. Every correction is listed in `result.report`.
 
-At the default 4.5:1 the grey tokens need no correction for any tint, so a generated theme and the built-in one share the same grey logic. A stricter floor (`minContrast: 7`) moves muted text and the theme then states it.
+At the default 4.5:1 the tokens built from the greys alone need no correction for any tint, so a generated theme and the built-in one share the same grey logic. A stricter floor (`minContrast: 7`) moves muted text and the theme then states it.
 
 ### Brighter dark mode
 

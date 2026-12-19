@@ -178,7 +178,7 @@ export const FilterPanel: Story = {
                 </div>
               ))}
               <div style={{ paddingTop: "var(--spacing-xs)" }}>
-                <Button variant="outline" size="sm" fullWidth>
+                <Button variant="secondary" size="sm" fullWidth>
                   Apply Filters
                 </Button>
               </div>

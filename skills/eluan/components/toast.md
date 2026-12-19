@@ -65,7 +65,7 @@ Toast has no size prop. The global stylesheet sets the text to `--font-size-sm`,
 | --- | --- | --- |
 | Default | Card in the corner set by `position` | Closes after 4 seconds (Sonner's default `duration`). The description is muted twice (a grey colour plus 80% opacity) and stays grey on tone surfaces; keep the essential words in the title and don't recolour it. <!-- REVIEW: W7 in the fix plan; globals.css sets both the description colour and opacity 0.8. --> |
 | Hover | The stack expands and the timer pauses | Also pauses while the user interacts with a toast or the tab is hidden. |
-| Focus | Sonner's own focus shadow on the toast and its buttons | Never remove or restyle the focus ring. |
+| Focus | Action and cancel buttons (and a close button): 1px outline in `--interactive-border-focus`, 1px offset, in place of Sonner's shadow. The toast itself keeps Sonner's focus shadow | Never remove or restyle the focus ring. |
 | Loading | Sonner's spinner in the icon slot | `toast.loading()` or the loading step of `toast.promise()`. |
 | Error | `--destructive-*` surface | `toast.error()`, or the error step of `toast.promise()`. |
 
@@ -139,7 +139,7 @@ toast("Project archived", {
 - Keyboard: Alt+T moves focus into the toasts and expands the stack; Tab reaches each toast and its action and cancel buttons; Escape collapses the stack.
 - Focus: a new toast never takes focus. When focus leaves the toaster, Sonner returns it to the element that had it before.
 - Timing: the timer pauses on hover, while the stack is expanded and while the tab is hidden. Keep toasts short enough to read in the default 4 seconds; anything longer belongs in a Banner.
-- Contrast: handled by the theme. Don't override colours. Toast focus indicators come from Sonner's stylesheet, not Eluan tokens.
+- Contrast: handled by the theme. Don't override colours. Toast buttons ring in `--interactive-border-focus`; the toast's own focus shadow comes from Sonner's stylesheet.
 
 ## 11. Behaviour
 

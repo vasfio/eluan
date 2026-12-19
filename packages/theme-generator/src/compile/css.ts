@@ -14,14 +14,19 @@ const MODES: Mode[] = ['light', 'dim', 'dark'];
 
 /**
  * The tokens a generated theme states. The base theme derives every grey
- * token from the ramp, so those are left to it, except one a contrast
- * correction has moved: that one is stated, and in every mode, because the
- * theme's light block applies in all three.
+ * token from the ramp (and the accent-tinted button colours from the ramp and
+ * the accent), so those are left to it, except one a contrast correction has
+ * moved: that one is stated, and in every mode, because the theme's light
+ * block applies in all three. A token that follows another (the focus colour)
+ * is never stated: the base theme builds it from the one it follows.
  */
 export function emittedTokens(map: SemanticMap): string[] {
   const base = buildSemanticMap();
   return Object.keys(map).filter((token) => {
     const entry = map[token];
+    // Derived by the base theme from a token the theme does state (the focus
+    // colour from --interactive-accent): never stated itself.
+    if (entry.follows) return false;
     if (!entry.inherit) return true;
     const original = base[token];
     return !original || MODES.some((mode) => modeRef(entry, mode) !== modeRef(original, mode));

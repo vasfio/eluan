@@ -123,7 +123,7 @@ function EluanStorybookFrame({ Story, context, padded }: EluanStorybookFrameProp
     applyThemeAttributes(document.documentElement, globals)
     applyThemeAttributes(document.body, globals)
     document.documentElement.style.colorScheme = globals.mode === "dark" ? "dark" : "light"
-    document.body.style.backgroundColor = "var(--shell-ground)"
+    document.body.style.backgroundColor = "var(--backgrounds-page)"
     document.body.style.color = "var(--container-fg)"
   }, [globals.curves, globals.mode, globals.spacing])
 
@@ -142,7 +142,7 @@ function EluanStorybookFrame({ Story, context, padded }: EluanStorybookFrameProp
       <div
         data-eluan-storybook-root=""
         style={{
-          backgroundColor: "var(--shell-ground)",
+          backgroundColor: "var(--backgrounds-page)",
           color: "var(--container-fg)",
           fontFamily: "var(--font-body)",
           minHeight: "100vh",

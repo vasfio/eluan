@@ -27,6 +27,9 @@ import * as stylex from "@stylexjs/stylex"
 //   motion.bubbleMark  a tick or dot springing in inside its control
 //   motion.bubble (+ motion.bubblePress on the pressed control)   a thumb
 //                      landing on a spring, stretching while pressed (Switch)
+//   motionTravel.*     a free-floating bubble placed by its four edges moving
+//                      to a new anchor: the pill's lead/trail split on either
+//                      axis (TooltipGroup)
 //   motion.pop         floating surface from its trigger (+ motionOrigin.*)
 //   motion.tip         tooltip: pop, smaller and quicker (+ motionOrigin.tooltip)
 //   motion.riseContent / motion.riseScrim     dialog and its scrim
@@ -91,10 +94,10 @@ import * as stylex from "@stylexjs/stylex"
 // from a plain .ts module):
 //
 //   backgroundColor: {
-//     default: "var(--control-bg)",
+//     default: "var(--interactive-bg-raised)",
 //     ":hover": {
 //       default: null,
-//       "@media (hover: hover) and (pointer: fine)": "var(--control-bg-hover)",
+//       "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-raised-hover)",
 //     },
 //   },
 //
@@ -105,8 +108,8 @@ import * as stylex from "@stylexjs/stylex"
 // working on touch):
 //
 //   ":active": {
-//     default: "var(--control-bg-active)",
-//     "@media (hover: hover) and (pointer: fine)": "var(--control-bg-active)",
+//     default: "var(--action-secondary-bg-active)",
+//     "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-active)",
 //   },
 //
 // The legacy namespace form (`":hover": { backgroundColor: … }`) can't carry
@@ -591,6 +594,60 @@ export const motion = stylex.create({
     animationIterationCount: "infinite",
     animationName: caretBlink,
     animationTimingFunction: "linear",
+  },
+})
+
+// --------------------------------------------
+// Free-floating bubble travel (TooltipGroup)
+// --------------------------------------------
+// bubbleForward / bubbleBack place a pill by left / right / top / height in a
+// track. A free-floating bubble (TooltipGroup's shared tooltip) also travels
+// vertically, so it is placed by all four edges, and the recipe picks which
+// edge leads on either axis. Same tokens, same split as the pill: the leading
+// edge on --motion-bubble-lead-duration + --ease-out, the trailing edge on
+// --motion-bubble-trail-duration + --ease-bubble, the cross-axis edges with
+// the leading edge. Order everywhere: left, right, top, bottom. All instant
+// under reduced motion (the edge durations go to 0, so the bubble jumps).
+const EDGES = "left, right, top, bottom"
+const EDGE_LEAD = "var(--motion-bubble-lead-duration)"
+const EDGE_TRAIL = "var(--motion-bubble-trail-duration)"
+const EDGE_LEAD_CURVE = "var(--ease-out)"
+const EDGE_TRAIL_CURVE = "var(--ease-bubble)"
+
+/**
+ * How a free-floating bubble placed by its four edges travels to a new
+ * anchor (TooltipGroup). `still` times no edge (first placement, a reopen, a
+ * resize); `right`, `left`, `down` and `up` lead with the edge in the
+ * direction of travel. One per element, and nothing else that sets a
+ * transition beside it (rule 1).
+ */
+export const motionTravel = stylex.create({
+  still: {
+    transitionProperty: "none",
+  },
+  // Moving right: `right` leads, `left` trails.
+  right: {
+    transitionDuration: `${EDGE_TRAIL}, ${EDGE_LEAD}, ${EDGE_LEAD}, ${EDGE_LEAD}`,
+    transitionProperty: EDGES,
+    transitionTimingFunction: `${EDGE_TRAIL_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}`,
+  },
+  // Moving left: `left` leads, `right` trails.
+  left: {
+    transitionDuration: `${EDGE_LEAD}, ${EDGE_TRAIL}, ${EDGE_LEAD}, ${EDGE_LEAD}`,
+    transitionProperty: EDGES,
+    transitionTimingFunction: `${EDGE_LEAD_CURVE}, ${EDGE_TRAIL_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}`,
+  },
+  // Moving down: `bottom` leads, `top` trails.
+  down: {
+    transitionDuration: `${EDGE_LEAD}, ${EDGE_LEAD}, ${EDGE_TRAIL}, ${EDGE_LEAD}`,
+    transitionProperty: EDGES,
+    transitionTimingFunction: `${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_TRAIL_CURVE}, ${EDGE_LEAD_CURVE}`,
+  },
+  // Moving up: `top` leads, `bottom` trails.
+  up: {
+    transitionDuration: `${EDGE_LEAD}, ${EDGE_LEAD}, ${EDGE_LEAD}, ${EDGE_TRAIL}`,
+    transitionProperty: EDGES,
+    transitionTimingFunction: `${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_LEAD_CURVE}, ${EDGE_TRAIL_CURVE}`,
   },
 })
 

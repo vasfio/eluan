@@ -69,7 +69,7 @@ Box has no size prop. `pad` pads every side; `padX` (inline: left and right in L
   <Box grow>
     <Input type="search" aria-label="Search projects" />
   </Box>
-  <Button variant="outline">Filters</Button>
+  <Button variant="secondary">Filters</Button>
 </Row>
 ```
 
@@ -80,7 +80,7 @@ Box has no size prop. `pad` pads every side; `padX` (inline: left and right in L
   <div style={{ flex: 1 }}>
     <Input type="search" aria-label="Search projects" />
   </div>
-  <Button variant="outline">Filters</Button>
+  <Button variant="secondary">Filters</Button>
 </div>
 ```
 

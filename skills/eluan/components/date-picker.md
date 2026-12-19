@@ -27,7 +27,7 @@ Pick the component by what the user is choosing:
 
 <!-- REVIEW: chooser drafted from each component's props and the docs-site descriptions; source gives no cross-component guidance. -->
 
-- A filter bar with a date range uses `DateRangePicker`, next to Select filters and an `outline` reset Button.
+- A filter bar with a date range uses `DateRangePicker`, next to Select filters and a `secondary` reset Button.
 
 ### When not to use
 
@@ -62,7 +62,7 @@ No size prop. The trigger is a default-size Button (`--size-lg` tall) and always
 | Empty | Placeholder in `--interactive-fg-alt` next to the calendar icon | |
 | Filled | Formatted value in `--interactive-fg` | Range shows "from - to"; after the first click both ends are the same day. |
 | Hover | Trigger background fills | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Open | Popover below the trigger; focus moves into the calendar | |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text; skipped by Tab | |
 | Error | No built-in error state | Put a FormMessage under the picker and reference it with `aria-describedby` on the group wrapper (see Rules). <!-- REVIEW: composition drafted; the pickers accept no aria-invalid or aria-describedby. --> |
@@ -230,7 +230,7 @@ export function OrderFilters() {
       </div>
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         onClick={() => {
           setRange(anyDate);
           setStatus("all");

@@ -32,7 +32,7 @@ const styles = stylex.create({
       ":disabled": "var(--interactive-bg-disabled)",
     },
     borderColor: "transparent",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 0,
     display: "inline-flex",
@@ -49,7 +49,7 @@ const styles = stylex.create({
     },
     justifyContent: "center",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -58,8 +58,8 @@ const styles = stylex.create({
       pointerEvents: "none",
     },
     "[data-state=on]": {
-      backgroundColor: "var(--item-selected-bg)",
-      color: "var(--item-selected-fg)",
+      backgroundColor: "var(--interactive-bg-selected)",
+      color: "var(--interactive-fg-selected)",
     },
   },
   outline: {

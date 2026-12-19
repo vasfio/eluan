@@ -9,6 +9,9 @@ import {
   NavigationDrawerContent,
   NavigationDrawerItem,
   NavigationDrawerLayout,
+  NavigationDrawerGroup,
+  NavigationDrawerHeader,
+  NavigationDrawerToggle,
 } from "../navigation-drawer";
 
 // NavigationDrawer requires being wrapped in `NavigationDrawerProvider`. The
@@ -204,5 +207,50 @@ describe("NavigationDrawer on desktop", () => {
 
     await userEvent.click(screen.getByRole("link", { name: "Home" }));
     expect(onMobileOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("NavigationDrawer collapsed rail", () => {
+  const Drawer = ({ collapsed }: { collapsed: boolean }) => (
+    <NavigationDrawerProvider defaultCollapsed={collapsed}>
+      <NavigationDrawer>
+        <NavigationDrawerHeader collapsedMark={<span>mark</span>}>
+          <span>Full brand</span>
+        </NavigationDrawerHeader>
+        <NavigationDrawerContent>
+          <NavigationDrawerGroup label="Main">
+            <NavigationDrawerItem href="/" icon={<Home />}>Home</NavigationDrawerItem>
+          </NavigationDrawerGroup>
+          <NavigationDrawerGroup label="Admin">
+            <NavigationDrawerItem href="/users" icon={<Users />}>Users</NavigationDrawerItem>
+          </NavigationDrawerGroup>
+        </NavigationDrawerContent>
+      </NavigationDrawer>
+      <NavigationDrawerToggle />
+    </NavigationDrawerProvider>
+  );
+
+  it("shows group headings as text when expanded", () => {
+    const { container } = render(<Drawer collapsed={false} />);
+    expect(screen.getByRole("heading", { name: "Main" })).toBeInTheDocument();
+    expect(container.querySelector("[data-drawer-separator]")).toBeNull();
+    expect(screen.getByText("Full brand")).toBeInTheDocument();
+    expect(screen.queryByText("mark")).not.toBeInTheDocument();
+  });
+
+  it("turns headings into separators, keeps them for screen readers, and shows the collapsed mark", () => {
+    const { container } = render(<Drawer collapsed />);
+    expect(container.querySelectorAll("[data-drawer-separator]")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: "Admin" })).toBeInTheDocument();
+    expect(screen.getByText("mark")).toBeInTheDocument();
+    expect(screen.queryByText("Full brand")).not.toBeInTheDocument();
+  });
+
+  it("toggles between the two with the sidebar control", async () => {
+    const { container } = render(<Drawer collapsed={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Collapse navigation" }));
+    expect(container.querySelector("aside")).toHaveAttribute("data-collapsed", "true");
+    expect(screen.getByRole("button", { name: "Expand navigation" })).toBeInTheDocument();
+    expect(screen.getByText("mark")).toBeInTheDocument();
   });
 });

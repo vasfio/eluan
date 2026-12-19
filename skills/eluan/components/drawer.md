@@ -101,7 +101,7 @@ DrawerTitle and DrawerDescription use the `--container-*` pair, where Sheet uses
   <DrawerLayout>
     <main style={{ flex: 1, minWidth: 0, padding: "var(--spacing-xl)" }}>
       <DrawerTrigger asChild>
-        <Button type="button" variant="outline">Filters</Button>
+        <Button type="button" variant="secondary">Filters</Button>
       </DrawerTrigger>
     </main>
     <DrawerContent side="right">{/* filters */}</DrawerContent>
@@ -243,7 +243,7 @@ export function OrdersWithDetails({ orderNumber }: { orderNumber: string }) {
               Orders
             </Typography>
             <DrawerTrigger asChild aria-controls="order-details">
-              <Button type="button" variant="outline">
+              <Button type="button" variant="secondary">
                 <PanelRight aria-hidden="true" style={{ width: "var(--size-xxs)", height: "var(--size-xxs)" }} />
                 Details
               </Button>

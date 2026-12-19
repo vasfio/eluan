@@ -97,7 +97,7 @@ Kbd renders a keyboard key as a keycap in a native `<kbd>` element. Pass `keys` 
 **Do:** hide the keycap on a control that exposes the shortcut.
 
 ```tsx
-<Button type="button" variant="outline" aria-keyshortcuts="Meta+K Control+K" onClick={openMenu}>
+<Button type="button" variant="secondary" aria-keyshortcuts="Meta+K Control+K" onClick={openMenu}>
   Search
   <Kbd keys="cmd+k" size="sm" variant="ghost" aria-hidden="true" />
 </Button>

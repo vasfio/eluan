@@ -1,32 +1,41 @@
 /* ============================================
- * The Eluan look
- * One way an Eluan app is put together. There is no style to choose: these
- * tokens are the look, and components read them instead of deciding for
- * themselves what is raised, what is sunken and what lies flat.
+ * Component roles derived from the theme and the mode
+ * The schema tokens whose values are built from other tokens (the page
+ * ground, the raised, recessed and filled controls, the focus colour) rather
+ * than named once per theme. They belong to the schema families like every
+ * other token (--backgrounds-*, --interactive-*, --action-*,
+ * --destructive-*, --elevation-*); they are declared here, not in
+ * themes.css, because of how they resolve:
  *
- *   ground    The page is paper: a tinted off-white (near-black in dark).
- *             Navigation sits straight on it, with no line between it and
- *             the content.
- *   flat      Cards, tables, chips, the sidebar and its items. A surface
- *             fill and a hairline border, no shadow. Things you read.
- *   raised    Buttons, select triggers, the selected segment, thumbs. The
- *             surface colour with a soft shadow. Things you press.
- *   lit       The primary action only. Raised, in the accent, with a light
- *             on its top edge and a glow of its own colour underneath.
+ *   ground    --backgrounds-page. The page is paper: a tinted off-white
+ *             (near-black in dark). Navigation sits straight on it, with no
+ *             line between it and the content.
+ *   flat      Cards, tables, chips, the sidebar and its items read
+ *             --container-bg and --container-border (themes.css) directly,
+ *             with no shadow. Things you read.
+ *   raised    Buttons, select triggers, the selected segment, thumbs:
+ *             --interactive-bg-raised with --elevation-control and
+ *             --elevation-control-sheen. Things you press.
+ *   filled    The primary button in the accent, the destructive one in red:
+ *             --elevation-control-solid-sheen over the fill, a light on its
+ *             top edge and one light drop, 0 1px 2px (--elevation-control-
+ *             solid): a pressed sheet of material, not a glow.
  *   recessed  Inputs and the tracks of segmented controls, switches and
- *             sliders. Cut into the page. Things you fill or slide.
+ *             sliders: --interactive-bg-field / --interactive-bg-well with
+ *             --elevation-field / --elevation-well. Things you fill or slide.
  *   floating  Dialogs, menus and toasts use the elevation levels in
  *             modes.css; nothing here.
  *
- * Shape is in curves.css: controls are capsules (--control-radius), surfaces
- * take --surface-radius.
+ * Shape is in curves.css: controls are capsules (--curves-control), cards,
+ * dialogs and panels take --curves-container, small parts --curves-xxs…xl.
  *
  * Nothing here names a colour. Every value is a theme or mode token, so a
- * generated theme carries through, and the accent reaches the lit button's
- * glow and the focus ring without a component knowing it.
+ * generated theme carries through, and the accent reaches the filled and
+ * accent-tinted buttons, and --interactive-accent the focus colour, without a
+ * component knowing it.
  *
  * Declared on :root and on every [data-mode] and [data-theme] element, so a
- * subtree with its own mode or theme resolves the look against its own colours.
+ * subtree with its own mode or theme resolves them against its own colours.
  * ============================================ */
 
 /* The ground, the raised and recessed fills and the thumb, per mode. In light
@@ -38,22 +47,72 @@
 [data-mode="Light"],
 [data-mode="dim"],
 [data-mode="Dim"] {
-  --shell-ground: var(--backgrounds-secondary);
-  --control-bg: var(--backgrounds-primary);
-  --control-bg-hover: var(--backgrounds-secondary);
-  --control-well-bg: var(--backgrounds-tertiary);
-  --control-field-bg: var(--backgrounds-primary);
-  --control-thumb-bg: var(--color-neutral-0);
+  --backgrounds-page: var(--backgrounds-secondary);
+  --interactive-bg-raised: var(--backgrounds-primary);
+  --interactive-bg-raised-hover: var(--backgrounds-secondary);
+  --interactive-bg-well: var(--backgrounds-tertiary);
+  --interactive-bg-field: var(--backgrounds-primary);
+  --interactive-bg-thumb: var(--color-neutral-0);
 }
 
 [data-mode="dark"],
 [data-mode="Dark"] {
-  --shell-ground: var(--backgrounds-secondary);
-  --control-bg: var(--backgrounds-tertiary);
-  --control-bg-hover: var(--backgrounds-quaternary);
-  --control-well-bg: color-mix(in oklab, var(--backgrounds-secondary) 78%, black);
-  --control-field-bg: color-mix(in oklab, var(--backgrounds-secondary) 78%, black);
-  --control-thumb-bg: var(--foregrounds-primary);
+  --backgrounds-page: var(--backgrounds-secondary);
+  --interactive-bg-raised: var(--backgrounds-tertiary);
+  --interactive-bg-raised-hover: var(--backgrounds-quaternary);
+  --interactive-bg-well: color-mix(in oklab, var(--backgrounds-secondary) 78%, black);
+  --interactive-bg-field: color-mix(in oklab, var(--backgrounds-secondary) 78%, black);
+  --interactive-bg-thumb: var(--foregrounds-primary);
+}
+
+/* Focus: --interactive-accent, pushed toward the ink of each mode until it
+ * clears 3:1 (WCAG 1.4.11) on the card, the ground and a raised control.
+ * Light takes the accent as picked; dim deepens it a little; dark lifts it.
+ * The mix is named here and applied in the block below, so a theme scoped
+ * to part of the page resolves the colour against its own accent. */
+:root,
+[data-mode="light"],
+[data-mode="Light"] {
+  --interactive-border-focus-mix: black 0%;
+}
+
+[data-mode="dim"],
+[data-mode="Dim"] {
+  --interactive-border-focus-mix: black 15%;
+}
+
+[data-mode="dark"],
+[data-mode="Dark"] {
+  --interactive-border-focus-mix: white 40%;
+}
+
+/* What the Secondary and Tertiary buttons are built on, and Secondary's
+ * material. In light and dim both are built on the raised control's fill:
+ * Secondary's rest fill is that fill, the accent tints of both are laid over
+ * it, and Secondary keeps the raised sheen and drop. In dark the two buttons
+ * take the surface they sit on (the page, a card, a dialog, a popover, a
+ * sheet): the base is transparent, so Secondary at rest is just its accent
+ * border and label, and the tints are the accent laid thinly over whatever is
+ * behind the button. Secondary is also flat in dark, with no sheen and no
+ * drop. Each variant has its own tokens, so a theme can move one without the
+ * other. Applied in the block below and read by the Secondary button. */
+:root,
+[data-mode="light"],
+[data-mode="Light"],
+[data-mode="dim"],
+[data-mode="Dim"] {
+  --action-secondary-bg: var(--interactive-bg-raised);
+  --action-secondary-sheen: var(--elevation-control-sheen);
+  --action-secondary-shadow: var(--elevation-control-solid);
+  --action-tertiary-bg-base: var(--interactive-bg-raised);
+}
+
+[data-mode="dark"],
+[data-mode="Dark"] {
+  --action-secondary-bg: transparent;
+  --action-secondary-sheen: none;
+  --action-secondary-shadow: none;
+  --action-tertiary-bg-base: transparent;
 }
 
 /* Labels in a well. Muted text is tuned for the card and the ground; a light
@@ -61,57 +120,120 @@
 :root,
 [data-mode="light"],
 [data-mode="Light"] {
-  --control-well-fg: var(--foregrounds-secondary);
+  --interactive-fg-well: var(--foregrounds-secondary);
 }
 
 [data-mode="dim"],
 [data-mode="Dim"],
 [data-mode="dark"],
 [data-mode="Dark"] {
-  --control-well-fg: var(--interactive-fg-alt);
+  --interactive-fg-well: var(--interactive-fg-alt);
 }
 
 :root,
 [data-mode],
 [data-theme] {
-  /* flat */
-  --surface-bg: var(--container-bg);
-  --surface-border: var(--container-border);
-  --surface-shadow: none;
-  --nav-active-bg: var(--surface-border);
-  --nav-active-shadow: none;
+  /* The current navigation item: a flat capsule in the hairline colour. */
+  --interactive-bg-current: var(--container-border);
   /* A chosen row, tree node, page or pressed toggle: a step past hover, in
-   * ink. The accent is for switches and checks, not for a row in a list. */
-  --item-selected-bg: color-mix(
-    in oklab,
-    var(--backgrounds-tertiary),
-    var(--backgrounds-quaternary)
+   * ink. The accent is for switches and checks (--interactive-bg-active), not
+   * for a row in a list. */
+  --interactive-bg-selected: color-mix(in oklab, var(--backgrounds-tertiary), var(--backgrounds-quaternary));
+  --interactive-fg-selected: var(--foregrounds-primary);
+
+  /* raised (fills are per mode, above). The material look: a sheen that
+   * runs from a touch lighter at the top to a touch darker at the bottom,
+   * over one light drop (0 1px 2px, in --elevation-control). */
+  --elevation-control-sheen: linear-gradient(
+    to bottom,
+    color-mix(in oklab, white 6%, transparent),
+    color-mix(in oklab, black 4%, transparent)
   );
-  --item-selected-fg: var(--foregrounds-primary);
 
-  /* raised (fills are per mode, above) */
-  --control-shadow: var(--elevation-control);
-  --control-thumb-shadow: var(--elevation-thumb);
-
-  /* lit: light on the top edge, a dark lip of the accent, a glow of it below */
-  --control-solid-sheen: linear-gradient(
+  /* filled: the same material on a filled control, a stronger sheen because
+   * the fill is a colour, a light on the top edge and the same light drop
+   * (--elevation-control-solid). Laid over any fill (the accent, the
+   * destructive red, a tint), so it names no colour. */
+  --elevation-control-solid-sheen: linear-gradient(
     to bottom,
     color-mix(in oklab, white 14%, transparent),
-    transparent
+    color-mix(in oklab, black 8%, transparent)
   );
-  --control-solid-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 35%, transparent),
-    0 1px 2px color-mix(in oklab, color-mix(in oklab, var(--action-primary-bg) 50%, black) 30%, transparent),
-    0 5px 12px color-mix(in oklab, var(--action-primary-bg) 28%, transparent);
+  /* The 1px edge of a filled button: its fill a step darker, drawn inside the
+   * box (border-box sizing, so heights don't change) and under the sheen, so
+   * the button reads as a defined object on any ground. One per variant, so a
+   * theme can set its own. */
+  --action-primary-border: color-mix(in oklab, var(--action-primary-bg), black 18%);
+  --destructive-solid-border: color-mix(in oklab, var(--destructive-solid-bg), black 18%);
 
-  /* recessed */
-  --control-well-shadow: var(--elevation-well);
-  --control-field-border: var(--interactive-border-alt);
-  --control-field-shadow: var(--elevation-field);
+  /* One set of --action-* tokens per Button variant, named for the variant
+   * that reads it: --action-primary-* (default), --action-secondary-*,
+   * --action-tertiary-*, --action-ghost-* and --destructive-solid-*
+   * (destructive). Nothing else reads them.
+   *
+   * Secondary and Tertiary are accent-tinted. Their label is the accent taken
+   * toward the ink, so it holds 4.5:1 on the card, the ground, the raised
+   * control and the tints in every mode; the tints are the accent laid thinly
+   * over each variant's base (per mode, above: the raised control's fill in
+   * light and dim; transparent in dark, so in dark the tints are the accent
+   * over the surface the button sits on). The two labels start out the same
+   * colour but are separate tokens, so a theme can set one without the other.
+   *
+   * Secondary: its base (--action-secondary-bg) as the rest fill, with the
+   * label colour as its border, and an accent tint on hover and press. In
+   * dark it takes the surface it sits on and is flat
+   * (--action-secondary-sheen, --action-secondary-shadow). */
+  --action-secondary-fg: color-mix(in oklab, var(--action-primary-bg), var(--foregrounds-primary) 45%);
+  --action-secondary-border: var(--action-secondary-fg);
+  --action-secondary-bg-hover: color-mix(
+    in oklab,
+    var(--action-primary-bg) 6%,
+    var(--action-secondary-bg, var(--interactive-bg-raised))
+  );
+  --action-secondary-bg-active: color-mix(
+    in oklab,
+    var(--action-primary-bg) 10%,
+    var(--action-secondary-bg, var(--interactive-bg-raised))
+  );
+  /* Tertiary: the accent tint over its base (--action-tertiary-bg-base: the
+   * raised fill in light and dim, the surface it sits on in dark), deeper on
+   * hover and press, and an edge in the accent at low strength, stronger on
+   * hover and press. */
+  --action-tertiary-fg: color-mix(in oklab, var(--action-primary-bg), var(--foregrounds-primary) 45%);
+  --action-tertiary-bg: color-mix(
+    in oklab,
+    var(--action-primary-bg) 8%,
+    var(--action-tertiary-bg-base, var(--interactive-bg-raised))
+  );
+  --action-tertiary-bg-hover: color-mix(
+    in oklab,
+    var(--action-primary-bg) 12%,
+    var(--action-tertiary-bg-base, var(--interactive-bg-raised))
+  );
+  --action-tertiary-bg-active: color-mix(
+    in oklab,
+    var(--action-primary-bg) 16%,
+    var(--action-tertiary-bg-base, var(--interactive-bg-raised))
+  );
+  --action-tertiary-border: color-mix(in oklab, var(--action-primary-bg) 24%, transparent);
+  --action-tertiary-border-hover: color-mix(in oklab, var(--action-primary-bg) 40%, transparent);
+  /* Ghost: ink with no fill until hovered. */
+  --action-ghost-fg: var(--foregrounds-primary);
+  --action-ghost-fg-hover: var(--foregrounds-primary);
+  --action-ghost-bg-hover: var(--interactive-bg-hover);
 
-  /* focus: the accent. A field takes it on its border with a soft ring; every
-   * other control gets it as its focus outline. */
-  --control-focus-border: var(--action-primary-bg);
-  --control-focus-ring: 0 0 0 3px color-mix(in oklab, var(--action-primary-bg) 18%, transparent);
-  --focus-ring: var(--action-primary-bg);
+  /* recessed: a field's border at rest. */
+  --interactive-border-field: var(--interactive-border-alt);
+
+  /* Focus: --interactive-accent (themes.css), or the primary accent for a
+   * theme that names none. Two tokens, and every component reads only these:
+   *   --interactive-border-focus  the colour. Every control's 1px focus
+   *                               outline; a field's border while it has focus.
+   *   --elevation-focus           the soft halo a field adds around that border. */
+  --interactive-border-focus: color-mix(
+    in oklab,
+    var(--interactive-accent, var(--action-primary-bg)),
+    var(--interactive-border-focus-mix, black 0%)
+  );
+  --elevation-focus: 0 0 0 3px color-mix(in oklab, var(--interactive-border-focus) 22%, transparent);
 }

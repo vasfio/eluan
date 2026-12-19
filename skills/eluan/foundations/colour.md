@@ -14,12 +14,14 @@ Tokens come in families, and each family has matching background, foreground and
 | --- | --- |
 | `--container-*` | surfaces: cards, panels, popovers, table rows |
 | `--interactive-*` | inputs, selectable rows, hoverable items |
-| `--focus-ring` | the keyboard focus outline; components draw it, so you rarely need it |
-| `--action-primary-*` | the main action (Button `default`) |
-| `--action-secondary-*` | outline actions (Button `outline`) |
-| `--action-tertiary-*` | ghost actions (Button `ghost`) |
-| `--action-neutral-*` | the grey filled action (Button `secondary`) |
-| `--destructive-*` | errors and destructive actions |
+| `--interactive-border-focus` | the keyboard focus outline, from the theme's second accent (`--interactive-accent`); components draw it, so you rarely need it |
+| `--action-primary-*` | the main action (Button `default`); the secondary and tertiary buttons tint from it (`--action-secondary-*` and `--action-tertiary-*`, see [look.md](./look.md)) |
+| `--interactive-accent` | the theme's second accent: teal in `eluan`. Keyboard focus derives from it |
+| `--action-secondary-*` | the secondary button (Button `secondary`: accent border and label, see [look.md](./look.md)) |
+| `--action-tertiary-*` | the tertiary button (Button `tertiary`: a soft accent tint with a faint accent border, see [look.md](./look.md)) |
+| `--action-ghost-*` | ghost actions (Button `ghost`: ink with no fill until hovered) |
+| `--action-neutral-*` | a grey fill; no Button variant reads it, the Toast's cancel button does |
+| `--destructive-*` | errors and destructive actions; `--destructive-solid-*` is the solid destructive Button |
 | `--cautionary-*` | warnings; the `caution` tone in component props |
 | `--positive-*` | success |
 | `--informative-*` | neutral information |
@@ -37,7 +39,7 @@ Tokens come in families, and each family has matching background, foreground and
 7. Never override one side of a pair. Contrast is checked at theme generation; change the theme instead.
 8. Never mix states: don't put a `-hover` background behind a resting foreground.
 9. The accent (`--action-primary-bg`) is for the primary action. Don't use it as a text colour on a surface, a border or a decoration; white on it is held to 3:1, not the 4.5:1 of body text.
-10. For the page ground, a surface, a divider or a selected row, read the look's tokens (`--shell-ground`, `--surface-bg`, `--surface-border`, `--item-selected-bg`; see [look.md](./look.md)) rather than picking a container step yourself.
+10. For the page ground, a surface, a divider or a selected row, read `--backgrounds-page`, `--container-bg`, `--container-border` and `--interactive-bg-selected` (see [look.md](./look.md)) rather than picking a background or border step yourself.
 
 ## Tokens
 
@@ -48,21 +50,21 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | --- | --- | --- |
 | `--container-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Surfaces (cards, panels, popovers): background |
 | `--container-bg-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | A quiet fill inside a surface: table foot, skeleton, avatar, neutral chip, menu separator |
-| `--container-bg-inverse` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Surfaces (cards, panels, popovers): background on an inverse surface |
 | `--container-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Surfaces (cards, panels, popovers): border |
 | `--container-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Surfaces (cards, panels, popovers): subtle border |
 | `--container-border-inverse` | `--foregrounds-tertiary` → color-mix(in oklab, oklch(0.5744 0.0466 119.64) 65%, oklch(0.4767 0.0377 119.25)) / dark oklch(0.7378 0.0385 119.16) | Surfaces (cards, panels, popovers): border on an inverse surface |
 | `--container-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Surfaces (cards, panels, popovers): text and icons |
 | `--container-fg-alt` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Surfaces (cards, panels, popovers): muted text and icons |
-| `--container-fg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Surfaces (cards, panels, popovers): text on an inverse surface |
+| `--container-bg-inverse` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | The inverse surface: the tooltip. Ink in light and dim, near-white in dark |
+| `--container-fg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tooltip text: the surface colour, on the inverse fill |
 | `--interactive-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Inputs and selectable items: background |
 | `--interactive-bg-alt` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Inputs and selectable items: subtle alternate background |
 | `--interactive-bg-alt2` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: second alternate background |
 | `--interactive-bg-disabled` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Inputs and selectable items: background when disabled |
 | `--interactive-bg-hover` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Inputs and selectable items: background on hover |
-| `--interactive-bg-active` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | The accent, for a switch, check, radio, slider or progress that is on |
-| `--interactive-bg-selected` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | The accent, for a checked control or the chosen day. Rows use `--item-selected-bg` |
+| `--interactive-bg-active` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | The accent, for a switch, check, radio or progress that is on |
 | `--interactive-bg-inverse` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Inputs and selectable items: background on an inverse surface |
+| `--interactive-bg-inverse-hover` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | An ink-filled control on hover: a completed step |
 | `--interactive-border` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border |
 | `--interactive-border-alt` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Inputs and selectable items: subtle border |
 | `--interactive-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Inputs and selectable items: border when disabled |
@@ -71,8 +73,19 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--interactive-fg-readonly` | `--foregrounds-secondary` → oklch(0.4767 0.0377 119.25) / dark oklch(0.8111 0.0267 118.99) | Inputs and selectable items: text when read-only |
 | `--interactive-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Inputs and selectable items: text when disabled |
 | `--interactive-fg-active` | `--action-primary-fg` → oklch(1.0000 0.0000 0.00) | Text and icons on the accent |
-| `--interactive-fg-selected` | `--action-primary-fg` → oklch(1.0000 0.0000 0.00) | Text and icons on the accent |
 | `--interactive-fg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Inputs and selectable items: text on an inverse surface |
+| `--interactive-accent` | `--color-bluechill-600` → oklch(0.6170 0.1069 210.44) | The theme's second accent; keyboard focus derives from it |
+| `--interactive-bg-raised` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.3738 0.0284 118.54) | Raised controls: buttons, select triggers, the selected segment |
+| `--interactive-bg-raised-hover` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.4767 0.0377 119.25) | A raised control on hover |
+| `--interactive-bg-well` | `--backgrounds-tertiary` / dark: the ground, darkened | Recessed tracks: segmented control, switch, slider |
+| `--interactive-bg-field` | `--backgrounds-primary` / dark: the ground, darkened | Recessed fields: inputs, textareas, search |
+| `--interactive-bg-thumb` | `--color-neutral-0` → oklch(1.0000 0.0000 0.00) / dark oklch(0.9522 0.0070 124.45) | Switch thumbs |
+| `--interactive-fg-well` | `--foregrounds-secondary` / dim and dark `--interactive-fg-alt` | Labels in a track that are not selected: tabs, segments |
+| `--interactive-bg-current` | `--container-border` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | The current navigation item |
+| `--interactive-bg-selected` | between `--backgrounds-tertiary` and `--backgrounds-quaternary` | A chosen row, tree node, page or pressed toggle (quiet, not the accent) |
+| `--interactive-fg-selected` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Text on a chosen row or item |
+| `--interactive-border-field` | `--interactive-border-alt` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | A field's border at rest |
+| `--interactive-border-focus` | `--interactive-accent` (else `--action-primary-bg`); dim mixes in black 15%, dark white 40% | Keyboard focus outline; components draw it, don't restyle it |
 | `--action-primary-bg` | `--color-blazeorange-500` → oklch(0.6717 0.2205 37.86) | Primary actions: the accent as picked, the same in every mode |
 | `--action-primary-bg-hover` | `--color-blazeorange-600` → oklch(0.6368 0.2445 31.53) | Primary actions: background on hover |
 | `--action-primary-bg-active` | `--color-blazeorange-600` → oklch(0.6368 0.2445 31.53) | Primary actions: background while pressed |
@@ -84,40 +97,29 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--action-primary-fg-active` | `--color-neutral-0` → oklch(1.0000 0.0000 0.00) | Primary actions: text while pressed |
 | `--action-primary-fg-selected` | `--color-neutral-0` → oklch(1.0000 0.0000 0.00) | Primary actions: text when selected |
 | `--action-primary-fg-inverse` | `--blazeorange-foreground` → oklch(0.6368 0.2445 31.53) / dark oklch(0.8904 0.0756 64.01) | Primary actions: text on an inverse surface |
-| `--action-secondary-bg-hover` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Secondary (outline) actions: background on hover |
-| `--action-secondary-bg-active` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | Secondary (outline) actions: background while pressed |
-| `--action-secondary-bg-selected` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | Secondary (outline) actions: background when selected |
-| `--action-secondary-bg-disabled` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Secondary (outline) actions: background when disabled |
-| `--action-secondary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Secondary (outline) actions: border |
-| `--action-secondary-border-alt` | `--foregrounds-quaternary` → color-mix(in oklab, oklch(0.6639 0.0492 118.51) 65%, oklch(0.5744 0.0466 119.64)) / dark oklch(0.6639 0.0492 118.51) | Secondary (outline) actions: subtle border |
-| `--action-secondary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Secondary (outline) actions: border when disabled |
-| `--action-secondary-border-inverse` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Secondary (outline) actions: border on an inverse surface |
-| `--action-secondary-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: muted text and icons |
-| `--action-secondary-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Secondary (outline) actions: text when disabled |
-| `--action-secondary-fg-active` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: text while pressed |
-| `--action-secondary-fg-selected` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: text when selected |
-| `--action-secondary-fg-inverse` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: text on an inverse surface |
-| `--action-secondary-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Secondary (outline) actions: text and icons |
-| `--action-tertiary-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: background |
-| `--action-tertiary-bg-alt` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Tertiary (ghost) actions: subtle alternate background |
-| `--action-tertiary-bg-hover` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Tertiary (ghost) actions: background on hover |
-| `--action-tertiary-bg-active` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Tertiary (ghost) actions: background while pressed |
-| `--action-tertiary-bg-selected` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Tertiary (ghost) actions: background when selected |
-| `--action-tertiary-bg-disabled` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: background when disabled |
-| `--action-tertiary-bg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: background on an inverse surface |
-| `--action-tertiary-border` | `--borders-secondary` → oklch(0.8827 0.0165 118.16) / dark color-mix(in oklab, oklch(0.3738 0.0284 118.54), oklch(0.4767 0.0377 119.25)) | Tertiary (ghost) actions: border |
-| `--action-tertiary-border-alt` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: subtle border |
-| `--action-tertiary-border-disabled` | `--borders-primary` → oklch(0.9522 0.0070 124.45) / dark color-mix(in oklab, oklch(0.2982 0.0213 119.11), oklch(0.3738 0.0284 118.54)) | Tertiary (ghost) actions: border when disabled |
-| `--action-tertiary-border-inverse` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | Tertiary (ghost) actions: border on an inverse surface |
-| `--action-tertiary-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Tertiary (ghost) actions: muted text and icons |
-| `--action-tertiary-fg-disabled` | `--foregrounds-quinary` → oklch(0.7378 0.0385 119.16) / dark oklch(0.5744 0.0466 119.64) | Tertiary (ghost) actions: text when disabled |
-| `--action-tertiary-fg-active` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Tertiary (ghost) actions: text while pressed |
-| `--action-tertiary-fg-selected` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Tertiary (ghost) actions: text when selected |
-| `--action-tertiary-fg-inverse` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Tertiary (ghost) actions: text on an inverse surface |
-| `--action-tertiary-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Tertiary (ghost) actions: text and icons |
-| `--action-neutral-bg` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | Neutral actions (the `secondary` button): background |
-| `--action-neutral-bg-hover` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | Neutral actions (the `secondary` button): background on hover |
-| `--action-neutral-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Neutral actions (the `secondary` button): text and icons |
+| `--action-primary-border` | `--action-primary-bg` mixed 18% toward black | The 1px edge of the primary button, under its sheen |
+| `--action-secondary-bg` | `--interactive-bg-raised` / dark `transparent`: the surface it sits on | The secondary button at rest, and what its tints are laid over: the raised fill in light and dim; in dark, nothing, so it takes the surface it sits on |
+| `--action-secondary-fg` | the accent mixed 45% toward `--foregrounds-primary` | Text on the secondary button |
+| `--action-secondary-border` | `--action-secondary-fg`: the label and the border are one colour | The secondary button's border, the same colour as its label |
+| `--action-secondary-bg-hover` | the accent at 6% over `--action-secondary-bg` | The secondary button on hover |
+| `--action-secondary-bg-active` | the accent at 10% over `--action-secondary-bg` | The secondary button while pressed |
+| `--action-tertiary-bg-base` | `--interactive-bg-raised` / dark `transparent`: the surface it sits on | What the tertiary button's tints are laid over: the raised fill in light and dim; in dark, nothing, so they lie over the surface it sits on (no component reads it) |
+| `--action-tertiary-fg` | the accent mixed 45% toward `--foregrounds-primary` (starts out as `--action-secondary-fg`) | Text on the tertiary button |
+| `--action-tertiary-bg` | the accent at 8% over `--action-tertiary-bg-base` | The tertiary button's fill |
+| `--action-tertiary-bg-hover` | the accent at 12% over `--action-tertiary-bg-base` | The tertiary button on hover |
+| `--action-tertiary-bg-active` | the accent at 16% over `--action-tertiary-bg-base` | The tertiary button while pressed |
+| `--action-tertiary-border` | the accent at 24% | The tertiary button's 1px edge |
+| `--action-tertiary-border-hover` | the accent at 40% | The tertiary button's edge on hover and press |
+| `--action-ghost-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | The ghost button's text and icons |
+| `--action-ghost-fg-hover` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | The ghost button's text on hover |
+| `--action-ghost-bg-hover` | `--interactive-bg-hover` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | The ghost button on hover |
+| `--action-neutral-bg` | `--backgrounds-tertiary` → oklch(0.9522 0.0070 124.45) / dark oklch(0.3738 0.0284 118.54) | The Toast's cancel button: background |
+| `--action-neutral-bg-hover` | `--backgrounds-quaternary` → oklch(0.8827 0.0165 118.16) / dark oklch(0.4767 0.0377 119.25) | The Toast's cancel button: background on hover |
+| `--action-neutral-fg` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | The Toast's cancel button: text |
+| `--destructive-solid-bg` | `--color-torchred-700` → oklch(0.5444 0.2234 29.23) | The solid destructive button |
+| `--destructive-solid-bg-hover` | `--color-torchred-800` → oklch(0.4695 0.1927 29.23) | The solid destructive button |
+| `--destructive-solid-bg-active` | `--color-torchred-900` → oklch(0.4062 0.1665 28.83) | The solid destructive button |
+| `--destructive-solid-fg` | `--color-neutral-0` → oklch(1.0000 0.0000 0.00) | The solid destructive button |
 | `--destructive-bg` | `--torchred-background` → oklch(0.9691 0.0151 17.42) / dark oklch(0.2639 0.1083 29.23) | Destructive status and actions: background |
 | `--destructive-bg-alt` | `--torchred-tint` → oklch(0.9322 0.0343 17.78) / dark oklch(0.4062 0.1665 28.83) | Destructive status and actions: subtle alternate background |
 | `--destructive-bg-hover` | `--torchred-tint` → oklch(0.9322 0.0343 17.78) / dark oklch(0.4062 0.1665 28.83) | Destructive status and actions: background on hover |
@@ -135,6 +137,7 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--destructive-fg-active` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Destructive status and actions: text while pressed |
 | `--destructive-fg-selected` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.2982 0.0213 119.11) | Destructive status and actions: text when selected |
 | `--destructive-fg-inverse` | `--torchred-background` → oklch(0.9691 0.0151 17.42) / dark oklch(0.2639 0.1083 29.23) | Destructive status and actions: text on an inverse surface |
+| `--destructive-solid-border` | `--destructive-solid-bg` mixed 18% toward black | The 1px edge of the destructive button, under its sheen |
 | `--cautionary-bg` | `--maitai-background` → oklch(0.9852 0.0151 90.23) / dark oklch(0.2758 0.0580 42.34) | Caution status (the `caution` tone): background |
 | `--cautionary-bg-alt` | `--maitai-tint` → oklch(0.9601 0.0401 88.20) / dark oklch(0.4118 0.0860 41.58) | Caution status (the `caution` tone): subtle alternate background |
 | `--cautionary-bg-inverse` | `--maitai-shade` → oklch(0.4724 0.1071 42.23) / dark oklch(0.8686 0.1177 83.38) | Caution status (the `caution` tone): background on an inverse surface |
@@ -171,9 +174,8 @@ Values show the mode alias each token points to, then the resolved value in ligh
 | `--important-fg` | `--electricviolet-foreground` → oklch(0.4955 0.2482 300.40) / dark oklch(0.9007 0.0598 304.65) | Important status: text and icons |
 | `--important-fg-alt` | `--foregrounds-primary` → oklch(0.3738 0.0284 118.54) / dark oklch(0.9522 0.0070 124.45) | Important status: muted text and icons |
 | `--important-fg-inverse` | `--electricviolet-background` → oklch(0.9761 0.0139 304.14) / dark oklch(0.2898 0.1386 301.20) | Important status: text on an inverse surface |
-| `--tooltip-bg` | `--backgrounds-primary` → oklch(1.0000 0.0000 0.00) / dark oklch(0.3738 0.0284 118.54) | Tooltip background |
-| `--overlay-bg` | `--color-neutral-950` → oklch(0.2257 0.0152 119.03) / dark color-mix(in oklab, oklch(0.2257 0.0152 119.03) 40%, black) | Scrim behind modal overlays |
-| `--focus-ring` | `--action-primary-bg` → oklch(0.6717 0.2205 37.86) | Keyboard focus outline; components draw it, don't restyle it |
+| `--backgrounds-overlay` | `--color-neutral-950` → oklch(0.2257 0.0152 119.03) / dark color-mix(in oklab, oklch(0.2257 0.0152 119.03) 40%, black) | Scrim behind modal overlays |
+| `--backgrounds-page` | `--backgrounds-secondary` → oklch(0.9868 0.0028 128.49) / dark oklch(0.2257 0.0152 119.03) | The page behind everything: paper |
 | `--dataviz-1-main` | `--blazeorange-main` → oklch(0.6717 0.2205 37.86) | Charts only: series colour |
 | `--dataviz-1-tint` | `--blazeorange-tint` → oklch(0.9479 0.0381 69.88) / dark oklch(0.4063 0.1389 34.11) | Charts only: series colour |
 | `--dataviz-1-shade` | `--blazeorange-shade` → oklch(0.4663 0.1768 31.99) / dark oklch(0.9479 0.0381 69.88) | Charts only: series colour |
@@ -204,16 +206,16 @@ Values show the mode alias each token points to, then the resolved value in ligh
 
 | If you need… | Use |
 | --- | --- |
-| the page behind everything | `--shell-ground`; NavigationDrawerLayout sets it |
-| a card or panel background | `--surface-bg` (it is `--container-bg`) with `--container-fg` |
+| the page behind everything | `--backgrounds-page`; NavigationDrawerLayout sets it |
+| a card or panel background | `--container-bg` with `--container-fg` |
 | a quiet fill inside a surface: a table foot, a skeleton, a neutral chip | `--container-bg-alt` |
-| a selected row or item | `--item-selected-bg` with `--item-selected-fg` |
+| a selected row or item | `--interactive-bg-selected` with `--interactive-fg-selected` |
 | secondary or helper text | `--container-fg-alt` |
 | a divider or panel border | `--container-border`; or the Separator component |
 | an input-like or hoverable surface you compose | `--interactive-bg`, `--interactive-bg-hover`, `--interactive-fg` |
 | an error message colour | `--destructive-fg`; or FormMessage / Banner `destructive` |
 | a success, warning or info surface | Banner or Badge with the matching `variant` |
-| a scrim behind an overlay | Dialog or Sheet, which set `--overlay-bg` for you |
+| a scrim behind an overlay | Dialog or Sheet, which set `--backgrounds-overlay` for you |
 | chart series colours | `--dataviz-1-main` to `--dataviz-8-main`, with `-tint` and `-shade` |
 
 ## Dos and don'ts
@@ -221,7 +223,7 @@ Values show the mode alias each token points to, then the resolved value in ligh
 **Do:** pair tokens from one family.
 
 ```tsx
-<section style={{ backgroundColor: "var(--surface-bg)", color: "var(--container-fg)" }}>
+<section style={{ backgroundColor: "var(--container-bg)", color: "var(--container-fg)" }}>
   <p style={{ color: "var(--container-fg-alt)" }}>Last updated 2 hours ago</p>
 </section>
 ```
@@ -250,7 +252,7 @@ Values show the mode alias each token points to, then the resolved value in ligh
 
 ## Known issues
 
-- `--interactive-bg-selected` and `--interactive-bg-active` are the accent: right for a checkbox, a switch or a slider, wrong across a table row. Rows and items use `--item-selected-bg`.
+- `--interactive-bg-active` is the accent: right for a checkbox or a switch, wrong across a table row. Rows and items use `--interactive-bg-selected`, which is quiet.
 
 ## Common agent mistakes
 

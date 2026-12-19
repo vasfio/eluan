@@ -29,13 +29,13 @@ NavigationDrawer is an app's primary side navigation. On screens 768px and wider
 
 1. **Provider** (`NavigationDrawerProvider`): holds the collapsed state, the phone breakpoint check and the phone sheet's open state. Every other part reads it.
 2. **Layout** (`NavigationDrawerLayout`, optional): provider + sidebar + main column. Puts a `NavigationDrawerToggle` in a `--size-xl` bar above your content, outside the sidebar, so it stays visible when collapsed. Fills its parent's height.
-3. **Drawer** (`NavigationDrawer`): on desktop an `<aside>`, `calc(14rem + var(--density-step) * 1rem)` wide (13, 14 or 15rem across compact, default and wide density) or a rail when collapsed. It has no border. On its own it sits on `--container-bg`; inside NavigationDrawerLayout it sits straight on the page colour. On phones, a menu button fixed at the top-left that opens a left Sheet wrapping the children in a `<nav>`.
-4. **Header** (`NavigationDrawerHeader`): a `--size-xl` row for the logo or app name, with no border. Its children are hidden while collapsed.
+3. **Drawer** (`NavigationDrawer`): on desktop an `<aside>`, `calc(14rem + var(--spacing-density-step) * 1rem)` wide (13, 14 or 15rem across compact, default and wide density) or a rail when collapsed. It has no border. On its own it sits on `--container-bg`; inside NavigationDrawerLayout it sits straight on the page colour. On phones, a menu button fixed at the top-left that opens a left Sheet wrapping the children in a `<nav>`.
+4. **Header** (`NavigationDrawerHeader`): a `--size-xl` row for the logo or app name, with no border. While collapsed its children give way to `collapsedMark` (a compact logomark), centred over the item icons; without one the collapsed header is empty.
 5. **Content** (`NavigationDrawerContent`): the scrolling middle area for groups and items, padded `--spacing-md`. The scrollbar appears on hover.
 6. **Footer** (`NavigationDrawerFooter`): pinned to the bottom, with no border, for the account, help or sign out.
-7. **Group** (`NavigationDrawerGroup`): a column of items with an optional `label`, rendered as an `<h4>` at `--font-size-xs`, weight 600.
-8. **Item** (`NavigationDrawerItem`): a link row, halfway between `--size-md` and `--size-lg` tall, `--font-size-sm` at weight 400 in `--interactive-fg-alt`, with `--control-radius` (capsule) corners. A `--size-xxs` icon slot, then the label, which truncates with an ellipsis. Use `asChild` to render your router's link.
-9. **Toggle** (`NavigationDrawerToggle`): a ghost `iconSm` Button with a chevron that collapses or expands the drawer. Renders nothing on phones.
+7. **Group** (`NavigationDrawerGroup`): a column of items with an optional `label`, rendered as an `<h4>` at `--font-size-xs`, weight 600. Collapsed, the label becomes a 1px `--container-border-alt` separator across the rail (`--spacing-sm` above and below, inset `--spacing-xs`), except on the first group, which has nothing above it to separate from. The `<h4>` stays, visually hidden, for screen readers.
+8. **Item** (`NavigationDrawerItem`): a link row, halfway between `--size-md` and `--size-lg` tall, `--font-size-sm` at weight 400 in `--interactive-fg-alt`, with `--curves-control` (capsule) corners. A `--size-xxs` icon slot, then the label, which truncates with an ellipsis. Use `asChild` to render your router's link.
+9. **Toggle** (`NavigationDrawerToggle`): a ghost `iconSm` Button with a sidebar panel icon (Lucide `PanelLeftClose` while expanded, `PanelLeftOpen` while collapsed) that collapses or expands the drawer. Renders nothing on phones.
 10. **Hook** (`useNavigationDrawer`): reads `collapsed`, `setCollapsed`, `isMobile`, `mobileOpen` and `setMobileOpen`.
 
 ## 4. Variants
@@ -44,7 +44,7 @@ NavigationDrawer has no variant prop. Its look changes with state: expanded, col
 
 ## 5. Sizes
 
-NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) * 1rem` wide (13rem compact, 14rem default, 15rem wide); collapsed it is one item square (halfway between `--size-md` and `--size-lg`) plus `--spacing-md` on each side. Items and bars use `--size-*` tokens, so they follow the density axis.
+NavigationDrawer has no size prop. Expanded it is `14rem + var(--spacing-density-step) * 1rem` wide (13rem compact, 14rem default, 15rem wide); collapsed it is one item square (halfway between `--size-md` and `--size-lg`) plus `--spacing-md` on each side. Items and bars use `--size-*` tokens, so they follow the density axis.
 
 ## 6. States
 
@@ -52,9 +52,9 @@ NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) *
 | --- | --- | --- |
 | Default | Item text `--interactive-fg-alt`, no fill | |
 | Hover | `--interactive-bg-hover` fill, `--interactive-fg` text | |
-| Focus | 1px ring drawn as a `box-shadow` in `--focus-ring` | Never remove or restyle the focus ring. |
-| Active | A flat capsule: `--nav-active-bg` fill (the hairline colour), `--nav-active-shadow` (none by default), `--interactive-fg` text at weight 500, unchanged on hover | `active` is visual only; also set `aria-current="page"` (Rule 3). |
-| Collapsed | A rail of square icon items; labels and header contents removed; group labels fade to transparent but keep their space | Item labels are removed from the DOM, so give items an `aria-label` (Rule 4). |
+| Focus | 1px outline in `--interactive-border-focus`, on keyboard focus | Never remove or restyle the focus ring. |
+| Active | A flat capsule: `--interactive-bg-current` fill (the hairline colour), no shadow, `--interactive-fg` text at weight 500, unchanged on hover | `active` is visual only; also set `aria-current="page"` (Rule 3). |
+| Collapsed | A rail of square icon items; labels removed; the header shows `collapsedMark`; group labels become thin separator lines between sections (none above the first) | Item labels are removed from the DOM, so give items an `aria-label` (Rule 4). |
 | Phone | Menu button at the top-left; the drawer opens as a left Sheet | Picking an item closes the sheet, even when a client-side router prevents the native navigation. |
 
 ## 7. Content guidelines
@@ -77,11 +77,12 @@ NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) *
 2. Give `NavigationDrawerLayout` (or the element holding the drawer) a bounded height, such as a full-viewport wrapper. The sidebar fills its parent's height.
 3. Set `aria-current="page"` on the current item alongside `active`. The component doesn't set it.
 4. When the drawer can collapse, give each item an `aria-label` with its label text. Collapsed items render only the icon and have no other accessible name.
-5. Put `NavigationDrawerToggle` outside `NavigationDrawerHeader`; the header hides its children while collapsed. `NavigationDrawerLayout` places it for you.
+5. Put `NavigationDrawerToggle` outside `NavigationDrawerHeader`; the header swaps its children for `collapsedMark` while collapsed. `NavigationDrawerLayout` places it for you.
 6. Pass router links with `asChild`: `<NavigationDrawerItem asChild icon={<Home />}><Link href="/">Dashboard</Link></NavigationDrawerItem>`. The icon and truncating label render inside your link.
 7. Pass icons through `icon`, not as children. The slot sizes them to `--size-xxs`; don't set Lucide's `size`.
 8. Leave the top-left corner clear on phones. The menu button is fixed there above your page content.
 9. Never pass `className` or `style` to any part. Put page padding on your own content wrapper.
+10. Pass the product's logomark as `collapsedMark` on NavigationDrawerHeader so the collapsed rail keeps its brand. Keep it about the size of an item icon's box and give it an accessible name.
 
 ## 9. Dos and don'ts
 
@@ -174,6 +175,12 @@ NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) *
 | --- | --- | --- | --- |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | `aria-*`, `id`. On phones, props passed to `NavigationDrawer` itself are not applied. |
 
+### NavigationDrawerHeader
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collapsedMark` | `ReactNode` | | Shown in place of the children while collapsed, centred over the item icons. Usually the logomark. |
+
 ### NavigationDrawerItem
 
 | Prop | Type | Default | Description |
@@ -187,7 +194,7 @@ NavigationDrawer has no size prop. Expanded it is `14rem + var(--density-step) *
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | | Optional group heading, rendered as an `<h4>`. |
+| `label` | `string` | | Optional group heading, rendered as an `<h4>`. Collapsed, it draws as a separator line (none on the first group) and the heading is visually hidden. |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | |
 
 ### NavigationDrawerToggle
@@ -234,6 +241,15 @@ const workspace = [
   { href: "/settings", label: "Settings", icon: <Settings aria-hidden="true" /> },
 ];
 
+// Your logomark: a small square svg in currentColor or your brand tokens.
+function AcmeMark(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--action-primary-bg)" strokeWidth={2} {...props}>
+      <path d="M12 2 21 7v10l-9 5-9-5V7z" />
+    </svg>
+  );
+}
+
 function DrawerItem({ href, label, icon, pathname }: { href: string; label: string; icon: React.ReactNode; pathname: string }) {
   const current = pathname === href;
   return (
@@ -255,7 +271,8 @@ export function AppShell({ pathname, children }: { pathname: string; children: R
       <NavigationDrawerLayout
         sidebar={
           <>
-            <NavigationDrawerHeader>
+            <NavigationDrawerHeader collapsedMark={<AcmeMark aria-label="Acme Finance" />}>
+              <AcmeMark aria-hidden="true" />
               <Typography variant="label" weight="semibold">Acme Finance</Typography>
             </NavigationDrawerHeader>
             <NavigationDrawerContent>

@@ -6,7 +6,8 @@ import type {
 } from '../types.js';
 import { ANCHOR_LIGHTNESS_RANGE, DEFAULT_CURVE, NEUTRAL_CURVE, anchorCurve, validateCurve } from '../color/curves.js';
 import { generateScale } from '../color/scale.js';
-import { generateSystemScales } from '../color/systemHues.js';
+import { DEFAULT_SYSTEM_HUES, generateSystemScales, hueDelta } from '../color/systemHues.js';
+import { oklchToHex } from '../color/convert.js';
 import { DEFAULT_NEUTRAL_TINT_RATIO, generateNeutralScale, generateTintedNeutralScale } from '../color/neutral.js';
 import { validateNeutral } from '../input/validate.js';
 
@@ -27,7 +28,9 @@ export function buildPrimitives(
     config.curve ? generateScale(accent.oklch.h, accent.oklch.c, curve) : generateAccentScale(accent, curve);
 
   tokens.primary = accentScale(primary);
-  if (accents.length >= 2) tokens.secondary = accentScale(accents[1]);
+  // The second accent is the focus colour (--interactive-accent). Without one,
+  // the theme derives it from the first (autoSecondaryAccent).
+  tokens.secondary = accentScale(accents.length >= 2 ? accents[1] : autoSecondaryAccent(primary));
   if (accents.length >= 3) tokens.tertiary = accentScale(accents[2]);
 
   tokens.neutral = buildNeutral(primary, config, config.curve ?? NEUTRAL_CURVE);
@@ -36,7 +39,8 @@ export function buildPrimitives(
     primary.oklch.c,
     isLowChroma,
     curve,
-    config.systemHues
+    config.systemHues,
+    primary.oklch.h
   );
 
   tokens.error = systemScales.error;
@@ -92,4 +96,26 @@ function buildNeutral(
 
   const source = validateNeutral(neutral);
   return generateTintedNeutralScale({ hue: source.h, chroma: source.c }, neutralTint, curve);
+}
+
+/** How far from the error hue a derived second accent keeps, in degrees. */
+const AUTO_SECONDARY_ERROR_GAP = 30;
+
+/**
+ * The second accent a theme gets when it names none: the first accent's
+ * complement (180 degrees round the OKLCH wheel), stepped out of the error
+ * red's way, at a focus-ring weight (lightness 0.6, a moderate chroma). A grey
+ * accent has no complement, so it gets a quiet blue (hue 235). The focus ring
+ * is built from it, so it is clearly a different colour from the accent and
+ * from an error.
+ */
+export function autoSecondaryAccent(primary: ValidatedAccent): ValidatedAccent {
+  const grey = primary.oklch.c < 0.04;
+  let h = grey ? 235 : (primary.oklch.h + 180) % 360;
+  if (Math.abs(hueDelta(h, DEFAULT_SYSTEM_HUES.error)) < AUTO_SECONDARY_ERROR_GAP) {
+    h = (DEFAULT_SYSTEM_HUES.error + 40) % 360;
+  }
+  const c = grey ? 0.11 : Math.min(Math.max(primary.oklch.c * 0.55, 0.07), 0.13);
+  const oklch = { mode: 'oklch' as const, l: 0.6, c, h };
+  return { hex: oklchToHex(oklch), oklch, classification: 'normal' };
 }

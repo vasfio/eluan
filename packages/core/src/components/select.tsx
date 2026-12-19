@@ -62,12 +62,12 @@ const styles = stylex.create({
     alignItems: "center",
     // A select is pressed, not typed into, so its trigger is raised. The
     // elevation token draws the edge; the border only holds the width.
-    backgroundColor: "var(--control-bg)",
+    backgroundColor: "var(--interactive-bg-raised)",
     borderColor: "transparent",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-shadow)",
+    boxShadow: "var(--elevation-control)",
     boxSizing: "border-box",
     color: "var(--interactive-fg)",
     display: "flex",
@@ -80,11 +80,8 @@ const styles = stylex.create({
     "::placeholder": {
       color: "var(--interactive-fg-alt)",
     },
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -103,18 +100,34 @@ const styles = stylex.create({
     fontSize: "var(--font-size-xs)",
     height: "var(--size-sm)",
     paddingInline: "var(--spacing-xs)",
+    // Keeps the trigger's 1px --interactive-border-focus outline: it is the only sign of
+    // keyboard focus on the caption, which has no border or shadow.
     ":focus-visible": {
       borderColor: "transparent",
-      outlineStyle: "none",
     },
   },
+  // The start of a field, not a raised control beside it: the field's fill,
+  // border and inner shade, squared at the end where the number input (with
+  // attachment="start") continues the same surface. Its end border is the
+  // hairline between code and number. Focus rings it as a field rings (border
+  // and halo); it is positioned so the halo paints over the input beside it.
   triggerCountryCode: {
+    backgroundColor: "var(--interactive-bg-field)",
     borderBottomRightRadius: 0,
+    borderColor: "var(--interactive-border-field)",
     borderTopRightRadius: 0,
+    boxShadow: "var(--elevation-field)",
     flexShrink: 0,
     gap: "var(--spacing-xxs)",
     minWidth: "calc(var(--size-xl) + var(--spacing-lg))",
+    position: "relative",
     width: "auto",
+    ":focus-visible": {
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
+      outlineStyle: "none",
+      zIndex: 1,
+    },
   },
   triggerIcon: {
     height: "var(--size-xxs)",

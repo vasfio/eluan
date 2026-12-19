@@ -45,7 +45,7 @@ Sheet is a modal panel that slides in from one edge of the screen. It's built on
 
 1. **Sheet**: the root. Holds open state; renders nothing itself.
 2. **SheetTrigger**: opens the sheet. Wrap a Button with `asChild`. Focus returns here on close.
-3. **SheetContent**: the panel. Renders the portal, the scrim (`--overlay-bg` at 80% opacity) and the panel (`--container-bg`, a `--container-border` edge on the inner side, `--spacing-lg` padding). Stacks its children in a column from the top, `--spacing-md` apart, the same way Drawer does. Adds a close button (X icon, "Close" for screen readers) in the top-right corner, first in the DOM.
+3. **SheetContent**: the panel. Renders the portal, the scrim (`--backgrounds-overlay` at 80% opacity) and the panel (`--container-bg`, a `--container-border` edge on the inner side, `--spacing-lg` padding). Stacks its children in a column from the top, `--spacing-md` apart, the same way Drawer does. Adds a close button (X icon, "Close" for screen readers) in the top-right corner, first in the DOM.
 4. **SheetHeader**: a column holding the title and description, `--spacing-xs` apart.
 5. **SheetTitle**: required. Renders an `h2` and names the sheet.
 6. **SheetDescription**: a `p` in `--font-size-sm` that describes the sheet to screen readers.
@@ -86,7 +86,7 @@ No size prop. `left` and `right` sheets are full height and 75% of the viewport 
 | Closed | Only the trigger renders | SheetContent is unmounted. |
 | Open | Scrim over the page; panel against its edge | The page behind is inert: hidden from screen readers, not clickable, not scrollable. |
 | Hover (close button) | Close icon goes from 70% to full opacity | No background change. <!-- REVIEW: W3; sheet.tsx puts a [data-state=open] rule on the close button, which Radix's Close never carries, so it never applies. --> |
-| Focus (close button) | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus (close button) | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 
 SheetTitle uses `--interactive-fg` and SheetDescription `--interactive-fg-alt`, where Drawer uses the `--container-*` pair and Dialog's title inherits. They match in the default theme; don't recolour them. <!-- REVIEW: W5, three title colours for one slot across dialog, sheet and drawer. -->
 
@@ -120,7 +120,7 @@ SheetTitle uses `--interactive-fg` and SheetDescription `--interactive-fg-alt`, 
 ```tsx
 <Sheet>
   <SheetTrigger asChild>
-    <Button type="button" variant="outline">Filters</Button>
+    <Button type="button" variant="secondary">Filters</Button>
   </SheetTrigger>
   <SheetContent side="right">
     <SheetHeader>
@@ -130,7 +130,7 @@ SheetTitle uses `--interactive-fg` and SheetDescription `--interactive-fg-alt`, 
     {/* filter fields */}
     <SheetFooter>
       <SheetClose asChild>
-        <Button type="button" variant="outline">Cancel</Button>
+        <Button type="button" variant="secondary">Cancel</Button>
       </SheetClose>
       <Button type="button" onClick={applyFilters}>Apply filters</Button>
     </SheetFooter>
@@ -303,7 +303,7 @@ export function EditCustomerSheet({
         </form>
         <SheetFooter>
           <SheetClose asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="secondary">
               Cancel
             </Button>
           </SheetClose>

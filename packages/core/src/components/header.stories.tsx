@@ -10,7 +10,7 @@ const meta: Meta<typeof Header> = {
     docs: {
       description: {
         component: `
-A responsive header with logo, nav items, action buttons, and a mobile sheet menu that opens at a configurable breakpoint. Nav links render as ghost buttons; the main calls to action are passed via \`actions\`.
+A responsive header with logo, nav items, action buttons, and a mobile sheet menu that opens at a configurable breakpoint. Nav items are plain text links, never buttons: muted at rest and inked in on hover. The current page (\`active\`) shows in full ink and medium weight with a hairline underline. The main calls to action are passed via \`actions\`.
 
 **Import**
 \`\`\`tsx
@@ -70,7 +70,7 @@ const defaultItems = [
 ]
 
 export const Default: Story = {
-  parameters: { docs: { description: { story: "Standard header with logo, 5 ghost-button nav links, and sign-in/get-started actions." } } },
+  parameters: { docs: { description: { story: "Standard header with logo, 5 plain text nav links, and sign-in/get-started actions." } } },
   render: () => (
     <Header
       logo={logoMark}
@@ -114,7 +114,7 @@ export const Sticky: Story = {
 }
 
 export const WithActiveItem: Story = {
-  parameters: { docs: { description: { story: "Demonstrates the active-state highlight on the Home nav item." } } },
+  parameters: { docs: { description: { story: "The current page (Home) in full ink, medium weight and a hairline underline: no fill, no button shape." } } },
   render: () => (
     <Header
       logo={logoMark}

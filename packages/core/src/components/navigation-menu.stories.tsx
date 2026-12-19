@@ -2,9 +2,10 @@ import React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
 import {
   NavigationMenu,
+  NavigationMenuBarLink,
   NavigationMenuContent,
   NavigationMenuItem,
-  NavigationMenuLink,
+  NavigationMenuPanelLink,
   NavigationMenuList,
   NavigationMenuTrigger,
 } from "./navigation-menu"
@@ -20,6 +21,8 @@ const meta: Meta<typeof NavigationMenu> = {
         component: `
 A horizontal navigation menu with dropdown content panels, animated transitions, and support for trigger items and direct links. Built on Radix; the open trigger's chevron rotates to point up.
 
+The bar is flat: no fill, no shadow, no ring. It sits on whatever holds it (a Header, the page), and that container is the raised thing if anything is. Triggers and links on it are subtle text links: muted at rest, inked in on a soft hover tint, never a button shape. Only the dropdown panel floats. \`NavigationMenuBarLink\` is a plain link that matches a trigger exactly (minus the chevron); \`active\` marks the current page in ink and medium weight. \`NavigationMenuPanelLink\` is a row inside an open panel.
+
 **Import**
 \`\`\`tsx
 import {
@@ -28,8 +31,8 @@ import {
   NavigationMenuItem,
   NavigationMenuTrigger,
   NavigationMenuContent,
-  NavigationMenuLink,
-  navigationMenuTriggerStyle,
+  NavigationMenuBarLink,
+  NavigationMenuPanelLink,
 } from "@eluan/core"
 \`\`\`
 
@@ -40,12 +43,12 @@ import {
     <NavigationMenuItem>
       <NavigationMenuTrigger>Clothing</NavigationMenuTrigger>
       <NavigationMenuContent>
-        {/* megamenu grid of NavigationMenuLink items */}
+        {/* megamenu grid of NavigationMenuPanelLink items */}
       </NavigationMenuContent>
     </NavigationMenuItem>
     <NavigationMenuItem>
-      {/* a standalone link, styled like a trigger via navigationMenuTriggerStyle() */}
-      <NavigationMenuLink href="#">Sale</NavigationMenuLink>
+      {/* a plain link that looks like a trigger without the chevron */}
+      <NavigationMenuBarLink href="#">Sale</NavigationMenuBarLink>
     </NavigationMenuItem>
   </NavigationMenuList>
 </NavigationMenu>
@@ -58,95 +61,6 @@ import {
 
 export default meta
 type Story = StoryObj<typeof meta>
-
-/**
- * A single megamenu link. Hover/focus state is handled in JS because Storybook
- * stories use inline styles (which cannot express `:hover`); all values are
- * pulled from design tokens.
- */
-const MegaLink = ({
-  children,
-  href = "#",
-}: {
-  children: React.ReactNode
-  href?: string
-}) => {
-  const [active, setActive] = React.useState(false)
-  return (
-    <NavigationMenuLink asChild>
-      <a
-        href={href}
-        onMouseEnter={() => setActive(true)}
-        onMouseLeave={() => setActive(false)}
-        onFocus={() => setActive(true)}
-        onBlur={() => setActive(false)}
-        style={{
-          backgroundColor: active ? "var(--interactive-bg-hover)" : "transparent",
-          borderRadius: "var(--curves-md)",
-          color: active ? "var(--interactive-fg)" : "var(--container-fg)",
-          display: "block",
-          fontSize: "var(--font-size-sm)",
-          padding: "var(--spacing-sm) var(--spacing-md)",
-          textDecoration: "none",
-          transitionDuration: "150ms",
-          transitionProperty: "background-color, color",
-          transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-        }}
-      >
-        {children}
-      </a>
-    </NavigationMenuLink>
-  )
-}
-
-/**
- * A top-level nav-bar link styled like a NavigationMenuTrigger (the look the
- * `navigationMenuTriggerStyle()` helper produces). Hover/focus state is handled
- * in JS because inline styles cannot express `:hover`; all values are pulled
- * from design tokens.
- */
-const NavBarLink = ({
-  children,
-  href = "#",
-}: {
-  children: React.ReactNode
-  href?: string
-}) => {
-  const [active, setActive] = React.useState(false)
-  return (
-    <NavigationMenuLink asChild>
-      <a
-        href={href}
-        onMouseEnter={() => setActive(true)}
-        onMouseLeave={() => setActive(false)}
-        onFocus={() => setActive(true)}
-        onBlur={() => setActive(false)}
-        style={{
-          alignItems: "center",
-          backgroundColor: active
-            ? "var(--interactive-bg-hover)"
-            : "var(--container-bg)",
-          borderRadius: "var(--curves-md)",
-          color: active ? "var(--interactive-fg)" : "var(--container-fg)",
-          display: "inline-flex",
-          fontSize: "var(--font-size-sm)",
-          fontWeight: 500,
-          height: "var(--size-lg)",
-          justifyContent: "center",
-          paddingBlock: "var(--spacing-sm)",
-          paddingInline: "var(--spacing-md)",
-          textDecoration: "none",
-          transitionDuration: "150ms",
-          transitionProperty: "background-color, color",
-          transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-          width: "max-content",
-        }}
-      >
-        {children}
-      </a>
-    </NavigationMenuLink>
-  )
-}
 
 /** A labelled column of megamenu links. */
 const MegaColumn = ({
@@ -169,13 +83,15 @@ const MegaColumn = ({
         fontSize: "var(--font-size-xs)",
         fontWeight: 400,
         marginBottom: "var(--spacing-xxs)",
-        padding: "0 var(--spacing-md)",
+        padding: "0 var(--spacing-sm)",
       }}
     >
       {heading}
     </div>
     {links.map((label) => (
-      <MegaLink key={label}>{label}</MegaLink>
+      <NavigationMenuPanelLink key={label} href="#">
+        {label}
+      </NavigationMenuPanelLink>
     ))}
   </div>
 )
@@ -337,7 +253,7 @@ export const Default: Story = {
           </NavigationMenuItem>
 
           <NavigationMenuItem>
-            <NavBarLink href="#">Sale</NavBarLink>
+            <NavigationMenuBarLink href="#">Sale</NavigationMenuBarLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
@@ -350,7 +266,7 @@ export const Simple: Story = {
     docs: {
       description: {
         story:
-          "A simple navigation menu with direct links and no dropdown content.",
+          "A simple navigation menu with direct links and no dropdown content. Home is the current page (`active`).",
       },
     },
   },
@@ -359,16 +275,18 @@ export const Simple: Story = {
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
-            <NavBarLink href="#">Home</NavBarLink>
+            <NavigationMenuBarLink href="#" active>
+              Home
+            </NavigationMenuBarLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavBarLink href="#">Shop</NavBarLink>
+            <NavigationMenuBarLink href="#">Shop</NavigationMenuBarLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavBarLink href="#">Sale</NavBarLink>
+            <NavigationMenuBarLink href="#">Sale</NavigationMenuBarLink>
           </NavigationMenuItem>
           <NavigationMenuItem>
-            <NavBarLink href="#">Contact</NavBarLink>
+            <NavigationMenuBarLink href="#">Contact</NavigationMenuBarLink>
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>

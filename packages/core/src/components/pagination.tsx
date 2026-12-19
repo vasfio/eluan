@@ -54,29 +54,64 @@ PaginationItem.displayName = "PaginationItem"
 type PaginationLinkSize = Extract<ButtonSize, "default" | "sm" | "lg" | "icon">
 
 export type PaginationLinkProps = {
+  /**
+   * Turn the item off. It renders as a disabled `<button>` (no href, out of
+   * the tab order) with a not-allowed cursor, e.g. Previous on the first page.
+   */
+  disabled?: boolean
   edge?: boolean
   isActive?: boolean
   size?: PaginationLinkSize
 } & Omit<React.ComponentProps<"a">, "className" | "style">
 
+// With an `href` the item is a link. Without one (page state held in React,
+// with an onClick) it renders a `<button type="button">`, so it stays
+// focusable and operable from the keyboard: an `<a>` with no href is neither.
 const PaginationLink = ({
+  disabled,
   edge,
   isActive,
   size = "icon",
   ...props
-}: PaginationLinkProps) => (
-  <a
-    aria-current={isActive ? "page" : undefined}
-    {...props}
-    {...stylex.props(
-      paginationLinkStyles.base,
-      motion.press,
-      paginationLinkSizeStyles[size],
-      isActive ? paginationLinkStyles.active : paginationLinkStyles.inactive,
-      edge && paginationLinkStyles.edge
-    )}
-  />
-)
+}: PaginationLinkProps) => {
+  const styleProps = stylex.props(
+    paginationLinkStyles.base,
+    motion.press,
+    paginationLinkSizeStyles[size],
+    isActive ? paginationLinkStyles.active : paginationLinkStyles.inactive,
+    edge && paginationLinkStyles.edge,
+    disabled && paginationLinkStyles.disabled
+  )
+
+  if (props.href != null && !disabled) {
+    return (
+      <a aria-current={isActive ? "page" : undefined} {...props} {...styleProps} />
+    )
+  }
+
+  // Anchor-only attributes have no meaning on a button; drop them.
+  const {
+    href: _href,
+    target: _target,
+    rel: _rel,
+    download: _download,
+    hrefLang: _hrefLang,
+    ping: _ping,
+    referrerPolicy: _referrerPolicy,
+    media: _media,
+    ...buttonProps
+  } = props
+
+  return (
+    <button
+      type="button"
+      aria-current={isActive ? "page" : undefined}
+      disabled={disabled}
+      {...(buttonProps as unknown as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+      {...styleProps}
+    />
+  )
+}
 PaginationLink.displayName = "PaginationLink"
 
 const PaginationPrevious = (
@@ -195,12 +230,18 @@ const paginationStyles = stylex.create({
 const paginationLinkStyles = stylex.create({
   base: {
     alignItems: "center",
+    // Buttons (items without an href) bring the UA's grey fill and font;
+    // reset both so a button item matches a link item.
+    appearance: "none",
+    backgroundImage: "none",
     borderWidth: 0,
     borderStyle: "solid",
     borderColor: "transparent",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     boxSizing: "border-box",
+    cursor: "pointer",
     display: "inline-flex",
+    fontFamily: "inherit",
     fontSize: "var(--font-size-sm)",
     fontWeight: 400,
     gap: "var(--spacing-xs)",
@@ -208,17 +249,17 @@ const paginationLinkStyles = stylex.create({
     textDecorationLine: "none",
     whiteSpace: "nowrap",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
     },
   },
   active: {
-    backgroundColor: "var(--item-selected-bg)",
-    borderColor: "var(--item-selected-bg)",
+    backgroundColor: "var(--interactive-bg-selected)",
+    borderColor: "var(--interactive-bg-selected)",
     borderWidth: 1,
-    color: "var(--item-selected-fg)",
+    color: "var(--interactive-fg-selected)",
   },
   inactive: {
     backgroundColor: {
@@ -230,6 +271,11 @@ const paginationLinkStyles = stylex.create({
     },
     color: "var(--interactive-fg)",
   },
+  disabled: {
+    backgroundColor: "transparent",
+    color: "var(--interactive-fg-disabled)",
+    cursor: "not-allowed",
+  },
   edge: {
     gap: "var(--spacing-xxs)",
     paddingLeft: "var(--spacing-sm)",
@@ -240,13 +286,13 @@ const paginationLinkStyles = stylex.create({
     paddingInline: "var(--spacing-md)",
   },
   sizeSm: {
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     fontSize: "var(--font-size-xs)",
     height: "var(--size-md)",
     paddingInline: "var(--spacing-sm)",
   },
   sizeLg: {
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     fontSize: "var(--font-size-base)",
     height: "var(--size-xl)",
     paddingInline: "var(--spacing-xl)",

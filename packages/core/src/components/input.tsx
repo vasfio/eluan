@@ -62,12 +62,12 @@ const styles = stylex.create({
   },
   input: {
     // A field is recessed: its own fill, a border and a faint inner shade.
-    backgroundColor: "var(--control-field-bg)",
-    borderColor: "var(--control-field-border)",
-    borderRadius: "var(--control-radius)",
+    backgroundColor: "var(--interactive-bg-field)",
+    borderColor: "var(--interactive-border-field)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     color: "var(--interactive-fg)",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -91,8 +91,8 @@ const styles = stylex.create({
       fontWeight: 500,
     },
     ":focus-visible": {
-      borderColor: "var(--control-focus-border)",
-      boxShadow: "var(--control-focus-ring)",
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
       outlineStyle: "none",
     },
     ":disabled": {
@@ -167,7 +167,7 @@ const styles = stylex.create({
       },
     },
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "var(--interactive-fg-alt)",
     cursor: "pointer",
     display: "inline-grid",
@@ -177,6 +177,12 @@ const styles = stylex.create({
     placeItems: "center",
     position: "absolute",
     right: "var(--spacing-lg)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   swapLayer: {
     gridArea: "1 / 1",

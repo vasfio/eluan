@@ -37,13 +37,13 @@ primitives.css   → --color-concrete-300, --color-blazeorange-500 …  (raw val
    ↑ referenced by
 modes.css        → --backgrounds-tertiary, --foregrounds-primary, --borders-primary …  (light/dim/dark)
    ↑ referenced by
-themes.css       → --container-bg, --interactive-bg-selected, --action-primary-bg-hover … (semantic — what components use)
+themes.css       → --container-bg, --interactive-bg-active, --action-primary-bg-hover … (semantic — what components use)
 ```
 
 Two things sit around those layers:
 
 - **The grey ramp.** `themes.css` also sets `--color-neutral-0` … `--color-neutral-950` (in `eluan` these alias `--color-concrete-*`), and `modes.css` builds every mode from that one ramp. Light: cards white, ground paper (step 50), text ink (step 800). Dark: ground step 950, cards 900, raised controls 800. Dim is a soft light mode read deeper on the same ramp; it has no ramp or palette of its own. Each mode also sets `--borders-primary` (the hairline) and `--borders-secondary` (the border of a field or control).
-- **The look** (`styles.css`). One fixed look, no style axis and nothing to choose. Its tokens say what is flat, raised, lit and recessed, and name no colour: the page is a paper ground (`--shell-ground`); cards and tables are flat, a surface fill plus a hairline with no shadow (`--surface-bg`, `--surface-border`); controls (buttons, select triggers, the selected segment) are raised capsules (`--control-bg`, `--control-shadow`); the primary button is the one lit thing (the accent with a glow); inputs and the tracks of switches, sliders and segmented controls are recessed (`--control-field-*`, `--control-well-*`); menus, popovers, toasts and dialogs float on the elevation levels in `modes.css`. A theme changes colour only, never the look.
+- **The look** (derived tokens in `styles.css`). One fixed look, no style axis and nothing to choose. Its tokens are ordinary schema tokens (`--backgrounds-*`, `--interactive-*`, `--action-*`, `--elevation-*`); they say what is flat, raised, lit and recessed, and name no colour: the page is a paper ground (`--backgrounds-page`); cards and tables are flat, a surface fill plus a hairline with no shadow (`--container-bg`, `--container-border`); controls (buttons, select triggers, the selected segment) are raised capsules (`--interactive-bg-raised`, `--elevation-control`); the primary button is the one lit thing (the accent with a glow); inputs and the tracks of switches, sliders and segmented controls are recessed (`--interactive-bg-field`, `--interactive-bg-well`, `--elevation-field`, `--elevation-well`); menus, popovers, toasts and dialogs float on the elevation levels in `modes.css`. A theme changes colour only, never the look.
 
 Active scope is set via attribute selectors — components don't have to know about the layers, they only read the **semantic** tokens through `var(--…)`:
 
@@ -59,13 +59,13 @@ Active scope is set via attribute selectors — components don't have to know ab
 
 Spacing density adjusts every `--spacing-*` and `--size-*` token (a control is 28 / 36 / 44px tall in compact / standard / wide) and nothing else. It does not change text: font size, line height and tracking belong to the typeset axis.
 
-Curves (`curves.css`) governs surfaces only. Two roles carry almost every corner: `--surface-radius` (cards, tables, dialogs, panels: 6px sharp, 12px slight, 20px sweeping at standard density, stepping down in compact and up in wide) is what `data-curves` sets, along with the small `--curves-*` scale for inner parts; `--control-radius` (buttons, inputs, selects, segmented controls, chips, switches) is always a capsule, whatever the curves setting. The default is `sweeping`.
+Curves (`curves.css`) is the one corner scale: `--curves-xxs` … `--curves-xl` for small inner parts, `--curves-container` for cards, tables, dialogs and panels (6px sharp, 12px slight, 20px sweeping at standard density, stepping down in compact and up in wide), and `--curves-control` for buttons, inputs, selects, segmented controls, chips and switches. `data-curves` sets the first two; `--curves-control` is always a capsule, whatever the curves setting. The default is `sweeping`.
 
 `data-typeset` is the odd one out: leave it **off** (the Provider's default `typeset="auto"`) and type sizes stay viewport-fluid via `clamp()`. Setting it to `small`, `medium` or `large` pins the whole scale — or any subtree — to one static column; `app` pins the whole-pixel scale for app screens (11, 12, 13, 14, 16, 20, 24…).
 
 There is **exactly one built-in theme**: `eluan`, concrete greys (a warm, faintly green grey ramp, `--color-concrete-*`) with blaze orange `#FF5100` as the accent. Everything else is a consumer theme defined with `createTheme()` (or generated with `@eluan/theme-generator`) — that consumer themeability is the point of the system, so never propose adding a second built-in theme to the library. The previously shipped `industrial-retro`, `lime`, `bold`, `beige`, and `funky` themes were removed. Don't reference them.
 
-Where the accent goes: the primary action is the accent as picked, the same colour in light, dim and dark, with white text (about 3.3:1 on the built-in orange, an intentional exception to the 4.5:1 text floor). Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring (`--focus-ring`) take the accent. A selected row, tree node, page or pressed toggle is quiet: `--item-selected-bg` and `--item-selected-fg`.
+Where the accent goes: the primary action is the accent as picked, the same colour in light, dim and dark, with white text (about 3.3:1 on the built-in orange, an intentional exception to the 4.5:1 text floor). Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring (`--interactive-border-focus`) take the accent. A selected row, tree node, page or pressed toggle is quiet: `--interactive-bg-selected` and `--interactive-fg-selected`.
 
 ---
 
@@ -161,7 +161,7 @@ Behind the scenes: `createTheme` returns `{ name, extends, css }` where `css` is
 
 For values that differ by mode, add `modes: { dark: { … } }` (or `dim`); each becomes a `[data-theme-custom="<name>"][data-mode="<mode>"]` rule layered after the base one. `@eluan/theme-generator` returns a generated theme in this shape already: `generateTheme(…).customTheme` (`extends: "eluan"`) goes straight into `customThemes` and covers light, dim and dark, and `createThemeOptions` (`{ tokens, modes: { dim, dark } }`) spreads into `createTheme()`.
 
-A generated theme states only the grey ramp (`--color-neutral-0` … `--color-neutral-950`), the primary action tokens, and the status and chart colours, per mode. The grey-derived tokens (`--container-*`, `--interactive-*`, the Outline, Ghost and Secondary button tokens, `--backgrounds-*`, `--foregrounds-*`) are not in the output: the base theme builds them from the ramp. Step 500 of the accent ramp is the picked colour (when its OKLCH lightness is between 0.45 and 0.90). Options: `accents` (1 to 3), `neutral` (a hex or `"none"`: the colour the greys are tinted toward; defaults to the first accent), `neutralTint` (0 to 1 strength), `neutralTintRatio` (default 0.04, used when neither of the previous two is set), `minContrast` (default 4.5), `darkLift` (default 0.08; brightens status and chart colours in dark, not the primary action) and `dimChroma` (default 0.8; quiets status and chart colours in dim). `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns every token's value for a mode when something needs them all.
+A generated theme states only the grey ramp (`--color-neutral-0` … `--color-neutral-950`), the primary action tokens, `--interactive-accent` (the focus colour's input: the second accent, or one derived from the first, at the step whose focus ring clears 3:1 in every mode), and the status and chart colours (each on its own fixed hue, nudged off the accent), per mode. The grey-derived tokens (`--container-*`, `--interactive-*`, `--action-secondary-*`, `--action-tertiary-*`, `--action-ghost-*`, `--backgrounds-*`, `--foregrounds-*`) are not in the output unless a contrast correction moved one: the base theme builds them from the ramp and the accent. Step 500 of the accent ramp is the picked colour (when its OKLCH lightness is between 0.45 and 0.90). Options: `accents` (1 to 3), `neutral` (a hex or `"none"`: the colour the greys are tinted toward; defaults to the first accent), `neutralTint` (0 to 1 strength), `neutralTintRatio` (default 0.04, used when neither of the previous two is set), `minContrast` (default 4.5), `darkLift` (default 0.08; brightens status and chart colours in dark, not the primary action) and `dimChroma` (default 0.8; quiets status and chart colours in dim). `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns every token's value for a mode when something needs them all.
 
 ---
 
@@ -229,11 +229,11 @@ const styles = stylex.create({
   base: {
     display: "inline-flex",
     alignItems: "center",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     fontSize: "var(--font-size-sm)",
     gap: "var(--spacing-xs)",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -299,7 +299,7 @@ Key rules this pattern encodes:
 
 - **`stylex.props(...)` is spread onto the element** (`{...stylex.props(a, b, cond && c)}`), never assigned to `className`/`style` by hand. Conditionals are passed inline; a falsy entry is ignored.
 - **Variant/size maps use `satisfies Record<Union, stylex.StyleXStyles>`** so adding a union member without a matching style is a type error.
-- **Tokens are referenced as plain `var(--…)` strings** inside StyleX property values — `backgroundColor: "var(--container-bg)"`, `height: "var(--size-lg)"`, `borderRadius: "var(--control-radius)"`.
+- **Tokens are referenced as plain `var(--…)` strings** inside StyleX property values — `backgroundColor: "var(--container-bg)"`, `height: "var(--size-lg)"`, `borderRadius: "var(--curves-control)"`.
 - **Pseudo-classes and attribute/media selectors are nested objects**: `":hover"`, `":focus-visible"`, `":disabled"`, `"[data-state=open]"`, `"@media (min-width: 640px)"`.
 
 ### Reduced-motion gating
@@ -356,7 +356,7 @@ const styles = stylex.create({
     backgroundColor: "var(--container-bg)",
     color: "var(--container-fg)",
     fontSize: "var(--font-size-sm)",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
   },
 })
 ```
@@ -365,24 +365,24 @@ const styles = stylex.create({
 `--container-bg` · `--container-bg-alt` (subtle alternate) · `--container-fg` · `--container-fg-alt` (muted text) · `--container-fg-inverse` · `--container-border` · `--container-border-alt`
 
 ### Interactive surfaces (inputs, hoverable items)
-`--interactive-bg-selected` and `--interactive-bg-active` are the accent (they alias `--action-primary-bg`): the fill of switches, checks, radios, sliders, progress and the chosen calendar day. A selected row, tree node, page or pressed toggle uses `--item-selected-bg` / `--item-selected-fg` instead.
+`--interactive-bg-active` and `--interactive-fg-active` are the accent (they alias `--action-primary-bg` and `--action-primary-fg`): the fill of switches, checks, radios, sliders, progress and the chosen calendar day. A selected row, tree node, page or pressed toggle uses `--interactive-bg-selected` / `--interactive-fg-selected` instead.
 
 `--interactive-bg` · `--interactive-bg-hover` · `--interactive-bg-active` · `--interactive-bg-selected` · `--interactive-bg-disabled` · `--interactive-bg-alt` · `--interactive-bg-alt2` · `--interactive-bg-inverse` · `--interactive-fg` · `--interactive-fg-hover` · `--interactive-fg-alt` (muted/icon color — also the leading-icon color in `Input`) · `--interactive-fg-active` · `--interactive-fg-selected` · `--interactive-fg-disabled` · `--interactive-fg-inverse` · `--interactive-border` · `--interactive-border-alt` · `--interactive-border-disabled`
 
 ### Action-primary (CTA buttons)
-`--action-primary-bg` · `-bg-hover` · `-bg-active` · `-bg-selected` · `-bg-disabled` · `-bg-inverse` · `--action-primary-fg` · `-fg-hover` · `-fg-active` · `-fg-selected` · `-fg-disabled` · `-fg-inverse`
+`--action-primary-bg` · `-bg-hover` · `-bg-active` · `-bg-selected` · `-bg-disabled` · `-bg-inverse` · `--action-primary-fg` · `-fg-active` · `-fg-selected` · `-fg-disabled` · `-fg-inverse` · `--action-primary-border`. The button reads `-bg`, `-bg-hover`, `-bg-active`, `-fg` and `-border`; the rest are theme outputs no component reads yet.
 
-### Action-secondary (outline buttons) / Action-tertiary (ghost buttons) / Action-neutral (secondary buttons)
-`--action-secondary-*` and `--action-tertiary-*` follow the same `bg / border / fg` families with `-hover`, `-active`, `-selected`, `-disabled`, `-alt`, `-inverse` suffixes. `--action-neutral-bg`, `--action-neutral-bg-hover` and `--action-neutral-fg` are the `Button` `secondary` grey fill.
+### One --action-* set per Button variant
+Each Button variant reads only its own set, named for it: `default` → `--action-primary-*`; `secondary` → `--action-secondary-fg|border|bg|bg-hover|bg-active|sheen|shadow` (rest fill `--action-secondary-bg`: `--interactive-bg-raised` in light and dim, `transparent` in dark; in dark it is also flat, with no sheen or drop, and takes the surface it sits on); `tertiary` → `--action-tertiary-fg|bg|bg-hover|bg-active|border|border-hover`; `ghost` → `--action-ghost-fg|fg-hover|bg-hover`; `destructive` → `--destructive-solid-*`. Secondary and tertiary labels are the same accent mix but separate tokens. `--action-neutral-bg`, `--action-neutral-bg-hover` and `--action-neutral-fg` are the Toast's cancel button (no Button variant reads them). There are no `-selected`, `-disabled`, `-alt` or `-inverse` secondary/tertiary tokens: disabled buttons fade with opacity.
 
 ### Status / tone colors
 `--positive-*`, `--cautionary-*`, `--destructive-*`, `--informative-*`, `--important-*` (each with `bg` / `bg-alt` / `bg-inverse` / `border` / `border-alt` / `fg` / `fg-alt` / `fg-strong` where defined). Reminder: the `caution` tone → `--cautionary-*`.
 
-### The look (`styles.css`)
-`--shell-ground` (the page) · `--surface-bg` · `--surface-border` · `--surface-shadow` (none) · `--item-selected-bg` · `--item-selected-fg` · `--nav-active-bg` · `--control-bg` · `--control-bg-hover` · `--control-shadow` · `--control-thumb-bg` · `--control-thumb-shadow` · `--control-solid-sheen` · `--control-solid-shadow` (the primary button only) · `--control-well-bg` · `--control-well-shadow` · `--control-field-bg` · `--control-field-border` · `--control-field-shadow` · `--control-focus-border` · `--control-focus-ring` · `--focus-ring`. Components read these for their role (flat, raised, lit, recessed) instead of deciding for themselves. They follow the theme and the mode; a theme never sets them.
+### Derived role tokens (`styles.css`)
+Schema tokens built from other tokens, declared in `styles.css` per mode: `--backgrounds-page` (the page) · `--interactive-bg-selected` · `--interactive-fg-selected` · `--interactive-bg-current` · `--interactive-bg-raised` · `--interactive-bg-raised-hover` · `--interactive-bg-thumb` · `--interactive-bg-well` · `--interactive-fg-well` · `--interactive-bg-field` · `--interactive-border-field` · `--interactive-border-focus` · `--action-primary-border` · `--destructive-solid-border` · `--action-secondary-fg|border|bg|bg-hover|bg-active|sheen|shadow` · `--action-tertiary-fg|bg-base|bg|bg-hover|bg-active|border|border-hover` · `--action-ghost-fg|fg-hover|bg-hover` · `--elevation-control-sheen` · `--elevation-control-solid-sheen` · `--elevation-focus`. Their shadows are in `modes.css`: `--elevation-control`, `--elevation-control-solid` (filled buttons), `--elevation-thumb`, `--elevation-well`, `--elevation-field`. Components read these for their role (flat, raised, lit, recessed) instead of deciding for themselves. They follow the theme and the mode; a theme never sets them. Every token is in a family listed in `SCHEMA_FAMILIES` (`scripts/lint-tokens.mjs`); `pnpm lint` fails on any other.
 
 ### Base semantic aliases (mode layer)
-`--backgrounds-primary|secondary|tertiary|quaternary|quinary`, `--foregrounds-primary|secondary|tertiary|quaternary|quinary` and `--borders-primary|secondary` (hairline; field and control border) — what theme tokens are built from, themselves built from the theme's grey ramp `--color-neutral-0` … `--color-neutral-950`. Components never read them: a custom theme sets the theme tokens, so a component on the mode layer would ignore it. Use the theme token instead, or add one.
+`--backgrounds-primary|secondary|tertiary|quaternary|quinary`, `--foregrounds-primary|secondary|tertiary|quaternary|quinary` and `--borders-primary|secondary` (hairline; field and control border) — what theme tokens are built from, themselves built from the theme's grey ramp `--color-neutral-0` … `--color-neutral-950`. Components never read them (except `--backgrounds-page` and `--backgrounds-overlay`, which are derived): a custom theme sets the theme tokens, so a component on the mode layer would ignore it. Use the theme token instead, or add one.
 
 ### Data-viz palette
 `--dataviz-1-main` · `--dataviz-1-tint` · `--dataviz-1-shade` (and `-2-` through `-8-`)
@@ -394,21 +394,21 @@ const styles = stylex.create({
 - Font sizes: `--font-size-xs|sm|base|lg|xl|2xl|3xl|4xl|5xl`. These are **not** static values: each alias points at one typeset *step* (`xs` → `neg2`, `sm` → `neg1`, `base` → `0`, `lg` → `1` … `5xl` → `6`), the same in every density, and the step's value follows the typeset (viewport-fluid unless pinned). Density never changes text size. The old numeric primitives (`--font-size-12` … `--font-size-60`) were removed. Each alias has a `--line-height-*` and `--letter-spacing-*` companion on the same step (`--line-height-sm`, `--letter-spacing-sm`); apply the three together.
 - Spacing: `--spacing-xxs|xs|sm|md|lg|xl|2xl|3xl|4xl` (density-driven)
 - Sizes (component heights / icon dimensions): `--size-xxs|xs|sm|md|lg|xl|2xl|3xl|4xl` (density-driven)
-- Radius: `--control-radius` for controls (always a capsule; `--control-radius-multiline` for a textarea or other control taller than one line), `--surface-radius` for cards, tables, dialogs and panels (curves-axis-driven, and stepped by density), and `--curves-xxs|xs|sm|md|lg|xl` for small inner parts such as a checkbox corner or a menu item (curves-axis-driven)
+- Radius: `--curves-control` for controls (always a capsule; `--curves-control-multiline` for a textarea or other control taller than one line), `--curves-container` for cards, tables, dialogs and panels (curves-axis-driven, and stepped by density), and `--curves-xxs|xs|sm|md|lg|xl` for small inner parts such as a checkbox corner or a menu item (curves-axis-driven)
 
 ### Focus color (the system-wide focus indicator)
-`var(--focus-ring)` is the standard focus color: the accent (`--action-primary-bg`), set in `styles.css`, so a theme that changes the primary action changes the ring too. Controls draw it as an **outline**, applied in a `":focus-visible"` block:
+`var(--interactive-border-focus)` is the standard focus color: the theme's second accent (`--interactive-accent`, falling back to `--action-primary-bg`), adjusted per mode in `styles.css` so it clears 3:1 on the card and the ground. Controls draw it as an **outline**, applied in a `":focus-visible"` block:
 
 ```tsx
 ":focus-visible": {
-  outlineColor: "var(--focus-ring)",
+  outlineColor: "var(--interactive-border-focus)",
   outlineOffset: "1px",
   outlineStyle: "solid",
   outlineWidth: "1px",
 },
 ```
 
-Fields are the exception in shape, not colour: a focused field takes the accent on its border with a soft ring (`--control-focus-border`, `--control-focus-ring`).
+Fields are the exception in shape, not colour: a focused field takes the accent on its border with a soft ring (`--interactive-border-focus`, `--elevation-focus`).
 
 Only deviate when there's a real semantic reason: validation states ring in their tone's foreground, and a control on a coloured surface (Banner's dismiss button) rings in `currentColor`. Never use `--interactive-border` for focus; it's a pale border token.
 
@@ -418,7 +418,7 @@ Only deviate when there's a real semantic reason: validation states ring in thei
 
 These are the patterns the codebase already follows. Match them when extending Eluan:
 
-1. **Use semantic tokens, never hex or legacy shadcn aliases.** No `bg-primary`, `text-foreground`, hardcoded `#hex`/`rgb()`, or raw pixel values in shipped components. Always reference tokens as `var(--…)` strings inside StyleX: `backgroundColor: "var(--container-bg)"`, `color: "var(--container-fg-alt)"`, `height: "var(--size-lg)"`, `borderRadius: "var(--control-radius)"`.
+1. **Use semantic tokens, never hex or legacy shadcn aliases.** No `bg-primary`, `text-foreground`, hardcoded `#hex`/`rgb()`, or raw pixel values in shipped components. Always reference tokens as `var(--…)` strings inside StyleX: `backgroundColor: "var(--container-bg)"`, `color: "var(--container-fg-alt)"`, `height: "var(--size-lg)"`, `borderRadius: "var(--curves-control)"`.
 
 2. **Model variants as `stylex.create` entries plus a lookup map.** Each variant/size is a named rule in the `stylex.create({...})` object; a `satisfies Record<Union, stylex.StyleXStyles>` map resolves the active key. See `button.tsx`, `badge.tsx`, `banner.tsx`.
 
@@ -428,9 +428,9 @@ These are the patterns the codebase already follows. Match them when extending E
 
 5. **`forwardRef` + `displayName` on every public component**, and **export the `*Props` type(s)** and any variant unions. Props omit `className`/`style`.
 
-6. **Density & shape come from tokens, not literals.** Spacing/sizing use `--spacing-*` / `--size-*` (they adjust for compact/standard/wide). A control's corner is `--control-radius` (always a capsule); a surface's is `--surface-radius` (the curves axis lets users pick `sharp` → `slight` → `sweeping` globally); `--curves-*` is for small inner parts. Don't bake in fixed px.
+6. **Density & shape come from tokens, not literals.** Spacing/sizing use `--spacing-*` / `--size-*` (they adjust for compact/standard/wide). A control's corner is `--curves-control` (always a capsule); a card's, dialog's or panel's is `--curves-container` (the curves axis lets users pick `sharp` → `slight` → `sweeping` globally); `--curves-xxs` … `--curves-xl` are for small inner parts. Don't bake in fixed px.
 
-   **The look comes from tokens too.** A flat surface reads `--surface-bg` / `--surface-border` and carries no shadow; a raised control reads `--control-bg` / `--control-shadow`; a field reads `--control-field-bg` / `--control-field-border` / `--control-field-shadow`; a track reads `--control-well-bg` / `--control-well-shadow`. Don't hand-write a `box-shadow`, gradient or inset to imitate one.
+   **The look comes from tokens too.** A flat surface reads `--container-bg` / `--container-border` and carries no shadow; a raised control reads `--interactive-bg-raised` / `--elevation-control`; a field reads `--interactive-bg-field` / `--interactive-border-field` / `--elevation-field`; a track reads `--interactive-bg-well` / `--elevation-well`. Don't hand-write a `box-shadow`, gradient or inset to imitate one.
 
 7. **Gate animation on reduced motion** using the media-query object syntax shown above; use `stylex.keyframes` for frames.
 
@@ -448,7 +448,7 @@ These are the patterns the codebase already follows. Match them when extending E
 |---|---|
 | `backgroundColor: "var(--container-bg)"` | hardcode `"#fff"` or reach for a `background` alias |
 | `color: "var(--container-fg-alt)"` | hardcode a gray, or invent a `muted` alias |
-| `borderRadius: "var(--surface-radius)"` on a surface, `"var(--control-radius)"` on a control | hardcode `"8px"` (breaks the curves axis and the capsule shape) |
+| `borderRadius: "var(--curves-container)"` on a card or panel, `"var(--curves-control)"` on a control | hardcode `"8px"` (breaks the curves axis and the capsule shape) |
 | `height: "var(--size-lg)"` | hardcode `"40px"` (breaks density) |
 | `fontSize: "var(--font-size-sm)"`, or a typeset step via `Typography` | hardcode `"14px"` (breaks the typeset axis and fluid sizing) |
 | Use `<EluanProvider>` + `useEluanTheme()` | Manually manage the `data-*` attributes |
@@ -501,8 +501,8 @@ There is one test suite per component (74 suites under `packages/core/src/compon
 - **Redeclaring all ~150 tokens in a custom theme** — `extends` defaults to `"eluan"`, so override only what changes; use `@eluan/theme-generator` for a full brand palette.
 - **Custom theme names that collide with the built-in** (`eluan`) — the Provider throws at mount.
 - **Adding a style axis or a second look**: there is one look, it lives in `styles.css`, and there is nothing to choose.
-- **Changing the look from a theme**: a theme sets colour and fonts; it doesn't override `--control-*`, `--surface-*`, `--shell-*` or `--elevation-*`.
-- **Using the accent for a selected row, current nav item or pressed toggle**: those are quiet (`--item-selected-bg`, `--nav-active-bg`); the accent is for the primary action, switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring.
+- **Changing the look from a theme**: a theme sets colour and fonts; it doesn't override the tokens styles.css derives (`--backgrounds-page`, `--interactive-bg-raised`, `--interactive-bg-well`, `--interactive-bg-field`, the `--action-secondary-*` and `--action-tertiary-*` tints), `--curves-*` or `--elevation-*`.
+- **Using the accent for a selected row, current nav item or pressed toggle**: those are quiet (`--interactive-bg-selected`, `--interactive-bg-current`); the accent is for the primary action, switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring.
 - **A shadow on a card or table "for depth", or a square corner on a control**: flat surfaces carry a hairline and no shadow; controls are capsules whatever `data-curves` says.
 - **Making density change text size**: `data-spacing` moves `--spacing-*` and `--size-*` only; type belongs to the typeset axis.
 - **Giving dim a ramp or palette of its own**: light, dim and dark are all built from the theme's one grey ramp.

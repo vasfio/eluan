@@ -53,3 +53,14 @@ export const AllVariants: Story = {
     </div>
   ),
 }
+
+// The remove button is a Tab stop: tab to it to see the focus ring.
+export const Removable: Story = {
+  render: () => (
+    <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-sm)" }}>
+      <Badge removable>Default</Badge>
+      <Badge variant="secondary" removable>Secondary</Badge>
+      <Badge variant="outline" removable>Outline</Badge>
+    </div>
+  ),
+}

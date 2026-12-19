@@ -53,7 +53,7 @@ The props above are the defaults (except `defaultMode`, which follows the OS whe
 
 - **`data-mode`** (`light` / `dim` / `dark`): which mode the theme resolves against. All three are built from the theme's one grey ramp, `--color-neutral-0` to `--color-neutral-950` (in the built-in theme these alias `--color-concrete-*`). Light has white cards on a paper ground (step 50) with ink text (step 800). Dark has the ground at step 950, cards at 900 and raised controls at 800. Dim is a soft light mode read deeper on the same ramp; it has no ramp of its own.
 - **`data-spacing`** (`compact` / `standard` / `wide`): spacing (`--spacing-*`) and sizes (`--size-*`; a control is 28 / 36 / 44px tall). It does not change text size.
-- **`data-curves`** (`sharp` / `slight` / `sweeping`, the default): how round surfaces are. `--surface-radius` (cards, tables, dialogs, panels) is 6px, 12px or 20px at standard density, stepping down in compact and up in wide; the small `--curves-*` scale is for inner parts. Controls are always capsules (`--control-radius`), whatever the curves setting.
+- **`data-curves`** (`sharp` / `slight` / `sweeping`, the default): how round things are. It sets the curves scale: `--curves-xxs` … `--curves-xl` for small parts, and `--curves-container` for cards, tables, dialogs and panels (6px, 12px or 20px at standard density, stepping down in compact and up in wide). `--curves-control` is for controls and is always a capsule, whatever the curves setting.
 - **`data-typeset`** (`app` / `small` / `medium` / `large`, or absent): font size, line height and tracking.
 
 ---
@@ -183,9 +183,10 @@ A generated theme is small on purpose. It states only:
 
 - **The grey ramp**, `--color-neutral-0` to `--color-neutral-950`. By default the greys carry a faint tint of the first accent (`neutralTintRatio`, 0.04); pass `neutral` (a hex, or `"none"` for pure grey) to name the colour they are tinted toward, and `neutralTint` (0 to 1) for the strength.
 - **The primary action**, `--action-primary-*`. Step 500 of the accent ramp is the colour you picked (when its OKLCH lightness is between 0.45 and 0.90), and the primary button uses it unchanged in light, dim and dark, with white text. White on a saturated mid-tone is about 3.3:1 on the built-in orange: an intentional exception to the 4.5:1 text floor, and the report says when it applies.
-- **Status and chart colours**, per mode.
+- **`--interactive-accent`**, the focus colour's input: your second accent, or, with one accent, a colour derived from it (its complement on the OKLCH wheel, out of the error red's way). The generator picks the step of its ramp whose focus ring (as `styles.css` derives it per mode) clears 3:1 on the card, the ground and a raised control in light, dim and dark.
+- **Status and chart colours**, per mode. Each status colour keeps its own fixed hue (error 27, warning 75, success 147, info 255 degrees in OKLCH), stepping up to 16 degrees aside when the accent sits on it, with error and warning at least 44 degrees apart, so a dark, greyish accent still gets four distinct status colours.
 
-The grey-derived tokens (`--container-*`, `--interactive-*`, the Outline, Ghost and Secondary button tokens, `--backgrounds-*`, `--foregrounds-*`) are not in the output. The base theme builds them from the ramp in every mode, so components and any CSS of your own that reads them match the theme. If you need every token's value for a mode (for swatches or an audit), `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
+The derived tokens (`--container-*`, `--interactive-*`, `--action-secondary-*`, `--action-tertiary-*`, `--action-ghost-*`, `--backgrounds-*`, `--foregrounds-*`, the focus colour) are not in the output, unless a contrast correction moved one (an accent label on a light or dark, greyish accent can be taken toward the ink; the theme then states it in every mode). The base theme builds them from the ramp in every mode, so components and any CSS of your own that reads them match the theme. If you need every token's value for a mode (for swatches or an audit), `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
 
 Contrast is checked for every pair in all three modes (`minContrast`, 4.5 by default), and status and chart colours are adjusted per mode:
 
@@ -222,12 +223,13 @@ The full list lives in `packages/tokens/src/themes.css`. The most commonly custo
 | **Grey ramp** | `--color-neutral-0` … `--color-neutral-950`: the one ramp every mode builds its surfaces, text and borders from. Changing it re-tints light, dim and dark together |
 | **Fonts** | `--font-heading`, `--font-body`, `--font-mono` (monospace is Paper Mono, a variable font vendored with `@eluan/tokens`) |
 | **Containers** (cards, popovers, tables, etc.) | `--container-bg`, `--container-fg`, `--container-bg-alt`, `--container-border`, `--container-border-alt` |
-| **Interactive surfaces** (inputs, hoverable items; `-selected` is the accent fill of switches, checks and sliders) | `--interactive-bg`, `--interactive-bg-hover`, `--interactive-bg-selected`, `--interactive-fg`, `--interactive-fg-alt`, `--interactive-fg-selected`, `--interactive-border`, `--interactive-border-alt` |
-| **Focus** | `--focus-ring`: the keyboard focus outline on every control. It is the accent (`--action-primary-bg`), so a theme that sets the primary action sets the ring too. Override it only if your accent doesn't reach 3:1 against the card (`--container-bg`) and the page ground |
+| **Interactive surfaces** (inputs, hoverable items; `-active` is the accent fill of switches, checks and sliders, `-selected` the quiet fill of a chosen row) | `--interactive-bg`, `--interactive-bg-hover`, `--interactive-bg-active`, `--interactive-fg`, `--interactive-fg-alt`, `--interactive-fg-active`, `--interactive-border`, `--interactive-border-alt` |
+| **Interactive accent / focus** | `--interactive-accent`: the theme's second accent (teal, Blue Chill 600, in `eluan`). Keyboard focus derives from it: `--interactive-border-focus` (every control's 1px outline and a focused field's border) and `--elevation-focus` (a field's soft halo), taken as set in light, deepened a little in dim and lifted toward white in dark so the ring clears 3:1 on the card and the ground. A custom theme inherits `eluan`'s teal; set `--interactive-accent` to your own, or to `initial` to fall back to the primary accent. Don't set `--interactive-border-focus` itself |
 | **Action — primary** (CTA buttons) | `--action-primary-bg`, `--action-primary-bg-hover`, `--action-primary-bg-active`, `--action-primary-fg` |
-| **Action — secondary** (outline buttons) | `--action-secondary-bg-hover`, `--action-secondary-border`, `--action-secondary-fg` |
-| **Action — tertiary** (ghost buttons) | `--action-tertiary-fg`, `--action-tertiary-fg-alt` (hover text; the hover fill is `--interactive-bg-hover`) |
-| **Action — neutral** (secondary buttons) | `--action-neutral-bg`, `--action-neutral-bg-hover`, `--action-neutral-fg` |
+| **Action — secondary** (the `secondary` button) | `--action-secondary-fg`, `--action-secondary-border`, `--action-secondary-bg` (the rest fill: `--interactive-bg-raised` in light and dim, `transparent` in dark), `--action-secondary-bg-hover`, `--action-secondary-bg-active` (the accent over `--action-secondary-bg`), `--action-secondary-sheen` and `--action-secondary-shadow` (the raised sheen and drop in light and dim, `none` in dark): derived from `--action-primary-bg` in `styles.css`, so a theme normally leaves them alone. In dark the button is flat and takes the surface it sits on |
+| **Action — tertiary** (the `tertiary` button) | `--action-tertiary-fg` (its label: the same accent mix as `--action-secondary-fg`, a separate token so a theme can set one without the other), `--action-tertiary-bg`, `--action-tertiary-bg-hover`, `--action-tertiary-bg-active`, `--action-tertiary-border`, `--action-tertiary-border-hover`: the accent tint, derived in `styles.css` over `--action-tertiary-bg-base` (`--interactive-bg-raised` in light and dim, `transparent` in dark, so the tint lies over the surface the button sits on) |
+| **Action — ghost** (the `ghost` button) | `--action-ghost-fg`, `--action-ghost-fg-hover` (ink), `--action-ghost-bg-hover` (the quiet hover fill) |
+| **Destructive button** | `--destructive-solid-bg`, `--destructive-solid-bg-hover`, `--destructive-solid-bg-active`, `--destructive-solid-fg` |
 | **Status colors** | `--positive-bg/fg`, `--cautionary-bg/fg`, `--destructive-bg/fg`, `--informative-bg/fg` |
 | **Data viz palette** | `--dataviz-1-main`/`-tint`/`-shade` … `--dataviz-8-main`/`-tint`/`-shade` |
 
@@ -235,17 +237,18 @@ Tokens you don't override fall through to the `extends` theme.
 
 ### Where the accent goes
 
-The primary action is the accent as picked: the same colour in light, dim and dark, with white text (`--action-primary-bg`, `--action-primary-fg`). Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring take the accent from there. A selected row, tree node, page or pressed toggle is quiet instead: `--item-selected-bg` and `--item-selected-fg`.
+The primary action is the accent as picked: the same colour in light, dim and dark, with white text (`--action-primary-bg`, `--action-primary-fg`). The `secondary` button (accent border and text) and `tertiary` button (a flat accent tint with a faint accent border) derive from it too (`--action-secondary-*`, `--action-tertiary-*`, declared in `styles.css`), as do switches, checks, radios, sliders, progress and the chosen calendar day. Keyboard focus takes the second accent instead (see above). A selected row, tree node, page or pressed toggle is quiet instead: `--interactive-bg-selected` and `--interactive-fg-selected`.
 
 ### What a theme doesn't change
 
-There is one look and no style to choose. It comes from tokens that follow the theme and the mode, so a theme never needs to set them:
+There is one look and no style to choose. It comes from schema tokens that follow the theme and the mode (`styles.css` derives the ones built from other tokens), so a theme never needs to set them:
 
-- The page is a paper ground (`--shell-ground`).
-- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--surface-bg`, `--surface-border`).
-- Controls (buttons, select triggers, the selected segment) are raised capsules (`--control-bg`, `--control-shadow`).
-- The primary button is the one lit thing: the accent, with a glow.
-- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--control-field-*`, `--control-well-*`).
+- The page is a paper ground (`--backgrounds-page`).
+- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--container-bg`, `--container-border`).
+- Controls (buttons, select triggers, the selected segment) are raised capsules (`--interactive-bg-raised`, `--elevation-control`).
+- Filled buttons are lit: the primary in the accent, the destructive in a solid deep red (Torch Red 700, darker than the accent), each with a 1px edge a step darker than its fill, under a top-to-bottom sheen with one light 0 1px 2px drop (`--elevation-control-solid-sheen`, `--elevation-control-solid`).
+- Tooltips are inverse in every mode (`--container-bg-inverse`, `--container-fg-inverse`).
+- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--interactive-bg-field`, `--interactive-bg-well`, `--elevation-field`, `--elevation-well`).
 - Menus, popovers, toasts and dialogs float on elevation levels.
 
 The hairline and the field border are mode tokens too: `--borders-primary` and `--borders-secondary`.

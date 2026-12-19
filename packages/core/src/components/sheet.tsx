@@ -55,7 +55,7 @@ export type SheetDescriptionProps = Omit<
 // fades instead of sliding.
 const styles = stylex.create({
   overlay: {
-    backgroundColor: "var(--overlay-bg)",
+    backgroundColor: "var(--backgrounds-overlay)",
     inset: 0,
     opacity: 0.8,
     position: "fixed",
@@ -138,7 +138,7 @@ const styles = stylex.create({
   close: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "inherit",
     opacity: {
       default: 0.7,
@@ -151,11 +151,8 @@ const styles = stylex.create({
     position: "absolute",
     right: "var(--spacing-md)",
     top: "var(--spacing-md)",
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",

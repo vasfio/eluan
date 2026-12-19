@@ -55,7 +55,7 @@ Accordion has no size prop. Text uses `--font-size-base` (trigger) and `--font-s
 | Closed | Trigger label and chevron pointing down; content hidden | `data-state="closed"` on the trigger. |
 | Open | Chevron turned up; content shown | `data-state="open"`. |
 | Hover | No visible change | The hover rule sets the same colour as rest. <!-- REVIEW: not in the fix plan; accordion.tsx :hover repeats --interactive-fg, like the tabs.tsx dead hover in W3. --> |
-| Focus | The browser's default focus ring | AccordionTrigger declares no focus style. Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on keyboard focus | Never remove or restyle the focus ring. |
 | Disabled | No visible change | `disabled` on Accordion or an item blocks toggling but isn't styled. Remove a section rather than disabling it. <!-- REVIEW: no disabled styles in source; advice drafted. --> |
 
 ## 7. Content guidelines
@@ -126,7 +126,7 @@ Accordion has no size prop. Text uses `--font-size-base` (trigger) and `--font-s
 - Heading level: always `h3`. AccordionTrigger doesn't expose the header part, so place the Accordion where an `h3` fits the outline, for example under an `h2` section heading. <!-- REVIEW: verified Radix renders Header as h3; Eluan wraps it inside AccordionTrigger with no way to change the level. -->
 - Label: the trigger's text content. The chevron is `aria-hidden`.
 - Keyboard: Enter and Space toggle the focused section. Tab and Shift+Tab move between triggers and into open content. Arrow Down and Arrow Up move focus between triggers; Home and End jump to the first and last.
-- Focus: stays on the trigger when a section opens or closes. The trigger shows the browser's default ring; don't add your own.
+- Focus: stays on the trigger when a section opens or closes. The trigger shows the 1px `--interactive-border-focus` outline; don't add your own.
 - Contrast: handled by the theme. Don't override colours.
 
 ## 11. Behaviour

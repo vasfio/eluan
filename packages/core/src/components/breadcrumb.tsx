@@ -46,6 +46,13 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
       },
     },
+    borderRadius: "var(--curves-sm)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   page: {
     color: "var(--interactive-fg)",

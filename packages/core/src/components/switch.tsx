@@ -25,7 +25,7 @@ const styles = stylex.create({
     alignItems: "center",
     borderWidth: 0,
     // A sunken track. The padding is the gap around the thumb.
-    boxShadow: "var(--control-well-shadow)",
+    boxShadow: "var(--elevation-well)",
     padding: 2,
     cursor: "pointer",
     display: "inline-flex",
@@ -34,7 +34,7 @@ const styles = stylex.create({
     borderRadius: "var(--radius-radius-full)",
     width: "var(--size-lg)",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -46,15 +46,15 @@ const styles = stylex.create({
       cursor: "not-allowed",
     },
     "[data-state=checked]": {
-      backgroundColor: "var(--interactive-bg-selected)",
+      backgroundColor: "var(--interactive-bg-active)",
     },
     "[data-state=unchecked]": {
-      backgroundColor: "var(--control-well-bg)",
+      backgroundColor: "var(--interactive-bg-well)",
     },
   },
   thumb: {
-    backgroundColor: "var(--control-thumb-bg)",
-    boxShadow: "var(--control-thumb-shadow)",
+    backgroundColor: "var(--interactive-bg-thumb)",
+    boxShadow: "var(--elevation-thumb)",
     borderRadius: "var(--radius-radius-full)",
     display: "block",
     height: "var(--size-xxs)",

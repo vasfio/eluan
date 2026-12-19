@@ -32,7 +32,7 @@ MultiSelect lets the user pick several values from a searchable list. The trigge
 3. **Chips**: a `secondary` [Badge](./badge.md) per selected option, in selection order, each with a remove button named "Remove {label}". After `maxDisplayedItems` chips, one more chip shows "+N".
 4. **Clear-all button**: appears at the end once anything is selected; named "Clear all selections".
 5. **Chevron**: at the end, at 50% opacity; turns 180° while open.
-6. **Panel**: a [Popover](./popover.md) as wide as the trigger. Holds a compact search field (`searchPlaceholder`) and the option list. Selected options sort to the top and show a check mark. When the search matches nothing, `emptyMessage` shows in muted text.
+6. **Panel**: a [Popover](./popover.md) as wide as the trigger. Holds a compact search field (`searchPlaceholder`, `--size-md` tall) and the option list. Option rows are sized like Select and DropdownMenu items: `--font-size-sm` (the trigger's text size) on its own line height, `--spacing-xs` above and below and `--spacing-sm` at the sides. Selected options sort to the top and show a check mark. When the search matches nothing, `emptyMessage` shows in muted text.
 
 ## 4. Variants
 
@@ -48,7 +48,7 @@ MultiSelect has no size prop. The trigger is at least `--size-lg` tall with `--f
 | --- | --- | --- |
 | Default | Field surface with the placeholder | |
 | Hover | Chip remove buttons go from 60% to full opacity; clear-all fills with `--interactive-bg-hover` | The trigger itself has no hover style. |
-| Focus | 1px outline in `--focus-ring`, 1px offset; the border also switches to `--focus-ring` | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset; the border also switches to `--interactive-border-focus` | Never remove or restyle the focus ring. |
 | Open | Chevron turned; panel below the trigger with the search field focused | The panel stays open while the user picks. |
 | Selected | Chips in the trigger; the same options at the top of the list, weight 500, with a check mark | |
 | Overflow | A "+N" chip after `maxDisplayedItems` chips | The hidden values stay selected and appear at the top of the list. |

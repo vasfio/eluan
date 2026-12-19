@@ -46,8 +46,8 @@ Eluan has one look, and nothing selects it: the page is a paper ground, cards an
 | --- | --- | --- |
 | Ground | The page; navigation sits on it | Paper |
 | Flat | Cards, tables, chips, sidebar items | Fill and hairline, no shadow |
-| Raised | Buttons, select triggers, selected segments | Capsule with a soft shadow |
-| Lit | The primary Button, once per view | The accent, with a glow |
+| Raised | Buttons, select triggers, selected segments | Capsule with a light 0 1px 2px drop; buttons add a faint sheen |
+| Lit | The primary Button, once per view; a destructive Button | A solid fill (accent, or red) under a sheen, no glow |
 | Recessed | Inputs; tracks of switches, sliders, segmented controls | Inset |
 | Floating | Menus, popovers, toasts, dialogs | Elevation levels 3 and 4 |
 
@@ -174,7 +174,7 @@ If you can't render the screen, say so plainly in your summary rather than repor
 | Toast | Briefly confirming an action that just finished, such as "Settings saved"; mount Toast once, then call toast() from sonner. | Banner for persistent, blocking or form-level messages; FormMessage for a single field; Dialog when the user must decide. | `components/toast.md` |
 | ToggleGroup | A row of related pressable tool options in a toolbar, pressing one (text alignment) or several (bold, italic, underline). | SegmentedControl for a mode or filter of the same view; RadioGroup or CheckboxGroup for a form value; Toggle for a single on/off; Tabs to switch panels. | `components/toggle-group.md` |
 | Toggle | A single button that stays pressed to show a state of the content or view, such as Bold, Mute or Show grid. | Switch for an on/off setting; Button for a one-off action; ToggleGroup for a set of related toggles; Checkbox for a yes/no submitted with a form. | `components/toggle.md` |
-| Tooltip | A short text hint appears when the user hovers or focuses a control, such as the label and shortcut of an icon-only button. | aria-label for naming a control (a tooltip only describes); Popover or HoverCard for rich or interactive content; inline helper text or FormMessage for anything essential. | `components/tooltip.md` |
+| Tooltip | A short text hint appears when the user hovers or focuses a control, such as the label and shortcut of an icon-only button; TooltipGroup when a row of icon buttons should share one moving tooltip. | aria-label for naming a control (a tooltip only describes); Popover or HoverCard for rich or interactive content; inline helper text or FormMessage for anything essential. | `components/tooltip.md` |
 | TreeView | Showing hierarchical data the user expands and picks from, such as a file explorer, a folder picker or a category tree. | Accordion for stacked content sections; NavigationDrawer for app navigation; nested lists you build yourself. | `components/tree-view.md` |
 | Typography | Setting any app text (page titles, section headings, paragraphs, labels and captions) on the fluid type scale. | Raw h1–h6, p or span with hand-set font sizes; Label for form labels; CodeBlock or Kbd for code. | `components/typography.md` |
 | VisuallyHidden | Text should reach screen readers but not show, such as a heading sighted users infer from the layout, extra context on a link, or a status announced with a live region. | aria-label on the control itself for an icon-only Button; Tooltip when sighted users need the text too; display none or the hidden attribute, which hide it from everyone. | `components/visually-hidden.md` |

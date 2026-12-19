@@ -325,7 +325,7 @@ const RichText = React.forwardRef<HTMLDivElement, RichTextProps>(
         <EditorContent
           editor={editor}
           className="eluan-rich-text-content"
-          style={{ "--min-height": minHeight } as React.CSSProperties}
+          style={{ "--eluan-rich-text-min-height": minHeight } as React.CSSProperties}
         />
       </div>
     )
@@ -335,13 +335,20 @@ RichText.displayName = "RichText"
 
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--control-field-bg)",
-    borderColor: "var(--control-field-border)",
-    borderRadius: "var(--control-radius-multiline)",
+    backgroundColor: "var(--interactive-bg-field)",
+    borderColor: "var(--interactive-border-field)",
+    borderRadius: "var(--curves-control-multiline)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     overflow: "hidden",
+    // The editor clears its own outline, so the field rings as a whole (border
+    // and halo, as Input and Textarea) while the editor has focus. The toolbar
+    // buttons ring on their own.
+    ":has(.ProseMirror:focus)": {
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
+    },
   },
   rootDisabled: {
     backgroundColor: "var(--interactive-bg-disabled)",
@@ -373,13 +380,13 @@ const proseMirrorStyles = `
   outline: none;
 }
 .eluan-rich-text-content .ProseMirror {
-  min-height: var(--min-height);
+  min-height: var(--eluan-rich-text-min-height);
   outline: none;
 }
 .eluan-rich-text-content:empty::before {
   content: "";
   display: block;
-  min-height: var(--min-height);
+  min-height: var(--eluan-rich-text-min-height);
 }
 .eluan-rich-text-content .ProseMirror h1 {
   font-size: var(--font-size-3xl);

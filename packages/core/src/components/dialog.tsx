@@ -51,7 +51,7 @@ export type DialogDescriptionProps = Omit<
 // day, so it appears and leaves without animating (docs/motion.md, rule 1).
 const styles = stylex.create({
   overlay: {
-    backgroundColor: "var(--overlay-bg)",
+    backgroundColor: "var(--backgrounds-overlay)",
     inset: 0,
     opacity: 0.8,
     position: "fixed",
@@ -62,13 +62,19 @@ const styles = stylex.create({
     borderColor: "var(--container-border)",
     borderStyle: "solid",
     borderWidth: 1,
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
     boxShadow: "var(--elevation-4)",
+    // Dialog text is UI text: the scale's base step with its own line height
+    // and tracking, not the page's (fluid, reading-sized) body text.
+    color: "var(--container-fg)",
     display: "grid",
-    gap: "var(--spacing-md)",
+    fontSize: "var(--font-size-base)",
+    gap: "var(--spacing-lg)",
     left: "50%",
+    letterSpacing: "var(--letter-spacing-base)",
+    lineHeight: "var(--line-height-base)",
     maxWidth: "32rem",
-    padding: "var(--spacing-lg)",
+    padding: "var(--spacing-2xl)",
     position: "fixed",
     top: "50%",
     // Centred with the `translate` property rather than `transform`, so the
@@ -82,37 +88,37 @@ const styles = stylex.create({
     overflow: "hidden",
     padding: 0,
   },
+  // A square hit area in the top corner. One spacing step in from the
+  // corner (just inside the content's padding) puts its centre on the
+  // title's first line. DialogHeader keeps the title clear of it.
   close: {
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    borderRadius: "var(--control-radius)",
-    color: "inherit",
-    opacity: {
-      default: 0.7,
+    alignItems: "center",
+    backgroundColor: {
+      default: "transparent",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": 1,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
+    borderWidth: 0,
+    borderRadius: "var(--curves-control)",
+    color: "var(--interactive-fg-alt)",
+    display: "inline-flex",
+    height: "var(--size-md)",
+    justifyContent: "center",
     padding: 0,
     position: "absolute",
-    right: "var(--spacing-md)",
-    top: "var(--spacing-md)",
-    ":focus": {
-      outlineStyle: "none",
-    },
+    right: "var(--spacing-xl)",
+    top: "var(--spacing-xl)",
+    width: "var(--size-md)",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
     },
     ":disabled": {
       pointerEvents: "none",
-    },
-    "[data-state=open]": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg-alt)",
     },
   },
   closeIcon: {
@@ -130,19 +136,26 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
     width: 1,
   },
+  // The header keeps clear of the close button: the button's width and a
+  // gap at the end, and the same at the start while the text is centred.
   header: {
     display: "flex",
     flexDirection: "column",
     gap: "var(--spacing-xs)",
-    textAlign: "center",
-    "@media (min-width: 640px)": {
-      textAlign: "left",
+    paddingInlineEnd: "calc(var(--size-md) + var(--spacing-xs))",
+    paddingInlineStart: {
+      default: "calc(var(--size-md) + var(--spacing-xs))",
+      "@media (min-width: 640px)": 0,
+    },
+    textAlign: {
+      default: "center",
+      "@media (min-width: 640px)": "left",
     },
   },
   footer: {
     display: "flex",
     flexDirection: "column-reverse",
-    gap: "var(--spacing-xs)",
+    gap: "var(--spacing-sm)",
     "@media (min-width: 640px)": {
       flexDirection: "row",
       justifyContent: "flex-end",
@@ -152,12 +165,14 @@ const styles = stylex.create({
     fontFamily: "var(--font-heading)",
     fontSize: "var(--font-size-lg)",
     fontWeight: 600,
-    letterSpacing: 0,
-    lineHeight: 1,
+    letterSpacing: "var(--letter-spacing-lg)",
+    lineHeight: "var(--line-height-lg)",
   },
   description: {
     color: "var(--interactive-fg-alt)",
     fontSize: "var(--font-size-sm)",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
   },
 })
 

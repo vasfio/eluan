@@ -13,17 +13,26 @@ export {
   DARK_LIFT_WEIGHTS,
 } from './color/darkLift.js';
 export { buildDimPrimitives, toneDownScale, DEFAULT_DIM_CHROMA, MIN_DIM_CHROMA } from './color/dim.js';
-export { generateSystemScales, DEFAULT_SYSTEM_HUES } from './color/systemHues.js';
+export {
+  generateSystemScales,
+  statusHues,
+  DEFAULT_SYSTEM_HUES,
+  MIN_STATUS_CHROMA,
+  MIN_ERROR_WARNING_GAP,
+  STATUS_COLLISION_GAP,
+  STATUS_MAX_NUDGE,
+} from './color/systemHues.js';
 export {
   generateNeutralScale,
   generateTintedNeutralScale,
   MAX_NEUTRAL_CHROMA,
   DEFAULT_NEUTRAL_TINT_RATIO,
 } from './color/neutral.js';
-export { buildSemanticMap, contrastGrounds, dimRef, modeRef, withDimRefs } from './tokens/semanticMap.js';
-export { buildPrimitives } from './tokens/primitives.js';
+export { buildSemanticMap, contrastGrounds, dimRef, modeRef, withDimRefs, focusRefs, FOCUS_GROUNDS } from './tokens/semanticMap.js';
+export { buildPrimitives, autoSecondaryAccent } from './tokens/primitives.js';
+export { solveInteractiveAccent, FOCUS_MIN_CONTRAST, type FocusSolution } from './tokens/focus.js';
 export { checkContrast, autoCorrect, DEFAULT_MIN_CONTRAST, MAX_CONTRAST } from './tokens/contrast.js';
-export { parseRef, resolveRef } from './tokens/refs.js';
+export { parseRef, resolveRef, parseBlend, blendRef, isBlendRef } from './tokens/refs.js';
 export {
   compilePrimitivesJSON,
   compileSemanticJSON,
@@ -48,6 +57,8 @@ export type {
   PrimitiveTokens,
   StepRef,
   MixRef,
+  BlendRef,
+  HexRef,
   TokenRef,
   SemanticRole,
   Mode,

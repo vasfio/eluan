@@ -542,7 +542,7 @@ const styles = stylex.create({
       },
     },
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     cursor: "pointer",
     display: "inline-flex",
     height: "var(--size-sm)",

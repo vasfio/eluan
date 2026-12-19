@@ -51,7 +51,7 @@ const styles = stylex.create({
     position: "relative",
     width: "var(--size-xxs)",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -60,9 +60,9 @@ const styles = stylex.create({
       cursor: "not-allowed",
     },
     "[data-state=checked]": {
-      backgroundColor: "var(--interactive-bg-selected)",
-      borderColor: "var(--interactive-bg-selected)",
-      color: "var(--interactive-fg-selected)",
+      backgroundColor: "var(--interactive-bg-active)",
+      borderColor: "var(--interactive-bg-active)",
+      color: "var(--interactive-fg-active)",
     },
   },
   indicator: {

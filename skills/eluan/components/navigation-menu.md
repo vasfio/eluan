@@ -9,7 +9,7 @@ source: packages/core/src/components/navigation-menu.tsx
 
 ## 1. Overview
 
-NavigationMenu is a horizontal row of site navigation: triggers that open panels of links (including multi-column "megamenu" panels) and plain top-level links. It wraps Radix NavigationMenu and renders a `<nav>` landmark. The root adds the shared panel viewport for you. Links are unstyled; you style your own anchors, or give top-level links the trigger look with `navigationMenuTriggerStyle()`.
+NavigationMenu is a horizontal row of site navigation: triggers that open panels of links (including multi-column "megamenu" panels) and plain top-level links. It wraps Radix NavigationMenu and renders a `<nav>` landmark. The root adds the shared panel viewport for you. The bar is flat: no fill, no shadow, no ring. It sits straight on the header or page that holds it, and that container is the raised thing if anything is. Triggers and links on it are subtle text links, never buttons; only the dropdown panel floats. `NavigationMenuBarLink` is a plain link that matches a trigger, and `NavigationMenuPanelLink` is a row inside a panel.
 
 ## 2. When to use
 
@@ -30,33 +30,35 @@ NavigationMenu is a horizontal row of site navigation: triggers that open panels
 ## 3. Anatomy
 
 1. **Root** (`NavigationMenu`): a `<nav aria-label="Main">` that also renders the panel viewport.
-2. **List** (`NavigationMenuList`): the row of top-level items, `--spacing-xxs` apart.
+2. **List** (`NavigationMenuList`): the bar. Flat: no background, no shadow, no ring and no padding of its own, items `--spacing-xxs` apart. It takes the surface of whatever holds it.
 3. **Item** (`NavigationMenuItem`): one top-level entry, holding a trigger and content, or a single link.
-4. **Trigger** (`NavigationMenuTrigger`): a button that opens the item's panel. `--size-lg` tall, `--font-size-sm` at weight 500, `--curves-md` radius, with a chevron that turns up while open.
-5. **Content** (`NavigationMenuContent`): the panel body for one trigger, padded `--spacing-lg`. Put your own layout of links inside.
-6. **Link** (`NavigationMenuLink`): an unstyled Radix link. Use `asChild` around your own `<a>` or router link.
-7. **Viewport** (`NavigationMenuViewport`): the shared floating panel that shows the open content. `--container-bg` with a `--container-border` border, `--curves-md` radius and a shadow, anchored under the left edge of the list. Rendered by the root; never add one yourself.
-8. **Indicator** (`NavigationMenuIndicator`, optional): a small arrow under the open trigger. Place it as the last child of the list.
-9. **Trigger style** (`navigationMenuTriggerStyle()`): returns the trigger's class name so a top-level link can look like a trigger.
+4. **Trigger** (`NavigationMenuTrigger`): a button that opens the item's panel. Quiet text on the bar, never a button shape: `--size-md` tall, `--spacing-sm` inline padding, `--font-size-sm` in muted ink, `--curves-control`, with a chevron that turns up while open.
+5. **Bar link** (`NavigationMenuBarLink`): a plain link in the bar that looks exactly like a trigger without the chevron. `active` marks the current page.
+6. **Content** (`NavigationMenuContent`): the panel body for one trigger, padded `--spacing-lg`. Put your own layout of links inside.
+7. **Panel link** (`NavigationMenuPanelLink`): a full-width row link inside a panel, `--font-size-sm`, with a quiet hover tint.
+8. **Link** (`NavigationMenuLink`): the unstyled Radix link, for when you style the anchor yourself. Use `asChild` around your own `<a>` or router link.
+9. **Viewport** (`NavigationMenuViewport`): the shared floating panel that shows the open content. `--container-bg` with a `--container-border` border, `--curves-lg` radius and `--elevation-4`, anchored under the left edge of the bar. Rendered by the root; never add one yourself.
+10. **Indicator** (`NavigationMenuIndicator`, optional): a small arrow under the open trigger. Place it as the last child of the list.
+11. **Trigger style** (`navigationMenuTriggerStyle()`): returns the trigger's class names, for a router link you render through `NavigationMenuLink asChild`. NavigationMenuBarLink applies it for you.
 
 ## 4. Variants
 
-NavigationMenu has no variants. Top-level links look like plain text unless you give your anchor `navigationMenuTriggerStyle()`.
+NavigationMenu has no variants. Triggers and bar links share one look; only the trigger has a chevron.
 
 ## 5. Sizes
 
-NavigationMenu has no size prop. Triggers are `--size-lg` tall with `--spacing-md` inline padding, so they follow the density axis.
+NavigationMenu has no size prop. Triggers and bar links are `--size-md` tall (a small control) with `--spacing-sm` inline padding, so they follow the density axis.
 
 ## 6. States
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Trigger on `--container-bg`, text inherited | |
-| Hover | `--interactive-bg-hover` fill, `--interactive-fg` text | Hovering a trigger opens its panel after 200ms. |
-| Focus | The same fill as hover; the outline is removed | Never remove or restyle the focus ring. |
-| Open | Trigger keeps the `--interactive-bg-hover` fill; the chevron rotates 180° | |
-| Active | A link styled with `navigationMenuTriggerStyle()` and `active` fills `--interactive-bg-active` but keeps its dark text, so the label disappears | Until this is fixed, don't pass `active` to a link that uses `navigationMenuTriggerStyle()`; set `aria-current="page"` on your anchor instead. <!-- REVIEW: W2 #2 (fix/invisible-states): navigation-menu.tsx [data-active] sets the active background without the paired --interactive-fg-active. --> |
-| Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | |
+| Default | Muted text (`--interactive-fg-alt`) on the bar, no fill | Triggers and bar links alike. |
+| Hover | A soft `--interactive-bg-hover` tint and `--interactive-fg` text | Gated behind `(hover: hover) and (pointer: fine)`. Hovering a trigger opens its panel after 200ms. |
+| Focus | 1px `--interactive-border-focus` outline, 1px offset, on `:focus-visible` | Never remove or restyle the focus ring. |
+| Open | The trigger keeps the hover tint and ink; the chevron rotates 180° | |
+| Active | Full ink (`--interactive-fg`) at medium weight, no fill | `active` on NavigationMenuBarLink or NavigationMenuLink; also sets `aria-current="page"`. |
+| Disabled | `--interactive-fg-disabled` text and a not-allowed cursor | |
 
 The indicator arrow is filled with `--container-bg-alt` while the panel is `--container-bg`, so it reads as a separate grey chip rather than part of the panel. Leave the indicator out unless you need it. <!-- REVIEW: source finding (navigation-menu.tsx indicatorArrow), not listed in the fix plan; W8 also notes its inline shadow literal. -->
 
@@ -76,29 +78,26 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 
 ## 8. Rules
 
-1. Wrap every destination in `NavigationMenuLink` (use `asChild` around your `<a>` or router link) so keyboard focus and close-on-select work.
-2. Style links on your own anchor. For top-level links, put `className={navigationMenuTriggerStyle()}` on your `<a>` inside `<NavigationMenuLink asChild>`. Never pass `className` or `style` to the Eluan parts themselves.
-3. Never render `NavigationMenuViewport`; the root already does.
-4. Mark the current page: `active` on `NavigationMenuLink` sets `aria-current="page"`. For links styled with `navigationMenuTriggerStyle()`, set `aria-current="page"` on the anchor instead (see States).
-5. Give the root an `aria-label` when the page has more than one `<nav>`, for example `aria-label="Primary"`.
-6. Leave `orientation` horizontal. The list is always laid out as a row; `vertical` changes only the arrow keys.
-7. Pair it with a phone layout. NavigationMenu has no mobile menu; use [Header](./header.md) or a [Sheet](./sheet.md) below 768px. <!-- REVIEW: drafted; source only switches the panel to full width below 768px. -->
+1. Put a plain top-level link in the bar with `NavigationMenuBarLink`, never a Button. It matches the triggers exactly; don't restyle it.
+2. Put links inside panels with `NavigationMenuPanelLink`. For a router link, wrap it: `<NavigationMenuLink asChild><Link className={navigationMenuTriggerStyle()} /></NavigationMenuLink>` in the bar. Never pass `className` or `style` to the Eluan parts themselves.
+3. The bar is flat and takes its container's surface. Put it in a [Header](./header.md) or straight on the page; if the bar should read as raised, raise the container, not the menu. Don't wrap triggers or links in raised, filled or bordered shapes.
+4. Never render `NavigationMenuViewport`; the root already does.
+5. Mark the current page with `active` on the bar or panel link. It sets `aria-current="page"` and shows the link in full ink at medium weight.
+6. Give the root an `aria-label` when the page has more than one `<nav>`, for example `aria-label="Primary"`.
+7. Leave `orientation` horizontal. The list is always laid out as a row; `vertical` changes only the arrow keys.
+8. Pair it with a phone layout. NavigationMenu has no mobile menu; use [Header](./header.md) or a [Sheet](./sheet.md) below 768px. <!-- REVIEW: drafted; source only switches the panel to full width below 768px. -->
 
 ## 9. Dos and don'ts
 
-**Do:** give a top-level link the trigger look through your own anchor.
+**Do:** put a plain link in the bar with NavigationMenuBarLink.
 
 ```tsx
 <NavigationMenuItem>
-  <NavigationMenuLink asChild>
-    <a href="/pricing" className={navigationMenuTriggerStyle()}>
-      Pricing
-    </a>
-  </NavigationMenuLink>
+  <NavigationMenuBarLink href="/pricing">Pricing</NavigationMenuBarLink>
 </NavigationMenuItem>
 ```
 
-**Don't:** use a bare anchor or a Button outside `NavigationMenuLink`.
+**Don't:** use a Button, or a bare anchor outside the menu's link.
 
 ```tsx
 <NavigationMenuItem>
@@ -108,22 +107,22 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 </NavigationMenuItem>
 ```
 
-**Do:** mark the current page without the active fill on trigger-styled links.
+**Do:** mark the current page with `active`.
 
 ```tsx
-<NavigationMenuLink asChild>
-  <a href="/docs" aria-current="page" className={navigationMenuTriggerStyle()}>
-    Docs
-  </a>
-</NavigationMenuLink>
+<NavigationMenuBarLink href="/docs" active>
+  Docs
+</NavigationMenuBarLink>
 ```
 
-**Don't:** combine `active` with the trigger style while the active colour pair is broken.
+**Don't:** fake the current page with a filled or raised shape.
 
 ```tsx
-<NavigationMenuLink asChild active>
-  <a href="/docs" className={navigationMenuTriggerStyle()}>Docs</a>
-</NavigationMenuLink>
+<NavigationMenuItem>
+  <Button variant="tertiary" asChild>
+    <a href="/docs">Docs</a>
+  </Button>
+</NavigationMenuItem>
 ```
 
 ## 10. Accessibility
@@ -132,8 +131,8 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 - Label: triggers and links are named by their text. Override the landmark name with `aria-label` when there are several navs.
 - Keyboard: Tab moves through triggers and top-level links. Enter or Space toggles a panel. ArrowLeft and ArrowRight move between top-level items, Home and End jump to the ends, and ArrowDown moves focus into an open panel. Escape closes the panel and returns focus to its trigger.
 - Focus: a panel doesn't trap focus; tabbing past its last link moves on through the page. Selecting a link closes the panel.
-- Current page: `active` on `NavigationMenuLink` adds `aria-current="page"`.
-- Contrast: handled by the theme. Don't override colours. Trigger focus is shown only by the `--interactive-bg-hover` fill, identical to hover and faint by design; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); the trigger replaces its outline with a fill. -->
+- Current page: `active` on NavigationMenuBarLink, NavigationMenuPanelLink or NavigationMenuLink adds `aria-current="page"`.
+- Contrast: handled by the theme. Don't override colours. Focus shows as the `--interactive-border-focus` outline, distinct from the hover tint.
 
 ## 11. Behaviour
 
@@ -141,7 +140,7 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 - Responsive: below 768px the viewport and panels stretch to full width. There is no collapsed or mobile menu.
 - Overflow and truncation: set your panel layout's width yourself (a grid or column inside the content). Nothing truncates.
 - Hover timing: panels open 200ms after the pointer enters a trigger (`delayDuration`); moving between triggers within 300ms skips the delay (`skipDelayDuration`).
-- Motion: the viewport pops down from the menu bar over 200ms and leaves in 150ms (only the fade under reduced motion). Moving between items swaps the panel and resizes the viewport at once, without sliding. Trigger colours change over 150ms and the chevron turns over 200ms. Don't add more.
+- Motion: the viewport pops down from the menu bar over 200ms and leaves in 150ms (only the fade under reduced motion). Moving between items swaps the panel and resizes the viewport at once, without sliding. Trigger and link colours change over 150ms and the chevron turns over 200ms. Don't add more.
 
 ## 12. API
 
@@ -183,6 +182,14 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 | `onSelect` | `(event: Event) => void` | | Called on selection; `event.preventDefault()` keeps the panel open. |
 | `...props` | Radix `NavigationMenu.Link` props | | Re-exported, unstyled Radix part; renders an `<a>` without `asChild`. |
 
+### NavigationMenuBarLink, NavigationMenuPanelLink
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `active` | `boolean` | `false` | Marks the current page: full ink at medium weight, and `aria-current="page"`. |
+| `asChild` | `boolean` | `false` | Renders your router link with the styles and link behaviour. |
+| `...props` | Radix `NavigationMenu.Link` props without `className`, `style` | | `href`, `onSelect`. Renders an `<a>`. |
+
 ### NavigationMenuIndicator, NavigationMenuViewport
 
 | Prop | Type | Default | Description |
@@ -194,39 +201,27 @@ The indicator arrow is filled with `--container-bg-alt` while the panel is `--co
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `navigationMenuTriggerStyle()` | `() => string` | | Returns the trigger's class name for your own top-level `<a>`. |
+| `navigationMenuTriggerStyle()` | `() => string` | | Returns the trigger's class names for a router link in the bar. Prefer NavigationMenuBarLink. |
 <!-- api:end -->
 
 ## 13. Examples
 
 ```tsx
-import * as React from "react";
 import {
   NavigationMenu,
+  NavigationMenuBarLink,
   NavigationMenuContent,
   NavigationMenuItem,
-  NavigationMenuLink,
   NavigationMenuList,
+  NavigationMenuPanelLink,
   NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
 } from "@eluan/core";
 
 const products = [
-  { href: "/analytics", title: "Analytics", description: "Dashboards and reports for every team." },
-  { href: "/automation", title: "Automation", description: "Run workflows when data changes." },
-  { href: "/integrations", title: "Integrations", description: "Connect Slack, GitHub and Linear." },
+  { href: "/analytics", title: "Analytics" },
+  { href: "/automation", title: "Automation" },
+  { href: "/integrations", title: "Integrations" },
 ];
-
-// Add a :hover rule with --interactive-bg-hover to these anchors in your stylesheet.
-const panelLinkStyle: React.CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "var(--spacing-xxs)",
-  padding: "var(--spacing-sm) var(--spacing-md)",
-  borderRadius: "var(--curves-md)",
-  color: "var(--container-fg)",
-  textDecoration: "none",
-};
 
 export function SiteNavigation({ pathname }: { pathname: string }) {
   return (
@@ -235,43 +230,26 @@ export function SiteNavigation({ pathname }: { pathname: string }) {
         <NavigationMenuItem>
           <NavigationMenuTrigger>Products</NavigationMenuTrigger>
           <NavigationMenuContent>
-            <ul style={{ display: "grid", gap: "var(--spacing-xs)", width: "max-content", margin: 0, padding: 0, listStyle: "none" }}>
+            <ul style={{ display: "grid", gap: "var(--spacing-xxs)", width: "max-content", margin: 0, padding: 0, listStyle: "none" }}>
               {products.map((product) => (
                 <li key={product.href}>
-                  <NavigationMenuLink asChild active={pathname === product.href}>
-                    <a href={product.href} style={panelLinkStyle}>
-                      <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 500 }}>{product.title}</span>
-                      <span style={{ fontSize: "var(--font-size-xs)", color: "var(--container-fg-alt)" }}>
-                        {product.description}
-                      </span>
-                    </a>
-                  </NavigationMenuLink>
+                  <NavigationMenuPanelLink href={product.href} active={pathname === product.href}>
+                    {product.title}
+                  </NavigationMenuPanelLink>
                 </li>
               ))}
             </ul>
           </NavigationMenuContent>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuLink asChild>
-            <a
-              href="/pricing"
-              className={navigationMenuTriggerStyle()}
-              aria-current={pathname === "/pricing" ? "page" : undefined}
-            >
-              Pricing
-            </a>
-          </NavigationMenuLink>
+          <NavigationMenuBarLink href="/pricing" active={pathname === "/pricing"}>
+            Pricing
+          </NavigationMenuBarLink>
         </NavigationMenuItem>
         <NavigationMenuItem>
-          <NavigationMenuLink asChild>
-            <a
-              href="/docs"
-              className={navigationMenuTriggerStyle()}
-              aria-current={pathname.startsWith("/docs") ? "page" : undefined}
-            >
-              Docs
-            </a>
-          </NavigationMenuLink>
+          <NavigationMenuBarLink href="/docs" active={pathname.startsWith("/docs")}>
+            Docs
+          </NavigationMenuBarLink>
         </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>

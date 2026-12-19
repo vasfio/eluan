@@ -56,7 +56,7 @@ On an app screen keep CardTitle for the figure in a stat tile; name any other ca
 | Cards or tiles in columns; a main and side column | [Grid](../components/grid.md) with `cols={{ base: 1, m: 2, l: 4 }}` | a Row that wraps: items don't line up |
 | Items compared across the same attributes (users, invoices) | [Table](../components/table.md) | a grid of Cards: hard to scan across |
 | Items that stand alone and are browsed (projects, plans, articles) | [Card](../components/card.md) in a grid | Table: crams rich content into cells |
-| A few plans or options side by side with one recommended | Cards in a row, one primary Button in the recommended Card, the others `outline` | a Table with Buttons in cells |
+| A few plans or options side by side with one recommended | Cards in a row, one primary Button in the recommended Card, the others `secondary` | a Table with Buttons in cells |
 | Long secondary content the user may skip (FAQ, advanced settings) | [Accordion](../components/accordion.md) | many headings on one long page |
 | One collapsible region | [Collapsible](../components/collapsible.md) | Accordion with one item |
 | Settings grouped into sections | headings with [Typography](../components/typography.md), groups in [Fieldset](../components/fieldset.md) or [Card](../components/card.md), [Separator](../components/separator.md) between sections | nested Cards |

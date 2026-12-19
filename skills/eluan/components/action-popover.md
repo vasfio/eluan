@@ -47,7 +47,7 @@ No size prop. The trigger is always Button's `icon` size.
 | --- | --- | --- |
 | Default | Ghost icon button | |
 | Hover | Ghost hover background | From Button. |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Open | Menu below the trigger, aligned to its end | Trigger has `aria-expanded="true"`. |
 | Item highlighted | Item background in `--interactive-bg-hover` | On pointer hover or arrow-key focus. |
 | Item disabled | `--interactive-bg-disabled` background, `--interactive-fg-disabled` text | Set `disabled: true`; the item gets `data-disabled`, is skipped by arrow keys and can't be selected. |
@@ -236,7 +236,7 @@ export function InvoiceRowActions({
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="outline">
+              <Button type="button" variant="secondary">
                 Cancel
               </Button>
             </DialogClose>

@@ -52,4 +52,12 @@ describe("Dialog", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByText("Confirm Action")).not.toBeInTheDocument();
   });
+
+  it("names the dialog from its title and closes from the labelled close button", async () => {
+    render(<TestDialog />);
+    await userEvent.click(screen.getByText("Open Dialog"));
+    expect(screen.getByRole("dialog", { name: "Confirm Action" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

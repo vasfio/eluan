@@ -173,7 +173,7 @@ const styles = stylex.create({
   node: {
     alignItems: "center",
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "var(--interactive-fg)",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -189,18 +189,16 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      boxShadow: "0 0 0 1px var(--focus-ring)",
+      boxShadow: "0 0 0 1px var(--interactive-border-focus)",
+      outlineStyle: "none",
     },
   },
   // Replaces node's whole backgroundColor (hover included), so a selected row
   // keeps its colour under the pointer.
   nodeSelected: {
-    backgroundColor: "var(--item-selected-bg)",
-    color: "var(--item-selected-fg)",
+    backgroundColor: "var(--interactive-bg-selected)",
+    color: "var(--interactive-fg-selected)",
   },
   iconWrap: {
     alignItems: "center",
@@ -212,7 +210,7 @@ const styles = stylex.create({
     width: "var(--size-xxs)",
   },
   iconSelected: {
-    color: "var(--item-selected-fg)",
+    color: "var(--interactive-fg-selected)",
   },
   icon: {
     height: "var(--size-xxs)",

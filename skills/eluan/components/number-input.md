@@ -48,7 +48,7 @@ No size prop. The field and the square stepper buttons are `--size-lg` and follo
 | --- | --- | --- |
 | Default | `--interactive-bg` surface, `--interactive-border-alt` outline around the group | |
 | Hover (stepper) | `--interactive-bg-hover` on the button | |
-| Focus | Field: border and 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. The steppers are out of the Tab order and keep the browser's default focus ring; don't add a focus style to them. |
+| Focus | Field: border and 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. The steppers are out of the Tab order and keep the browser's default focus ring; don't add a focus style to them. |
 | At a limit | The stepper toward the limit is disabled | When the value reaches `min` or `max`. |
 | Disabled | Field in `--interactive-bg-disabled` and `--interactive-fg-disabled`; steppers go transparent with `--interactive-fg-disabled` and ignore hover | The transparent disabled steppers are deliberate; don't restyle them. |
 | Error (`aria-invalid`) | `--destructive-border` border on the field | Set it yourself, with a FormMessage. |

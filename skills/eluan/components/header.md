@@ -9,7 +9,7 @@ source: packages/core/src/components/header.tsx
 
 ## 1. Overview
 
-Header is a responsive top bar. It renders a `<header>` with three slots: a logo, a row of nav links built from an `items` array, and free-form `actions` (search, sign-in, a primary call to action). Below `mobileBreakpoint` the links and actions move into a right-side Sheet opened by a menu button. Nav links render as ghost Buttons; the active one uses the filled `secondary` variant.
+Header is a responsive top bar. It renders a `<header>` with three slots: a logo, a row of nav links built from an `items` array, and free-form `actions` (search, sign-in, a primary call to action). Below `mobileBreakpoint` the links and actions move into a right-side Sheet opened by a menu button. Nav items are plain text links, never buttons: muted ink at rest, full ink on hover, with no fill, border or shadow in any state. The current page (`active`) is full ink at medium weight with a hairline underline.
 
 ## 2. When to use
 
@@ -30,10 +30,10 @@ Header is a responsive top bar. It renders a `<header>` with three slots: a logo
 1. **Bar**: the `<header>` element, full width, `--container-bg`, no border. Your extra props land here.
 2. **Container**: centres the content up to `80rem`, with `--spacing-md` side padding and a height of 1.5 × `--size-xl`.
 3. **Logo** (`logo`): your node at the start of the bar.
-4. **Nav** (`items`): a `<nav>` of small Buttons, one per NavItem. Items with `href` render links; items without render buttons.
+4. **Nav** (`items`): a `<nav>` of text items, one per NavItem, each the height of a small control (`--size-md`) so they line up with `sm` Buttons in `actions`. Items with `href` render `<a>`; items without render an unstyled `<button type="button">` that looks the same.
 5. **Actions** (`actions`): your node at the end of the bar, laid out in a row with a `--spacing-md` gap.
 6. **Menu button**: below the breakpoint, a ghost icon Button with a menu icon and the visually hidden label "Toggle menu".
-7. **Mobile menu**: a right-side Sheet holding the nav as full-width, start-aligned Buttons and, under a top border, the actions in a column.
+7. **Mobile menu**: a right-side Sheet holding the nav as full-width, start-aligned text rows (`--size-lg` tall) and, under a top border, the actions in a column.
 
 ## 4. Variants
 
@@ -49,7 +49,7 @@ Header has no `variant` prop. Two booleans change the look:
 
 ## 5. Sizes
 
-Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows density. Desktop nav links use Button `size="sm"`. `mobileBreakpoint` sets where the bar collapses:
+Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows density. Desktop nav items are `--size-md` tall (a small control), `--font-size-sm`. `mobileBreakpoint` sets where the bar collapses:
 
 | `mobileBreakpoint` | Collapses below | Use when |
 | --- | --- | --- |
@@ -63,10 +63,10 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Ghost links on `--container-bg` | |
-| Hover | Ghost Button hover background on the link | |
-| Focus | Button focus outline on links, actions and the menu button | Never remove or restyle the focus ring. |
-| Active item | Filled `secondary` Button | `href` items also get `aria-current="page"`. |
+| Default | Muted text (`--interactive-fg-alt`) on `--container-bg` | No fill, border or shadow. |
+| Hover | The text inks in to `--interactive-fg` | Gated behind `(hover: hover) and (pointer: fine)`. No background. |
+| Focus | 1px `--interactive-border-focus` outline, 1px offset | Never remove or restyle the focus ring. |
+| Active item | Full ink, medium weight, hairline underline in `--interactive-fg-alt` | Never a raised or filled shape. Every active item gets `aria-current="page"`. |
 | Collapsed | Logo and menu button only | Below `mobileBreakpoint`. |
 | Menu open | Sheet slides in from the right over an overlay | Choosing a nav item closes it. |
 
@@ -88,7 +88,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 
 1. Build the nav with `items`. Header renders only its slots and drops any children you pass.
 2. Mark the current page with `active: true` on exactly one item.
-3. Give every item an `href` when it goes to a page. Items without `href` render buttons and get no `aria-current`.
+3. Give every item an `href` when it goes to a page. Items without `href` render buttons (styled the same as links).
 4. Don't combine `href` and `onClick` on one item: `onClick` is ignored when `href` is set. <!-- REVIEW: source oddity; there's also no way to pass a router Link, so href items always render plain anchors. -->
 5. Keep item labels unique; Header uses the label as the React key.
 6. Don't nest `children` in a NavItem; they aren't rendered. Use NavigationMenu for dropdowns. <!-- REVIEW: NavItem declares `children` and the docs site says it "supports nested children for dropdowns", but header.tsx never renders them. -->
@@ -143,7 +143,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 
 ## 10. Accessibility
 
-- Role: the `<header>` is the page's `banner` landmark when it isn't nested inside `<main>`, `<article>`, `<aside>`, `<nav>` or `<section>`. Nav items are links (`href`) or buttons (no `href`); the active link has `aria-current="page"`.
+- Role: the `<header>` is the page's `banner` landmark when it isn't nested inside `<main>`, `<article>`, `<aside>`, `<nav>` or `<section>`. Nav items are links (`href`) or buttons (no `href`); the active item has `aria-current="page"`.
 - Label: links and buttons take their `label`. The menu button is named "Toggle menu" by visually hidden text. The `<nav>` elements have no `aria-label`, and Header gives you no way to set one. <!-- REVIEW: source gap; matters when the page has other nav landmarks (breadcrumb, footer). -->
 - Search: wrap a search field in an element with `role="search"` so it's exposed as a search landmark. <!-- REVIEW: drafted; Header and SearchInput don't add one. -->
 - Keyboard: Tab moves through the logo, links and actions in order. Enter follows a link; Enter or Space activates a button. In the mobile menu, Escape closes it.
@@ -156,7 +156,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 - Responsive: at and above `mobileBreakpoint` the nav and actions show inline; below it they're hidden and the menu button appears. The mobile Sheet is 18.75rem wide on small screens.
 - Overflow and truncation: links don't wrap. If the row overflows just above the breakpoint, raise `mobileBreakpoint`.
 - Sticky: `sticky` pins the bar within its nearest scrolling container, not always the viewport.
-- Motion: the mobile Sheet slides in from the right and out again; Buttons press and change colour on their own. Don't add your own.
+- Motion: the mobile Sheet slides in from the right and out again; nav items change colour with the shared state transition. Don't add your own.
 - Choosing an item in the mobile menu runs its `onClick` (if any) and closes the menu.
 
 ## 12. API
@@ -181,7 +181,7 @@ Header has no size prop. The bar height is 1.5 × `--size-xl`, so it follows den
 | `label` | `string` | | Visible text and accessible name. Also the React key; keep it unique. Required. |
 | `href` | `string` | | Renders the item as a link. `onClick` is ignored when set. |
 | `onClick` | `() => void` | | Renders the item as a button when there's no `href`. |
-| `active` | `boolean` | `false` | Highlights the item; adds `aria-current="page"` on links. |
+| `active` | `boolean` | `false` | Marks the current page: full ink, medium weight, hairline underline; adds `aria-current="page"`. |
 | `children` | `NavItem[]` | | Declared but not rendered. |
 <!-- api:end -->
 
@@ -238,7 +238,7 @@ export function AppHeader({ onSearch }: { onSearch: (query: string) => void }) {
 - [NavigationDrawer](./navigation-drawer.md): a collapsible sidebar shell for apps with many sections.
 - [SearchInput](./search-input.md): the search field to place in `actions`.
 - [Sheet](./sheet.md): the panel the mobile menu opens in.
-- [Button](./button.md): renders every nav item and the menu button.
+- [Button](./button.md): the menu button, and what to put in `actions`. Nav items are not Buttons.
 - [Footer](./footer.md): the matching bottom-of-page component.
 
 ## 15. Common agent mistakes

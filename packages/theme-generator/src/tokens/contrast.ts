@@ -8,7 +8,7 @@ import type {
   TokenRef,
 } from '../types.js';
 import { contrastGrounds, modeRef } from './semanticMap.js';
-import { parseRef, resolveRef as resolveTokenRef } from './refs.js';
+import { blendRef, isBlendRef, parseBlend, parseRef, resolveRef as resolveTokenRef } from './refs.js';
 
 /** Contrast floor used when `GeneratorConfig.minContrast` is left out: WCAG AA for body text. */
 export const DEFAULT_MIN_CONTRAST = 4.5;
@@ -44,6 +44,27 @@ function shiftFgTowardsContrast(
   minContrast: number,
   direction: 'light' | 'dark'
 ): { ref: TokenRef; contrast: number; kind: 'step-shift' | 'hard-fallback' } | null {
+  // A blend (the accent taken toward the ink, say) keeps its colour and
+  // moves weight from its first term to its last, 5 points at a time, until
+  // it passes: the smallest step toward the ink that fixes the pair.
+  if (isBlendRef(originalRef)) {
+    const terms = parseBlend(originalRef);
+    if (terms.length >= 2) {
+      const first = terms[0];
+      const last = terms[terms.length - 1];
+      for (let moved = 0.05; moved <= first.weight + 1e-9; moved += 0.05) {
+        const shifted = terms.map((t) =>
+          t === first ? { ...t, weight: Math.max(0, t.weight - moved) } : t === last ? { ...t, weight: t.weight + moved } : t
+        );
+        const ref = blendRef(shifted.filter((t) => t.weight > 1e-9));
+        const hex = resolveTokenRef(ref, primitives);
+        if (!hex) break;
+        const ratio = worstContrast(hex, bgHexes);
+        if (ratio >= minContrast) return { ref, contrast: ratio, kind: 'step-shift' };
+      }
+    }
+  }
+
   const parsed = parseRef(originalRef);
   const scale = parsed ? primitives[parsed.scaleName] : undefined;
   if (parsed && !scale) return null;
@@ -106,6 +127,8 @@ export function autoCorrect(
   for (const [tokenName, entry] of Object.entries(map)) {
     if (entry.role === 'decorative') continue;
     if (entry.role !== 'fg' && entry.role !== 'border') continue;
+    // Derived from another token: fixed by moving that one (solveInteractiveAccent).
+    if (entry.follows) continue;
     const bgHexes = contrastGrounds(entry)
       .flatMap((ground) => (map[ground] ? [resolveTokenRef(modeRef(map[ground], mode), primitives)] : []))
       .filter((hex): hex is string => hex !== null);

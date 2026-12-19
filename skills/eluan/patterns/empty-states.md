@@ -15,7 +15,7 @@ Eluan has no EmptyState component. Compose one from Stack, Typography, an option
 | Situation | Use | Not |
 | --- | --- | --- |
 | First use: nothing created yet | heading, one line of explanation, one primary [Button](../components/button.md) that creates the first item | an empty Table with headers |
-| No results for a search or filter | heading, a line naming the query, an `outline` Button to clear filters | a Toast saying "No results" |
+| No results for a search or filter | heading, a line naming the query, a `secondary` Button to clear filters | a Toast saying "No results" |
 | Everything done (cleared inbox) | heading and one line; no action needed | a primary Button with nothing to do |
 | Still loading | [Skeleton](../components/skeleton.md), not an empty state | "No items" flashing before data arrives |
 | Failed to load | [Banner](../components/banner.md) `variant="destructive"` with a retry action | an empty state that hides the error |
@@ -34,7 +34,7 @@ A centred column inside the area that would hold the content: `<Stack align="cen
 ## Rules
 
 1. Say what's missing and what to do next, in plain words: "No projects yet", "Create a project to get started."
-2. Offer one action at most. Make it primary only on first use; use `outline` for "Clear filters".
+2. Offer one action at most. Make it primary only on first use; use `secondary` for "Clear filters".
 3. Keep the empty state inside the region it replaces, so the page's header and navigation stay.
 4. Don't use an empty state while data is loading; show Skeleton.
 5. Don't add illustrations, colours or fonts that aren't in the theme. A Lucide icon is enough.

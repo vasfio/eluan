@@ -14,8 +14,9 @@ const meta: Meta<typeof Card> = {
     },
     elevation: {
       control: "select",
-      options: ["none", "sm", "md", "lg"],
-      description: "Controls the shadow depth of the card. Defaults to `sm`.",
+      options: ["auto", "none", "sm", "md", "lg"],
+      description:
+        "How the card separates from the page. `auto` (the default) is flat: a hairline, no shadow. `sm`, `md` and `lg` raise it with a soft shadow that grows at each step. `none` is an outline.",
     },
   },
   parameters: {
@@ -33,7 +34,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 
 **Usage**
 \`\`\`tsx
-<Card elevation="sm">
+<Card>
   <CardHeader>
     <CardTitle>Title</CardTitle>
     <CardDescription>Description</CardDescription>
@@ -104,10 +105,70 @@ export const WithActions: Story = {
         </CardContent>
         <CardFooter>
           <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="secondary">Cancel</Button>
             <Button>Deploy</Button>
           </div>
         </CardFooter>
+      </Card>
+    </div>
+  ),
+}
+
+export const Elevations: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Each `elevation` side by side. `auto` is the flat default; `sm`, `md` and `lg` each cast a visibly deeper, still soft shadow (`--elevation-card-sm/md/lg`), in light and dark. `none` is an outline for a drop zone or placeholder.",
+      },
+    },
+  },
+  render: () => (
+    <div
+      style={{
+        display: "grid",
+        gap: "var(--spacing-3xl)",
+        gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))",
+        padding: "var(--spacing-lg)",
+      }}
+    >
+      {(["auto", "sm", "md", "lg", "none"] as const).map((elevation) => (
+        <Card key={elevation} elevation={elevation}>
+          <CardHeader>
+            <CardTitle>{elevation === "auto" ? "Flat" : elevation === "none" ? "Outline" : `Raised ${elevation}`}</CardTitle>
+            <CardDescription>elevation="{elevation}"</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p>Usage resets on the first of the month.</p>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  ),
+}
+
+export const Clickable: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`clickable` lifts to the `lg` shadow on hover (with a mouse or trackpad) and settles to `md` while pressed. Give a clickable card a role, `tabIndex` and key handling.",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 300 }}>
+      <Card
+        clickable
+        elevation="sm"
+        role="button"
+        tabIndex={0}
+        aria-label="Open the Q3 roadmap"
+      >
+        <CardHeader>
+          <CardTitle>Q3 roadmap</CardTitle>
+          <CardDescription>Updated 2 days ago</CardDescription>
+        </CardHeader>
       </Card>
     </div>
   ),

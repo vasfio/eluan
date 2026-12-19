@@ -49,7 +49,7 @@ TimeInput has no `variant` prop. `timeInputVariants` is exported for compatibili
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--interactive-border-alt` border, digits in `--interactive-fg` | |
-| Focus | The focused segment fills with `--interactive-bg-hover`; the field gets a 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. The field's border darkens to `--focus-ring` too. |
+| Focus | The focused segment fills with `--interactive-bg-hover`; the field gets a 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. The field's border darkens to `--interactive-border-focus` too. |
 | Empty | No empty state: an empty `value` shows 00:00 (24-hour) or 12:00 AM (12-hour) | `placeholder` is accepted and ignored. |
 | Period | The active period is a pressed Toggle | 12-hour only. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | Segments and toggles are disabled. |

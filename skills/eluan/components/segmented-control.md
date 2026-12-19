@@ -9,7 +9,7 @@ source: packages/core/src/components/segmented-control.tsx
 
 ## 1. Overview
 
-SegmentedControl shows a few options as segments in a recessed track, with the selected segment raised. It is built on Radix Tabs, the list only: exactly one segment is selected once a value is set, and you render whatever the selection controls yourself.
+SegmentedControl shows a few options as segments in a recessed track, with the selected segment raised. A `subtle` variant drops the track and marks the selection with a flat fill. It is built on Radix Tabs, the list only: exactly one segment is selected once a value is set, and you render whatever the selection controls yourself.
 
 ## 2. When to use
 
@@ -28,12 +28,17 @@ SegmentedControl shows a few options as segments in a recessed track, with the s
 ## 3. Anatomy
 
 1. **Root** (`SegmentedControl`): holds the value. Inline by default; stretches to its container with `fullWidth`.
-2. **Track**: the recessed control well behind the segments: `--control-well-bg` with the `--control-well-shadow` inset, 3px padding, a `--spacing-xxs` gap and `--control-radius` (capsule) corners.
-3. **Segment** (`SegmentedControlItem`): a button with a short label. Unselected segments show `--control-well-fg` text on the track; the selected segment is raised on `--control-bg` with `--control-shadow` and `--interactive-fg` text. Segments are capsules too (`--control-radius`).
+2. **Track**: the recessed control well behind the segments: `--interactive-bg-well` with the `--elevation-well` inset, 3px padding, a `--spacing-xxs` gap and `--curves-control` (capsule) corners.
+3. **Segment** (`SegmentedControlItem`): a button with a short label. Unselected segments show `--interactive-fg-well` text on the track; the selected segment is raised on `--interactive-bg-raised` with `--elevation-control` and `--interactive-fg` text. Segments are capsules too (`--curves-control`).
 
 ## 4. Variants
 
-SegmentedControl has no variants. `size` and `fullWidth` control its look.
+| Variant | Looks like | Use for |
+| --- | --- | --- |
+| `default` | A recessed track (`--interactive-bg-well`, inset shadow) with the selected segment raised on `--interactive-bg-raised` and `--elevation-control` | Most places: page and panel headers, forms, cards. |
+| `subtle` | No track: no fill, edge or shadow behind the segments. The selected segment takes a flat `--interactive-bg-selected` fill (a step darker than the page in light and dim, a step lighter in dark) with `--interactive-fg-selected` text and no shadow. Unselected labels are `--interactive-fg-alt` | A quiet switcher in a toolbar, a header or a dense panel, where a well would be too heavy. |
+
+Both variants keep the 3px track padding, so switching variant doesn't move the segments, and both move the selection with the same sliding indicator and its bubble motion. `size` and `fullWidth` work with either.
 
 ## 5. Sizes
 
@@ -48,10 +53,10 @@ SegmentedControl has no variants. `size` and `fullWidth` control its look.
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Muted labels on the recessed track | |
+| Default | Muted labels on the recessed track (`subtle`: on the page, no track) | |
 | Hover | An unselected segment's text darkens to `--interactive-fg` | No fill change. |
-| Focus | 1px outline in `--focus-ring`, 1px offset, on the segment | Never remove or restyle the focus ring. |
-| Selected | Raised segment on `--control-bg` with `--control-shadow`, `--interactive-fg` text, weight 500 | `data-state="active"`. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on the segment | Never remove or restyle the focus ring. |
+| Selected | Raised segment on `--interactive-bg-raised` with `--elevation-control`, `--interactive-fg` text, weight 500 (`subtle`: a flat `--interactive-bg-selected` fill, no shadow) | `data-state="active"`. |
 | Disabled | `--interactive-fg-disabled` text, no pointer events | `disabled` on the root disables every segment; `disabled` on an item disables one. |
 
 ## 7. Content guidelines
@@ -140,6 +145,7 @@ SegmentedControl has no variants. `size` and `fullWidth` control its look.
 | `fullWidth` | `boolean` | `false` | Fills the container with equal-width segments. |
 | `disabled` | `boolean` | `false` | Disables every segment. |
 | `activationMode` | `"automatic" \| "manual"` | `"automatic"` | Whether arrow keys select as they move focus. |
+| `variant` | `"default" \| "subtle"` | `"default"` | `"default"` is a sunken track with a raised chip on the selected segment. `"subtle"` drops the track (no fill, edge or shadow) and marks the selected segment with a flat neutral fill a step off the background: darker in light and dim, lighter in dark. For a quiet switcher in a toolbar or a header, where a well would be too heavy. |
 | `...props` | Radix `Tabs.Root` props without `className`, `style`, `orientation`, `asChild` | | `dir`, `id`. Land on the root wrapper, not the tab list. |
 
 ### SegmentedControlItem

@@ -415,12 +415,12 @@ TimeInput.displayName = "TimeInput"
 const styles = stylex.create({
   root: {
     alignItems: "center",
-    backgroundColor: "var(--control-field-bg)",
-    borderColor: "var(--control-field-border)",
-    borderRadius: "var(--control-radius)",
+    backgroundColor: "var(--interactive-bg-field)",
+    borderColor: "var(--interactive-border-field)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     color: "var(--interactive-fg)",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
@@ -428,8 +428,8 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     paddingInline: "var(--spacing-lg)",
     ":focus-within": {
-      borderColor: "var(--control-focus-border)",
-      boxShadow: "var(--control-focus-ring)",
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
       outlineStyle: "none",
     },
   },

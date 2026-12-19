@@ -31,14 +31,14 @@ const styles = stylex.create({
     gap: "var(--spacing-sm)",
   },
   input: {
-    backgroundColor: "var(--control-field-bg)",
-    borderColor: "var(--control-field-border)",
+    backgroundColor: "var(--interactive-bg-field)",
+    borderColor: "var(--interactive-border-field)",
     // One character per cell: a rounded square, not a capsule, which at this
     // width would be an upright oval.
     borderRadius: "var(--curves-md)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     fontSize: "var(--font-size-lg)",
     fontWeight: 600,
     height: "var(--size-xl)",
@@ -46,8 +46,8 @@ const styles = stylex.create({
     textAlign: "center",
     width: "var(--size-lg)",
     ":focus-visible": {
-      borderColor: "var(--control-focus-border)",
-      boxShadow: "var(--control-focus-ring)",
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
       outlineStyle: "none",
     },
     ":disabled": {
@@ -57,7 +57,7 @@ const styles = stylex.create({
     },
   },
   inputFilled: {
-    backgroundColor: "var(--control-field-bg)",
+    backgroundColor: "var(--interactive-bg-field)",
   },
   divider: {
     alignItems: "center",
@@ -87,17 +87,17 @@ const styles = stylex.create({
     ":first-child": {
       borderLeftStyle: "solid",
       borderLeftWidth: 1,
-      borderTopLeftRadius: "var(--control-radius)",
-      borderBottomLeftRadius: "var(--control-radius)",
+      borderTopLeftRadius: "var(--curves-control)",
+      borderBottomLeftRadius: "var(--curves-control)",
     },
     ":last-child": {
-      borderTopRightRadius: "var(--control-radius)",
-      borderBottomRightRadius: "var(--control-radius)",
+      borderTopRightRadius: "var(--curves-control)",
+      borderBottomRightRadius: "var(--curves-control)",
     },
   },
   slotActive: {
-    borderColor: "var(--focus-ring)",
-    outlineColor: "var(--focus-ring)",
+    borderColor: "var(--interactive-border-focus)",
+    outlineColor: "var(--interactive-border-focus)",
     outlineOffset: "1px",
     outlineStyle: "solid",
     outlineWidth: "1px",

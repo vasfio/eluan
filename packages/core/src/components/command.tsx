@@ -133,8 +133,11 @@ const styles = stylex.create({
       cursor: "not-allowed",
     },
   },
+  // A picker in a popover (MultiSelect): a search row the height of a small
+  // control, so it sits in scale with the option rows under it.
   inputCompact: {
-    height: "var(--size-lg)",
+    height: "var(--size-md)",
+    paddingBlock: "var(--spacing-xs)",
   },
   list: {
     maxHeight: "18.75rem",
@@ -155,16 +158,23 @@ const styles = stylex.create({
     overflow: "hidden",
     padding: "var(--spacing-xs)",
   },
+  // The same row as a DropdownMenu or Select item: small text on its own
+  // line height, --spacing-xs above and below, --spacing-sm at the sides and
+  // between an icon and the label. Icons are fitted to --size-xxs (the raw
+  // rule below), so a lucide icon dropped in at its default 24px doesn't
+  // push the label away.
   item: {
     alignItems: "center",
     borderRadius: "var(--curves-md)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
-    gap: "var(--spacing-xs)",
+    gap: "var(--spacing-sm)",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
     outlineStyle: "none",
     paddingBlock: "var(--spacing-xs)",
-    paddingInline: "var(--spacing-xs)",
+    paddingInline: "var(--spacing-sm)",
     position: "relative",
     userSelect: "none",
     "[data-disabled=true]": {
@@ -198,13 +208,20 @@ const styles = stylex.create({
 // to a literal `.eluan-command` class on the root, mirroring the calendar.tsx
 // pattern — restyles that heading with design tokens. Without it, headings
 // render as unstyled, full-size body text.
+// Icons passed straight into an item are fitted the same way: cmdk items
+// take arbitrary children, so the rule targets direct svg children only.
 const commandStyles = `
 .eluan-command [cmdk-group-heading] {
   color: var(--container-fg-alt);
   font-size: var(--font-size-xs);
   font-weight: 500;
   padding-block: var(--spacing-xs);
-  padding-inline: var(--spacing-xs);
+  padding-inline: var(--spacing-sm);
+}
+.eluan-command [cmdk-item] > svg {
+  flex-shrink: 0;
+  height: var(--size-xxs);
+  width: var(--size-xxs);
 }
 `
 

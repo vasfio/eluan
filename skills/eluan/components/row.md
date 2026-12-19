@@ -139,7 +139,7 @@ export function MembersHeader() {
       <Row justify="between" gap="lg" wrap>
         <Typography variant="title" size="xl" as="h1">Members</Typography>
         <Row gap="sm">
-          <Button variant="outline">Export</Button>
+          <Button variant="secondary">Export</Button>
           <Button>Invite</Button>
         </Row>
       </Row>
@@ -148,7 +148,7 @@ export function MembersHeader() {
         <Box grow>
           <Input type="search" placeholder="Search members" aria-label="Search members" />
         </Box>
-        <Button variant="outline">Filters</Button>
+        <Button variant="secondary">Filters</Button>
       </Row>
 
       <Row wrap gap="xs">

@@ -11,6 +11,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "./command"
+import { Calculator, Calendar, CreditCard, Settings, Smile, User } from "lucide-react"
 import { Button } from "./button"
 import { Kbd } from "./kbd"
 
@@ -160,6 +161,38 @@ export const Inline: Story = {
       description: {
         story:
           "The palette embedded directly on a surface (bordered, elevated card) rather than in a dialog. Use this when the command list is a permanent part of the layout.",
+      },
+    },
+  },
+}
+
+export const WithIcons: Story = {
+  render: () => (
+    <div style={{ maxWidth: "28rem" }}>
+      <Command>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandGroup heading="Suggestions">
+            <CommandItem><Calendar aria-hidden="true" />Calendar</CommandItem>
+            <CommandItem><Smile aria-hidden="true" />Search Emoji</CommandItem>
+            <CommandItem><Calculator aria-hidden="true" />Calculator</CommandItem>
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup heading="Settings">
+            <CommandItem><User aria-hidden="true" />Profile <CommandShortcut>⌘P</CommandShortcut></CommandItem>
+            <CommandItem><CreditCard aria-hidden="true" />Billing <CommandShortcut>⌘B</CommandShortcut></CommandItem>
+            <CommandItem><Settings aria-hidden="true" />Settings <CommandShortcut>⌘S</CommandShortcut></CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Icons go straight into the item, before the label. The item fits them to `--size-xxs` and keeps `--spacing-sm` between icon and label, the same as a DropdownMenu item, so lucide icons need no size or margin of their own.",
       },
     },
   },

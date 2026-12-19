@@ -153,7 +153,7 @@ export function ExportReportButton({ exportReport }: { exportReport: () => Promi
   }
 
   return (
-    <Button type="button" variant="outline" aria-busy={exporting} aria-disabled={exporting} onClick={handleClick}>
+    <Button type="button" variant="secondary" aria-busy={exporting} aria-disabled={exporting} onClick={handleClick}>
       {exporting && <Spinner size="sm" aria-hidden="true" />}
       {exporting ? "Exporting…" : "Export CSV"}
     </Button>

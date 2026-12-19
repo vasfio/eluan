@@ -11,7 +11,9 @@ Eluan has three CSS-variable layers:
 
 1. `primitives.css`: raw values such as `--color-mono-200`.
 2. `modes.css`: light/dim/dark aliases such as `--backgrounds-primary`.
-3. `themes.css`: component-facing semantics such as `--container-bg`, `--interactive-bg-selected`, `--action-primary-bg-hover`.
+3. `themes.css`: component-facing semantics such as `--container-bg`, `--interactive-bg-active`, `--action-primary-bg-hover`.
+
+`styles.css` derives the component-facing tokens built from other tokens (`--backgrounds-page`, `--interactive-bg-raised`, `--interactive-bg-selected`, `--interactive-border-focus`, the `--action-secondary-*` and `--action-tertiary-*` tints). Every token is in one schema family (`SCHEMA_FAMILIES` in `scripts/lint-tokens.mjs`); a new family is a schema decision, and `pnpm lint` fails without one.
 
 Components should consume semantic tokens, not primitives, modes, or hex colors.
 

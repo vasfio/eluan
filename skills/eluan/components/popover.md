@@ -58,6 +58,8 @@ No size prop. The `default` layout is a fixed 18rem; `matchTrigger` and `calenda
 | Open | Panel floats beside the trigger | The page stays usable. |
 | Focus | PopoverContent draws no outline | Focus goes to the first control inside, which shows its own ring. Never remove or restyle the focus ring. |
 
+PopoverContent sets UI text by default: `--font-size-sm` with that step's line height and normal tracking, so a heading, text and labels inside are compact without font sizes of their own. Don't set the page's body size on its content. Give a heading inside weight 500 and `font-size: inherit` rather than a larger size.
+
 PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and HoverCard use `--container-fg`. They match in the default theme; don't set your own text colour to compensate. <!-- REVIEW: W5, popover is the lone panel using --interactive-fg. -->
 
 ## 7. Content guidelines
@@ -88,7 +90,7 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 ```tsx
 <Popover>
   <PopoverTrigger asChild>
-    <Button type="button" variant="outline">Dimensions</Button>
+    <Button type="button" variant="secondary">Dimensions</Button>
   </PopoverTrigger>
   <PopoverContent aria-labelledby="dimensions-title">
     <Typography id="dimensions-title" variant="label" as="h2">Dimensions</Typography>
@@ -112,7 +114,7 @@ PopoverContent sets its text colour from `--interactive-fg`, where Tooltip and H
 ```tsx
 <DropdownMenu>
   <DropdownMenuTrigger asChild>
-    <Button type="button" variant="outline">Actions</Button>
+    <Button type="button" variant="secondary">Actions</Button>
   </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuItem onSelect={editFile}>Edit</DropdownMenuItem>
@@ -223,7 +225,7 @@ export function RenameFilePopover({
             <Input id="rename-file" name="name" defaultValue={fileName} required />
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--spacing-sm)" }}>
-            <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setOpen(false)}>
               Cancel
             </Button>
             <Button type="submit" size="sm">

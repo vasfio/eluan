@@ -64,7 +64,7 @@ It copies the skill from `node_modules/@eluan/core` to `.claude/skills/eluan` an
 - `defaultTheme`: `eluan` (the only built-in, and the default) or a custom theme name
 - `defaultMode`: `light`, `dim`, `dark`
 - `defaultSpacing`: `compact`, `standard` (default), `wide`. Changes spacing and control sizes only, never text size
-- `defaultCurves`: `sharp`, `slight`, `sweeping` (default). Rounds surfaces (cards, tables, dialogs) only; controls are always capsules
+- `defaultCurves`: `sharp`, `slight`, `sweeping` (default). Sets the curves scale: `--curves-container` for cards, tables and dialogs, `--curves-xxs` … `--curves-xl` for small parts; `--curves-control` stays a capsule
 - `defaultTypeset`: `auto` (default: no attribute, fluid type), `app` (whole-pixel scale for app screens), `small`, `medium`, `large` (pin one column of the fluid scale)
 
 There is one look and no style to choose. A theme changes colour and fonts only.
@@ -131,7 +131,7 @@ const acme = createTheme({
 
 `extends` defaults to `"eluan"`; only set it explicitly for clarity. Overriding every token by hand is almost never the right call — reach for `@eluan/theme-generator` when you want a full brand palette. `generateTheme(…).customTheme` goes straight into `customThemes` and covers light, dim and dark; `createThemeOptions` (`{ tokens, modes: { dim, dark } }`) spreads into `createTheme()`. A generated theme states only the grey ramp (`--color-neutral-0` to `--color-neutral-950`), the primary action and the status and chart colours; the base theme builds every other grey token from the ramp, so don't add them back by hand.
 
-A custom theme changes colour and fonts, never the look. Don't override `--control-*`, `--surface-*`, `--shell-*` or `--elevation-*` in a theme.
+A custom theme changes colour and fonts, never the look. Don't override the tokens styles.css derives (`--backgrounds-page`, `--interactive-bg-raised`, `--interactive-bg-well`, `--interactive-bg-field`, the `--action-secondary-*` and `--action-tertiary-*` tints), `--curves-*` or `--elevation-*` in a theme.
 
 ## Scoped Themes and Overlays
 

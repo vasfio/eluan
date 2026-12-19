@@ -30,7 +30,7 @@ RadioGroup is a set of mutually exclusive options built on Radix RadioGroup. Rad
 
 1. **Group**: RadioGroup, a `<div role="radiogroup">`. A grid with a `--spacing-sm` gap, or a wrapping row with a `--spacing-lg` gap when `orientation="horizontal"`.
 2. **Item**: RadioGroupItem, a round `--size-xxs` `<button role="radio">` with a 1px `--interactive-border-alt` border.
-3. **Dot**: always mounted; fades in and grows from 90% when checked. Half the ring's size, in `--interactive-bg` on the `--interactive-bg-selected` fill.
+3. **Dot**: always mounted; fades in and grows from 90% when checked. Half the ring's size, in `--interactive-bg` on the `--interactive-bg-active` fill.
 4. **Row** (yours): a flex row with a `--spacing-sm` gap holding the item and its Label. With a description, align to the top and wrap the Label in a box with a `--size-xxs` minimum height so it stays centred on the radio.
 5. **Label** (yours): a Label with `htmlFor` matching the item's `id`, plus an optional description under it.
 
@@ -55,8 +55,8 @@ RadioGroup has no `size` prop. Items are `--size-xxs` and follow density.
 | --- | --- | --- |
 | Unchecked | Transparent circle, `--interactive-border-alt` border | |
 | Hover | `--interactive-bg-hover` fill | |
-| Focus | 1px outline in `--focus-ring`, 1px offset, on keyboard focus only | Never remove or restyle the focus ring. |
-| Checked | `--interactive-bg-selected` fill and border, `--interactive-bg` dot | |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on keyboard focus only | Never remove or restyle the focus ring. |
+| Checked | `--interactive-bg-active` fill and border, `--interactive-bg` dot | |
 | Disabled | `--interactive-bg-disabled` fill, not-allowed cursor | `disabled` on RadioGroup disables every item; on an item, only that one. Disable its Label too. |
 | Checked and disabled | Reads as empty: the fill turns pale and the light dot disappears into it | Don't rely on it to show a fixed choice; say it in the label or show the value as text. <!-- REVIEW: known source bug W2 #4 (radio-group.tsx :disabled overrides the checked fill). --> |
 | Error | No error style | Show a FormMessage under the group and point the RadioGroup's `aria-describedby` at it. <!-- REVIEW: drafted; no error handling in source. --> |

@@ -138,7 +138,7 @@ export function PaymentSummary() {
         <Typography variant="label">Last synced 09:41</Typography>
       </Row>
 
-      <Button variant="outline">
+      <Button variant="secondary">
         <Icon size="xs">
           <Calendar />
         </Icon>

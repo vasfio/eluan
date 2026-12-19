@@ -46,6 +46,12 @@ const styles = stylex.create({
     fontWeight: 500,
     justifyContent: "space-between",
     paddingBlock: "var(--spacing-sm)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
     "[data-state=open] > svg": {
       transform: "rotate(180deg)",
     },

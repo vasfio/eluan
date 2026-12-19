@@ -211,5 +211,46 @@ describe("SegmentedControl", () => {
       render(<TestControl fullWidth size="sm" />);
       expect(indicator()).not.toBeNull();
     });
+
+    it("draws and travels in the subtle variant too", async () => {
+      stubTabLayout();
+      render(<TestControl variant="subtle" />);
+      expect(indicator()).not.toBeNull();
+      const restingClass = indicator()!.className;
+      await userEvent.click(screen.getByRole("tab", { name: "Month" }));
+      await waitFor(() =>
+        expect(indicator()).toHaveAttribute("data-direction", "forward")
+      );
+      expect(indicator()!.style.left).toBe("200px");
+      // The bubble recipe times the flight, as in the default variant.
+      expect(indicator()!.className).not.toBe(restingClass);
+    });
+
+    it("styles the subtle indicator apart from the default chip", () => {
+      stubTabLayout();
+      const { unmount } = render(<TestControl />);
+      const defaultClass = indicator()!.className;
+      unmount();
+      render(<TestControl variant="subtle" />);
+      expect(indicator()!.className).not.toBe(defaultClass);
+    });
+  });
+
+  describe("variant", () => {
+    it("marks the track with its variant, default when unset", () => {
+      const { unmount } = render(<TestControl />);
+      expect(screen.getByRole("tablist")).toHaveAttribute("data-variant", "default");
+      unmount();
+      render(<TestControl variant="subtle" />);
+      expect(screen.getByRole("tablist")).toHaveAttribute("data-variant", "subtle");
+    });
+
+    it("selects the same way when subtle", async () => {
+      const handler = vi.fn();
+      render(<TestControl variant="subtle" onValueChange={handler} />);
+      await userEvent.click(screen.getByRole("tab", { name: "Day" }));
+      expect(handler).toHaveBeenCalledWith("day");
+      expect(screen.getByRole("tab", { name: "Day" })).toHaveAttribute("data-state", "active");
+    });
   });
 });

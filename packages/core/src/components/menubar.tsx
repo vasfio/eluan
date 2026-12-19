@@ -92,7 +92,7 @@ const styles = stylex.create({
     alignItems: "stretch",
     backgroundColor: "var(--container-bg)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 1,
     display: "flex",
@@ -101,18 +101,25 @@ const styles = stylex.create({
   },
   trigger: {
     alignItems: "center",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
     fontWeight: 500,
-    outlineStyle: "none",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-sm)",
     userSelect: "none",
+    // Triggers are the menubar's tab stop, so keyboard focus takes the
+    // standard ring as well as the highlight.
     ":focus": {
       backgroundColor: "var(--interactive-bg-hover)",
       color: "var(--interactive-fg)",
+    },
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
     },
     "[data-state=open]": {
       backgroundColor: "var(--interactive-bg-hover)",

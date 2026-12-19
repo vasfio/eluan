@@ -1,6 +1,6 @@
 ---
 name: Tooltip
-use_when: A short text hint appears when the user hovers or focuses a control, such as the label and shortcut of an icon-only button.
+use_when: A short text hint appears when the user hovers or focuses a control, such as the label and shortcut of an icon-only button; TooltipGroup when a row of icon buttons should share one moving tooltip.
 instead_of: aria-label for naming a control (a tooltip only describes); Popover or HoverCard for rich or interactive content; inline helper text or FormMessage for anything essential.
 source: packages/core/src/components/tooltip.tsx
 ---
@@ -11,11 +11,14 @@ source: packages/core/src/components/tooltip.tsx
 
 Tooltip shows a short text hint next to a control on pointer hover or keyboard focus. It's built on Radix Tooltip and portals a small panel. Every Tooltip needs a `TooltipProvider` above it; EluanProvider doesn't include one.
 
+`TooltipGroup` is the same tooltip for a row (or rail) of triggers: every `TooltipGroupItem` inside it shows its label in one shared bubble, which travels and resizes to the next trigger instead of closing and reopening. It needs no `TooltipProvider`.
+
 ## 2. When to use
 
 - Showing the visible label of an icon-only Button in a toolbar (the Button still needs its own `aria-label`).
 - Showing a keyboard shortcut for a control: "Bold ⌘B".
 - Expanding an abbreviation or a truncated label on a focusable element.
+- A row of icon buttons sharing one moving tooltip (a formatting toolbar, an icon rail in a sidebar): use `TooltipGroup` around the row and `TooltipGroupItem` around each button. Sweeping along the row then feels like one label sliding, not a flicker of separate tips.
 
 <!-- REVIEW: usage list drafted; source and docs only show a plain hint and an icon-button tooltip. -->
 
@@ -26,17 +29,20 @@ Tooltip shows a short text hint next to a control on pointer hover or keyboard f
 - A preview of a linked item → use [HoverCard](./hover-card.md).
 - Instructions, errors or anything the user must read → show it inline with FormDescription or FormMessage from [Label](./form-label.md). See `../patterns/forms.md`.
 - Telling the user something happened → use [Toast](./toast.md).
+- A single tooltip, or triggers scattered across the page → plain `Tooltip`. `TooltipGroup` is for neighbours in one row or column.
 
 ## 3. Anatomy
 
 1. **TooltipProvider**: wraps your app once. Sets the shared open delay (400ms in Eluan) and lets the user move between tooltips without waiting again.
 2. **Tooltip**: the root for one tooltip. Holds its open state.
 3. **TooltipTrigger**: the element the tooltip describes. Wrap a focusable element, usually a Button, with `asChild`.
-4. **TooltipContent**: the floating label. Renders in a portal with `--tooltip-bg`, a `--container-border` border, `--curves-md` corners, `--container-fg` text in `--font-size-sm`, and `--spacing-xs` by `--spacing-sm` padding.
+4. **TooltipContent**: the floating label. Renders in a portal, inverse to the mode: `--container-bg-inverse` (ink in light and dim, near-white in dark) with `--container-fg-inverse` text in `--font-size-sm`, `--curves-md` corners, and `--spacing-xs` by `--spacing-sm` padding.
+5. **TooltipGroup**: one shared bubble for the items inside it; renders no element of its own. The bubble looks exactly like TooltipContent.
+6. **TooltipGroupItem**: one trigger in a group. Wraps exactly one element that can hold a ref (usually a Button) and takes its tooltip text as `label`.
 
 ## 4. Variants
 
-No variants. The tooltip's look is fixed by the theme.
+No variants. The tooltip's look is fixed by the theme: always inverse to the mode, a dark note on a light page and a light one on a dark page.
 
 ## 5. Sizes
 
@@ -65,12 +71,13 @@ No size prop. The panel fits its text.
 
 ## 8. Rules
 
-1. Wrap your app (or the region using tooltips) in one `TooltipProvider`. A Tooltip outside a provider throws.
+1. Wrap your app (or the region using tooltips) in one `TooltipProvider`. A Tooltip outside a provider throws. `TooltipGroup` doesn't need one.
 2. Use `TooltipTrigger asChild` around a focusable element. A `span` or `div` trigger can't be reached by keyboard.
 3. A tooltip describes; it doesn't name. Icon-only Buttons still need an `aria-label`.
 4. Never put essential information in a tooltip. It never opens on touch, and screen readers treat it as a description.
 5. Don't attach a tooltip to a disabled Button. Disabled Buttons take no pointer events or focus, so the tooltip never opens. Explain why the action is unavailable in visible text instead. <!-- REVIEW: drafted; Button sets pointer-events none and the native disabled attribute when disabled. -->
 6. Never pass `className` or `style` to TooltipContent; they're dropped.
+7. In a `TooltipGroup`, give each item a `label` and keep the trigger's own `aria-label`; don't nest a `Tooltip` inside a `TooltipGroupItem`.
 
 ## 9. Dos and don'ts
 
@@ -131,6 +138,8 @@ No size prop. The panel fits its text.
 - Timing: the provider's `delayDuration` is 400ms in Eluan. After one tooltip closes, the next opens without delay for 300ms (`skipDelayDuration`). The pointer can move onto the tooltip without it closing, unless `disableHoverableContent` is set.
 - Overflow and truncation: the panel clips overflow. Keep the text short.
 - Motion: the first tooltip pops from its trigger over 150ms and leaves in 100ms. Moving to the next trigger within the skip window swaps tooltips with no animation. Don't add your own.
+- TooltipGroup motion: the first tip waits `delayDuration` and pops like a Tooltip (keyboard focus opens at once). Moving to a neighbour, the bubble travels on the pill's timing (leading edge `--motion-bubble-lead-duration`, `--ease-out`; trailing edge `--motion-bubble-trail-duration`, `--ease-bubble`) while the label cross-fades. Under reduced motion it jumps and only the label fades; with `data-motion="none"` nothing moves. Leaving the group, or Escape, closes it with the normal exit.
+- TooltipGroup placement: `side` (default `"top"`) is preferred and flips when it doesn't fit; the bubble stays 8px inside the viewport. A scroll under the active trigger closes it.
 - Portal: TooltipContent mounts in `document.body`. In a scoped theme, pass `portalContainer` to the scoped EluanProvider or wrap the region in `PortalContainerProvider`; `container` overrides it for one tooltip. See `../foundations/theming.md`.
 
 ## 12. API
@@ -171,6 +180,25 @@ No size prop. The panel fits its text.
 | `container` | `HTMLElement \| null` | nearest `PortalContainerProvider`, then `document.body` | Element to portal into. |
 | `aria-label` | `string` | | Replaces the announced text when the visible content isn't plain text. |
 | `...props` | Radix `Tooltip.Content` props without `className`, `style` | | |
+
+### TooltipGroup
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | | The row of TooltipGroupItems (and anything around them). |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | Which side of its trigger the bubble prefers. Flips when it doesn't fit. |
+| `sideOffset` | `number` | `4` | Gap between trigger and bubble, in px. |
+| `delayDuration` | `number` | `400` | First open waits this long on the pointer, in ms. |
+| `skipDelayDuration` | `number` | `300` | Re-entering the group within this long of it closing opens at once, in ms. |
+| `closeDelay` | `number` | `120` | How long the bubble waits after the pointer leaves a trigger before it closes, in ms. |
+| `container` | `HTMLElement \| null` | | Element to portal into, overriding PortalContainerProvider. |
+
+### TooltipGroupItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | | The tooltip text. Keep it short: one line. |
+| `children` | `ReactElement` | | The trigger: one element that can hold a ref. |
 <!-- api:end -->
 
 ## 13. Examples
@@ -208,6 +236,35 @@ export function FormattingToolbar({ onTool }: { onTool: (label: string) => void 
         ))}
       </div>
     </TooltipProvider>
+  );
+}
+```
+
+A toolbar whose buttons share one moving tooltip.
+
+```tsx
+import { Button, TooltipGroup, TooltipGroupItem } from "@eluan/core";
+import { Bold, Italic, Link } from "lucide-react";
+
+const tools = [
+  { label: "Bold", Icon: Bold },
+  { label: "Italic", Icon: Italic },
+  { label: "Insert link", Icon: Link },
+];
+
+export function GroupedToolbar({ onTool }: { onTool: (label: string) => void }) {
+  return (
+    <TooltipGroup side="top">
+      <div role="toolbar" aria-label="Text formatting" style={{ display: "flex", gap: "var(--spacing-xs)" }}>
+        {tools.map(({ label, Icon }) => (
+          <TooltipGroupItem key={label} label={label}>
+            <Button type="button" variant="ghost" size="icon" aria-label={label} onClick={() => onTool(label)}>
+              <Icon aria-hidden="true" style={{ width: "var(--size-xxs)", height: "var(--size-xxs)" }} />
+            </Button>
+          </TooltipGroupItem>
+        ))}
+      </div>
+    </TooltipGroup>
   );
 }
 ```

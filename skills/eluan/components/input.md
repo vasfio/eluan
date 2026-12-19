@@ -64,7 +64,7 @@ Input has no `variant` prop. These props change its look:
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--interactive-bg` fill, `--interactive-border-alt` border | |
-| Focus | Border switches to `--focus-ring`, plus a 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | Border switches to `--interactive-border-focus`, plus the `--elevation-focus` halo. The password reveal button takes a 1px `--interactive-border-focus` outline | Never remove or restyle the focus ring. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, not-allowed cursor | Set `disabled` on the Label too so it greys out. |
 | Read-only | No distinct style | `readOnly` passes through, but nothing marks it visually. <!-- REVIEW: no read-only styling in source. --> |
 | Error | `aria-invalid` gives a `--destructive-border` border. With the boolean `aria-invalid={true}`, the focus border and outline stay destructive too | Pass the boolean, not the string `"true"`: the focus style checks `=== true`. Show the message in a FormMessage. |

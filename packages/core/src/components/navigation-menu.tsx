@@ -40,8 +40,8 @@ export type NavigationMenuIndicatorProps = Omit<
 // Motion: the shared viewport pops down from the menu bar (motion.pop with
 // motionOrigin.navigationMenuViewport: Radix gives the viewport no side or
 // origin of its own). Content inside it swaps between items without sliding,
-// and the viewport's size change between items is instant. Triggers change
-// colour with motion.state; the chevron turns with motion.slide.
+// and the viewport's size change between items is instant. Triggers and bar
+// links change colour with motion.state; the chevron turns with motion.slide.
 const styles = stylex.create({
   root: {
     alignItems: "center",
@@ -52,6 +52,10 @@ const styles = stylex.create({
     position: "relative",
     zIndex: 10,
   },
+  // The bar is flat: no fill, no shadow, no ring, no padding of its own. It
+  // sits straight on whatever holds it (a Header, the page ground), and that
+  // container is the raised thing if anything is. The items are subtle text
+  // links on it, never buttons. Only the dropdown viewport floats.
   list: {
     alignItems: "center",
     display: "flex",
@@ -62,51 +66,101 @@ const styles = stylex.create({
     margin: 0,
     padding: 0,
   },
+  // One look for a trigger and a bar link (navigationMenuTriggerStyle,
+  // NavigationMenuBarLink): muted text that inks in on a quiet hover tint.
+  // No fill, border or shadow at rest. Hover is gated behind
+  // (hover: hover) and (pointer: fine).
   trigger: {
     alignItems: "center",
+    appearance: "none",
     backgroundColor: {
-      default: "var(--container-bg)",
+      default: "transparent",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
+    backgroundImage: "none",
+    borderRadius: "var(--curves-control)",
+    borderWidth: 0,
+    boxSizing: "border-box",
     color: {
-      default: null,
+      default: "var(--interactive-fg-alt)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
       },
     },
-    borderRadius: "var(--control-radius)",
+    cursor: "pointer",
     display: "inline-flex",
+    fontFamily: "inherit",
     fontSize: "var(--font-size-sm)",
-    fontWeight: 500,
-    height: "var(--size-lg)",
+    fontWeight: 400,
+    height: "var(--size-md)",
     justifyContent: "center",
-    paddingBlock: "var(--spacing-sm)",
-    paddingInline: "var(--spacing-md)",
+    paddingInline: "var(--spacing-sm)",
+    textDecorationLine: "none",
+    whiteSpace: "nowrap",
     width: "max-content",
-    ":focus": {
-      backgroundColor: "var(--interactive-bg-hover)",
-      color: "var(--interactive-fg)",
-      outlineStyle: "none",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
     },
     ":disabled": {
-      backgroundColor: "var(--interactive-bg-disabled)",
       color: "var(--interactive-fg-disabled)",
-      pointerEvents: "none",
+      cursor: "not-allowed",
     },
+    // The current page (Radix sets data-active from NavigationMenuLink's
+    // `active`): full ink and medium weight, no fill.
     "[data-active]": {
-      backgroundColor: "var(--nav-active-bg)",
+      color: "var(--interactive-fg)",
+      fontWeight: 500,
     },
+    // The open trigger keeps the hover tint while its panel shows.
     "[data-state=open]": {
       backgroundColor: "var(--interactive-bg-hover)",
+      color: "var(--interactive-fg)",
+    },
+  },
+  // A link inside an open panel: a full-width row, muted until hovered.
+  panelLink: {
+    backgroundColor: {
+      default: "transparent",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+      },
+    },
+    borderRadius: "var(--curves-control)",
+    color: {
+      default: "var(--container-fg)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+    },
+    cursor: "pointer",
+    display: "block",
+    fontSize: "var(--font-size-sm)",
+    paddingBlock: "var(--spacing-xs)",
+    paddingInline: "var(--spacing-sm)",
+    textDecorationLine: "none",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: 0,
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
+    "[data-active]": {
+      color: "var(--interactive-fg)",
+      fontWeight: 500,
     },
   },
   chevron: {
     height: "var(--size-xxs)",
-    marginLeft: "var(--spacing-xs)",
+    marginInlineStart: "var(--spacing-xxs)",
     width: "var(--size-xxs)",
   },
   content: {
@@ -208,6 +262,11 @@ NavigationMenuList.displayName = NavigationMenuPrimitive.List.displayName
 
 const NavigationMenuItem = NavigationMenuPrimitive.Item
 
+/**
+ * The trigger's class names, for a bar link you render yourself (e.g. a
+ * router link through `NavigationMenuLink asChild`). Prefer
+ * NavigationMenuBarLink, which applies it for you.
+ */
 const navigationMenuTriggerStyle = () =>
   stylex.props(styles.trigger, motion.state).className ?? ""
 
@@ -245,7 +304,46 @@ const NavigationMenuContent = React.forwardRef<
 ))
 NavigationMenuContent.displayName = NavigationMenuPrimitive.Content.displayName
 
+// The unstyled Radix link: pass `asChild` and style it yourself, or use one
+// of the two styled links below.
 const NavigationMenuLink = NavigationMenuPrimitive.Link
+
+export type NavigationMenuBarLinkProps = Omit<
+  React.ComponentPropsWithoutRef<typeof NavigationMenuPrimitive.Link>,
+  "className" | "style"
+>
+
+/**
+ * A plain link in the bar, beside the triggers. It looks exactly like a
+ * NavigationMenuTrigger without the chevron. Wrap it in NavigationMenuItem;
+ * `active` marks the current page (ink and medium weight, no fill).
+ */
+const NavigationMenuBarLink = React.forwardRef<
+  React.ElementRef<typeof NavigationMenuPrimitive.Link>,
+  NavigationMenuBarLinkProps
+>((props, ref) => (
+  <NavigationMenuPrimitive.Link
+    ref={ref}
+    {...props}
+    {...stylex.props(styles.trigger, motion.state)}
+  />
+))
+NavigationMenuBarLink.displayName = "NavigationMenuBarLink"
+
+export type NavigationMenuPanelLinkProps = NavigationMenuBarLinkProps
+
+/** A link inside an open panel (NavigationMenuContent): a full-width row. */
+const NavigationMenuPanelLink = React.forwardRef<
+  React.ElementRef<typeof NavigationMenuPrimitive.Link>,
+  NavigationMenuPanelLinkProps
+>((props, ref) => (
+  <NavigationMenuPrimitive.Link
+    ref={ref}
+    {...props}
+    {...stylex.props(styles.panelLink, motion.state)}
+  />
+))
+NavigationMenuPanelLink.displayName = "NavigationMenuPanelLink"
 
 const NavigationMenuViewport = React.forwardRef<
   React.ElementRef<typeof NavigationMenuPrimitive.Viewport>,
@@ -285,6 +383,8 @@ export {
   NavigationMenuContent,
   NavigationMenuTrigger,
   NavigationMenuLink,
+  NavigationMenuBarLink,
+  NavigationMenuPanelLink,
   NavigationMenuIndicator,
   NavigationMenuViewport,
 }

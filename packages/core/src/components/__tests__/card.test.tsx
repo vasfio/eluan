@@ -49,4 +49,23 @@ describe("Card", () => {
     );
     expect(screen.getByRole("group")).not.toHaveClass("custom-class");
   });
+
+  it("renders every elevation, each raised level its own style", () => {
+    const elevations = ["auto", "none", "sm", "md", "lg"] as const;
+    render(
+      <>
+        {elevations.map((elevation) => (
+          <Card key={elevation} elevation={elevation} role="group" aria-label={elevation}>
+            <CardHeader>
+              <CardTitle>{elevation}</CardTitle>
+            </CardHeader>
+          </Card>
+        ))}
+      </>
+    );
+    const classes = elevations.map(
+      (elevation) => screen.getByRole("group", { name: elevation }).className
+    );
+    expect(new Set(classes).size).toBe(elevations.length);
+  });
 });

@@ -18,7 +18,7 @@ Content for screen readers only: out of view, still in the accessibility tree. U
 \`\`\`tsx
 import { VisuallyHidden } from "@eluan/core"
 
-<Button variant="outline">
+<Button variant="secondary">
   Edit<VisuallyHidden> Website redesign</VisuallyHidden>
 </Button>
 \`\`\`
@@ -46,7 +46,7 @@ export const RegionHeadingAndContext: Story = {
       {projects.map((name) => (
         <Row key={name} justify="between">
           <Typography>{name}</Typography>
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             Edit<VisuallyHidden> {name}</VisuallyHidden>
           </Button>
         </Row>

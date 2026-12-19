@@ -1,5 +1,11 @@
 import type { Oklch, PrimitiveTokens, ScaleName, ScaleStepValue, TokenRef } from '../types.js';
-import { oklchToHex } from '../color/convert.js';
+import { hexToOklch, oklchToHex } from '../color/convert.js';
+
+function toOklab(hex: string): { l: number; a: number; b: number } {
+  const { l, c, h } = hexToOklch(hex);
+  const rad = ((h ?? 0) * Math.PI) / 180;
+  return { l, a: c * Math.cos(rad), b: c * Math.sin(rad) };
+}
 
 /**
  * `share` of `a` and the rest of `b`, mixed in OKLAB as the tokens'
@@ -31,9 +37,26 @@ export type ParsedRef = {
   share: number;
 };
 
-/** Splits a ref into its ramp and step(s). `white` and `black` have neither. */
+/** True for a weighted blend of refs (`a*55+b*45`). */
+export const isBlendRef = (ref: TokenRef): boolean => ref.includes('*');
+
+/** The terms of a blend, `[{ ref, weight }]` with weights as shares (0 to 1). */
+export function parseBlend(ref: TokenRef): { ref: TokenRef; weight: number }[] {
+  return ref.split('+').map((term) => {
+    const [r, w] = term.split('*');
+    return { ref: r as TokenRef, weight: Number(w) / 100 };
+  });
+}
+
+/** Builds a blend ref from terms whose weights are shares (0 to 1). */
+export function blendRef(terms: { ref: TokenRef; weight: number }[]): TokenRef {
+  const pct = (w: number) => String(Math.round(w * 10000) / 100);
+  return terms.map((t) => `${t.ref}*${pct(t.weight)}`).join('+') as TokenRef;
+}
+
+/** Splits a ref into its ramp and step(s). `white`, `black`, a hex and a blend have neither. */
 export function parseRef(ref: TokenRef): ParsedRef | null {
-  if (ref === 'white' || ref === 'black') return null;
+  if (ref === 'white' || ref === 'black' || ref.startsWith('#') || isBlendRef(ref)) return null;
   const [scaleName, rest] = ref.split('.') as [ScaleName, string];
   const [stepPart, sharePart] = rest.split('@');
   const steps = stepPart.split('/').map((s) => Number(s) as ScaleStepValue);
@@ -47,6 +70,21 @@ export function parseRef(ref: TokenRef): ParsedRef | null {
 export function resolveRef(ref: TokenRef, primitives: PrimitiveTokens): string | null {
   if (ref === 'white') return '#ffffff';
   if (ref === 'black') return '#000000';
+  if (ref.startsWith('#')) return ref;
+  if (isBlendRef(ref)) {
+    let l = 0;
+    let a = 0;
+    let b = 0;
+    for (const term of parseBlend(ref)) {
+      const hex = resolveRef(term.ref, primitives);
+      if (hex === null) return null;
+      const lab = toOklab(hex);
+      l += lab.l * term.weight;
+      a += lab.a * term.weight;
+      b += lab.b * term.weight;
+    }
+    return oklchToHex({ mode: 'oklch', l, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 });
+  }
   const parsed = parseRef(ref);
   if (!parsed) return null;
   const scale = primitives[parsed.scaleName];

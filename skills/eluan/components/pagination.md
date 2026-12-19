@@ -9,7 +9,7 @@ source: packages/core/src/components/pagination.tsx
 
 ## 1. Overview
 
-Pagination is a row of page links inside a `<nav aria-label="pagination">`: numbered pages, Previous and Next, and an ellipsis for skipped ranges. It's stateless. Your code decides the current page and which numbers to show, and gives every link an `href`.
+Pagination is a row of page links inside a `<nav aria-label="pagination">`: numbered pages, Previous and Next, and an ellipsis for skipped ranges. It's stateless. Your code decides the current page and which numbers to show. Give items an `href` when pages have URLs; items without one render as buttons for page state you hold in React.
 
 ## 2. When to use
 
@@ -31,7 +31,7 @@ Pagination is a row of page links inside a `<nav aria-label="pagination">`: numb
 1. **Nav** (`Pagination`): a `<nav>` landmark named "pagination". Takes the full width and centres its content.
 2. **Content** (`PaginationContent`): a `<ul>` laid out as a row, `--spacing-xxs` apart.
 3. **Item** (`PaginationItem`): an `<li>` holding one link or ellipsis.
-4. **Link** (`PaginationLink`): an `<a>` drawn like a ghost button, `--curves-md` radius, `--font-size-sm`. A `--size-lg` square by default, for page numbers. `isActive` marks the current page.
+4. **Link** (`PaginationLink`): an `<a>` when it has an `href`, otherwise a `<button type="button">`, drawn the same either way: like a ghost button, `--curves-control`, `--font-size-sm`, with a pointer cursor. A `--size-lg` square by default, for page numbers. `isActive` marks the current page; `disabled` turns it off.
 5. **Previous and next** (`PaginationPrevious`, `PaginationNext`): links with a chevron and the fixed text "Previous" or "Next".
 6. **Ellipsis** (`PaginationEllipsis`): a decorative "…" for a gap, or, with `pages`, a ghost icon Button that opens a [DropdownMenu](./dropdown-menu.md) of the hidden pages.
 
@@ -58,9 +58,9 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 | --- | --- | --- |
 | Default | No fill, `--interactive-fg` text | |
 | Hover | `--interactive-bg-hover` fill | The text keeps `--interactive-fg`. |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Active | `--interactive-bg-selected` fill and border, `--interactive-fg-selected` text | Sets `aria-current="page"`. |
-| Disabled | No disabled state | On the first page, leave out `PaginationPrevious`; on the last, leave out `PaginationNext`. <!-- REVIEW: drafted; source has no disabled styling and stories always render both. --> |
+| Disabled | `--interactive-fg-disabled` text, no fill or hover, not-allowed cursor | `disabled` renders a disabled `<button>` (no href, out of the tab order). Use it for Previous on the first page and Next on the last, or leave them out. |
 
 ## 7. Content guidelines
 
@@ -75,7 +75,7 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 
 ## 8. Rules
 
-1. Give every `PaginationLink`, `PaginationPrevious` and `PaginationNext` an `href` for its page, such as `?page=3`. An `<a>` without `href` can't be focused and isn't a link. With a client-side router, keep the `href` and handle the click in `onClick`.
+1. When pages have URLs, give every `PaginationLink`, `PaginationPrevious` and `PaginationNext` an `href` for its page, such as `?page=3`; with a client-side router, keep the `href` and handle the click in `onClick`. When the page lives in React state only, leave `href` out and pass `onClick`: the item renders a focusable `<button>`.
 2. Set `isActive` on the current page's link, and only that one.
 3. Put each link or ellipsis in its own `PaginationItem` inside `PaginationContent`.
 4. Leave `size` at its default for page numbers. Previous and Next set their own size.
@@ -102,19 +102,19 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 </Pagination>
 ```
 
-**Don't:** drop the `href` and page with click handlers only.
+**Don't:** drop the `href` on pages that have URLs; they lose open-in-new-tab and sharing.
 
 ```tsx
 <Pagination>
   <PaginationContent>
     <PaginationItem>
-      <PaginationLink onClick={() => setPage(5)} isActive={page === 5}>5</PaginationLink>
+      <PaginationLink onClick={() => router.push("?page=5")} isActive={page === 5}>5</PaginationLink>
     </PaginationItem>
   </PaginationContent>
 </Pagination>
 ```
 
-**Do:** leave out Previous on the first page.
+**Do:** leave out Previous on the first page, or pass `disabled`.
 
 ```tsx
 <PaginationContent>
@@ -142,9 +142,9 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 
 ## 10. Accessibility
 
-- Role: a `navigation` landmark named "pagination"; page controls are links. The current page carries `aria-current="page"`.
+- Role: a `navigation` landmark named "pagination"; page controls are links (with `href`) or buttons (without). The current page carries `aria-current="page"`.
 - Label: page links are named by their number. Previous and Next are named "Go to previous page" and "Go to next page"; pass `aria-label` to localise them. Give page links an `aria-label` such as "Page 5" if your screen-reader testing calls for it. <!-- REVIEW: page-number labelling drafted; tests assert links named by the bare number. -->
-- Keyboard: Tab moves through the links; Enter follows one. The ellipsis menu, when it has `pages`, opens from a Button named "Show more pages" and uses DropdownMenu keys.
+- Keyboard: Tab moves through the items; Enter follows a link, Enter or Space presses a button. Disabled items are skipped. The ellipsis menu, when it has `pages`, opens from a Button named "Show more pages" and uses DropdownMenu keys.
 - Focus: links show the focus outline.
 - Contrast: handled by the theme. Don't override colours.
 
@@ -175,11 +175,12 @@ Pagination has no variants. `isActive` on a `PaginationLink` marks the current p
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `href` | `string` | | The page's URL. Always set it. |
+| `href` | `string` | | The page's URL. Without it the item renders a `<button type="button">`. |
+| `disabled` | `boolean` | `false` | Renders a disabled `<button>` with a not-allowed cursor. |
 | `isActive` | `boolean` | `false` | Marks the current page: selected fill and `aria-current="page"`. |
 | `size` | `"icon" \| "default" \| "sm" \| "lg"` | `"icon"` | Square for numbers, or text sizes. |
 | `edge` | `boolean` | `false` | Tighter gap and start padding for links with a leading chevron. Previous and Next set it. |
-| `...props` | `ComponentProps<"a">` without `className`, `style` | | `onClick`, `aria-label`. |
+| `...props` | `ComponentProps<"a">` without `className`, `style` | | `onClick`, `aria-label`. Anchor-only attributes are dropped when it renders a button. |
 
 ### PaginationPrevious, PaginationNext
 

@@ -64,7 +64,7 @@ No size prop. The field is `--size-lg` tall, from Input, and follows density.
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--interactive-bg` surface, `--interactive-border-alt` border, icon and placeholder in `--interactive-fg-alt` | |
-| Focus | Border and 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | Border and 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Filled | Clear button at the trailing edge; `--interactive-bg-hover` on hover | SearchInput hides it when `showClearButton={false}`. |
 | Loading | Spinner at the trailing edge | SearchInput also disables the field while `loading`, so typing stops and focus is lost. AutocompleteSearch stays editable and shows a spinner in the list too. |
 | Disabled | `--interactive-bg-disabled` surface, `--interactive-fg-disabled` text | |
