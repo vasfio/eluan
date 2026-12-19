@@ -9,7 +9,7 @@ source: packages/core/src/components/button.tsx
 
 ## 1. Overview
 
-Button triggers an action. It renders a native `<button>` (or its child, with `asChild`) and comes in fourteen variants and seven sizes, including square icon-only sizes.
+Button triggers an action. It renders a native `<button>` (or its child, with `asChild`) and comes in fifteen variants (one, `outline`, a deprecated alias of `secondary`) and seven sizes, including square icon-only sizes.
 
 ## 2. When to use
 
@@ -36,20 +36,22 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 
 | Variant | Use for |
 | --- | --- |
-| `default` | The single main action in a view or form: Save, Create, Continue. |
-| `secondary` | A neutral filled action next to a primary one. |
-| `outline` | Secondary actions: Cancel, Back, Export. |
+| `default` | The single main action in a view or form: Save, Create, Continue. A solid accent fill with a 1px edge a step darker. |
+| `secondary` | Secondary actions beside the primary one: Cancel, Back, Export. The accent as a border and text on the raised surface. In dark it is flat (no sheen, no drop) and takes the surface it sits on: no fill at rest, the accent thinly over that surface on hover and press. Label and border are one colour (`--action-secondary-fg`), 4.5:1 or better on the page, a card, a dialog or popover and their hover and pressed tints. |
+| `tertiary` | Supporting actions quieter than `secondary`: Edit details, Options. A flat, soft accent tint with a faint accent border (stronger on hover), laid over the raised fill in light and dim and over the surface it sits on in dark. Not raised: no sheen, no shadow. |
 | `ghost` | Low-emphasis actions in toolbars, table rows and headers. |
 | `mutedGhost` | Even quieter toolbar actions on busy surfaces. |
 | `fadedGhost` | Actions that should recede until hovered (60% opacity at rest). |
-| `destructive` | The confirm action of a destructive flow: Delete project. |
+| `destructive` | The confirm action of a destructive flow: Delete project. A solid deep red with a darker edge, as prominent as `default` but darker than the accent, so the two never read as the same button. |
 | `dangerGhost` | A low-emphasis destructive entry point, such as Remove in a row. |
 | `caution` | An action with a reversible but notable consequence. |
 | `positive` | An action that confirms a successful or approving outcome: Approve. |
-| `dashed` | Adding an item to a list or an empty slot: Add field. |
 | `input` | A button that opens a picker and should look like a form field (DatePicker and Select-like triggers). |
 | `inputMuted` | The same, showing placeholder-weight text. |
 | `link` | An inline text action that looks like a link. |
+| `outline` | Deprecated: an alias of `secondary` that renders the same button. Use `secondary`. |
+
+Prominence runs `default` > `secondary` > `tertiary` > `ghost`; `destructive` sits level with `default`. Filled and raised variants share one material: a top-to-bottom sheen over the fill and a light `0 1px 2px` drop (see [look.md](../foundations/look.md)). `default` and `destructive` add a 1px border a step darker than the fill, under the sheen; `tertiary` is the flat exception, and so is `secondary` in dark mode. Every border sits inside the button's box, so each size keeps its height and lines up with Input and Select.
 
 <!-- REVIEW: "Use for" text is drafted from each variant's styles; source and docs give no per-variant usage guidance, especially for caution, positive, fadedGhost and the input variants. -->
 
@@ -71,8 +73,8 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 | --- | --- | --- |
 | Default | Variant colours | |
 | Hover | Variant `-hover` background | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
-| Active | Variant `-active` background; every variant presses in to 97% | `destructive` and `dashed` lose label contrast while pressed. <!-- REVIEW: known source issue from the Paper audit; button.tsx sets a near-black :active background without a matching color. --> |
+| Focus | 1px outline in `--interactive-border-focus` (the theme's second accent, teal in `eluan`), 1px offset | Never remove or restyle the focus ring. |
+| Active | Variant pressed background with a label colour checked against it; every variant presses in to 97% | |
 | Disabled | 50% opacity, no pointer events | `input` variants switch to the disabled interactive tokens instead. |
 | Loading | No built-in loading state | Put a [Spinner](./spinner.md) before the label, keep the label, set `aria-busy` and `aria-disabled`, and ignore clicks until the work settles. Don't set `disabled` on the button that was pressed: it drops keyboard focus. <!-- REVIEW: composition drafted; Button has no loading prop. --> |
 
@@ -102,11 +104,11 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 
 ## 9. Dos and don'ts
 
-**Do:** one primary action, secondary actions in `outline`.
+**Do:** one primary action, secondary actions in `secondary`.
 
 ```tsx
 <div style={{ display: "flex", gap: "var(--spacing-sm)", justifyContent: "flex-end" }}>
-  <Button type="button" variant="outline">Cancel</Button>
+  <Button type="button" variant="secondary">Cancel</Button>
   <Button type="submit">Save changes</Button>
 </div>
 ```
@@ -140,7 +142,7 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 **Do:** navigate with a link styled as a button.
 
 ```tsx
-<Button asChild variant="outline">
+<Button asChild variant="secondary">
   <a href="/billing">View billing</a>
 </Button>
 ```
@@ -171,7 +173,7 @@ Button triggers an action. It renders a native `<button>` (or its child, with `a
 <!-- api:start -->
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `"default" \| "destructive" \| "caution" \| "positive" \| "outline" \| "dashed" \| "secondary" \| "ghost" \| "mutedGhost" \| "dangerGhost" \| "fadedGhost" \| "input" \| "inputMuted" \| "link"` | `"default"` | Visual style. |
+| `variant` | `"default" \| "destructive" \| "caution" \| "positive" \| "outline" \| "secondary" \| "tertiary" \| "ghost" \| "mutedGhost" \| "dangerGhost" \| "fadedGhost" \| "input" \| "inputMuted" \| "link"` | `"default"` | Visual style. `default` > `secondary` > `tertiary` > `ghost` in prominence; `outline` is a deprecated alias of `secondary`. |
 | `size` | `"default" \| "sm" \| "lg" \| "icon" \| "iconSm" \| "iconXs" \| "iconInline"` | `"default"` | Height and padding; `icon*` sizes are square for icon-only buttons. |
 | `align` | `"center" \| "start"` | `"center"` | Horizontal alignment of the content. |
 | `attachment` | `"none" \| "start" \| "end"` | `"none"` | Flattens one edge to sit flush against an adjacent control. |

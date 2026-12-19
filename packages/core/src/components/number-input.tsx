@@ -26,16 +26,16 @@ const styles = stylex.create({
     // The steppers are the ends of the field: one recessed capsule, not two
     // buttons beside an input.
     backgroundColor: {
-      default: "var(--control-field-bg)",
+      default: "var(--interactive-bg-field)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
-    borderColor: "var(--control-field-border)",
+    borderColor: "var(--interactive-border-field)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     // A disabled stepper keeps the field's fill and dims its icon.
     // pointerEvents:none keeps the :hover rules from matching it.
     color: {
@@ -57,13 +57,13 @@ const styles = stylex.create({
   },
   decrementButton: {
     borderRightWidth: 0,
-    borderTopLeftRadius: "var(--control-radius)",
-    borderBottomLeftRadius: "var(--control-radius)",
+    borderTopLeftRadius: "var(--curves-control)",
+    borderBottomLeftRadius: "var(--curves-control)",
   },
   incrementButton: {
     borderLeftWidth: 0,
-    borderTopRightRadius: "var(--control-radius)",
-    borderBottomRightRadius: "var(--control-radius)",
+    borderTopRightRadius: "var(--curves-control)",
+    borderBottomRightRadius: "var(--curves-control)",
   },
   icon: {
     height: "var(--size-xxs)",

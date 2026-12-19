@@ -204,7 +204,7 @@ const styles = stylex.create({
   root: {
     backgroundColor: "var(--container-bg-alt)",
     borderColor: "var(--container-border)",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
     borderStyle: "solid",
     borderWidth: 1,
     color: "var(--container-fg)",
@@ -236,23 +236,29 @@ const styles = stylex.create({
   languageTabs: {
     alignItems: "center",
     backgroundColor: "var(--interactive-bg-alt)",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     display: "flex",
     gap: "var(--spacing-xxs)",
     padding: "var(--spacing-xxs)",
   },
   languageButton: {
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     cursor: "pointer",
     fontSize: "var(--font-size-xs)",
     fontWeight: 500,
     paddingBlock: "var(--spacing-xxs)",
     paddingInline: "var(--spacing-sm)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   languageButtonActive: {
-    backgroundColor: "var(--control-bg)",
-    boxShadow: "var(--control-shadow)",
+    backgroundColor: "var(--interactive-bg-raised)",
+    boxShadow: "var(--elevation-control)",
     color: "var(--interactive-fg)",
   },
   languageButtonInactive: {
@@ -274,7 +280,7 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderWidth: 0,
     color: {
       default: "var(--interactive-fg-alt)",
@@ -291,6 +297,12 @@ const styles = stylex.create({
     marginLeft: "auto",
     paddingBlock: "var(--spacing-xs)",
     paddingInline: "var(--spacing-sm)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   // Copy and Check share one grid cell so they can swap in place.
   iconStack: {

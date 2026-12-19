@@ -176,25 +176,27 @@ const styles = stylex.create({
     width: "var(--size-lg)",
     // An outline, not a box-shadow: the press recipe transitions box-shadow,
     // and focus rings are instant.
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: 0,
       outlineStyle: "solid",
       outlineWidth: "1px",
     },
   },
+  // Monochrome: ink and neutrals only, no accent. The three states read
+  // apart without colour: completed is a solid ink disc with a check,
+  // current an ink ring with a bold number, upcoming a hairline ring with a
+  // muted number.
   buttonCompleted: {
-    backgroundColor: "var(--interactive-bg-active)",
-    borderColor: "var(--interactive-bg-active)",
-    color: "var(--interactive-fg-active)",
+    backgroundColor: "var(--interactive-bg-inverse)",
+    borderColor: "var(--interactive-bg-inverse)",
+    color: "var(--interactive-fg-inverse)",
   },
   buttonCurrent: {
     backgroundColor: "var(--interactive-bg)",
-    borderColor: "var(--interactive-bg-active)",
+    borderColor: "var(--interactive-bg-inverse)",
     color: "var(--interactive-fg)",
+    fontWeight: 600,
   },
   buttonUpcoming: {
     backgroundColor: "var(--interactive-bg)",
@@ -209,17 +211,17 @@ const styles = stylex.create({
   // style's colour would be dropped.
   buttonCompletedClickable: {
     backgroundColor: {
-      default: "var(--interactive-bg-active)",
+      default: "var(--interactive-bg-inverse)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-inverse-hover)",
       },
     },
     borderColor: {
-      default: "var(--interactive-bg-active)",
+      default: "var(--interactive-bg-inverse)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-inverse-hover)",
       },
     },
   },
@@ -237,7 +239,7 @@ const styles = stylex.create({
       default: "var(--interactive-border-alt)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-inverse)",
       },
     },
     color: {
@@ -285,7 +287,7 @@ const styles = stylex.create({
     minWidth: "var(--size-sm)",
   },
   connectorComplete: {
-    backgroundColor: "var(--interactive-bg-active)",
+    backgroundColor: "var(--interactive-bg-inverse)",
   },
   connectorIncomplete: {
     backgroundColor: "var(--interactive-border-alt)",

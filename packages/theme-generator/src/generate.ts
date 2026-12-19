@@ -8,6 +8,7 @@ import type {
 import { validateAccents, type ValidationWarning } from './input/validate.js';
 import { buildPrimitives } from './tokens/primitives.js';
 import { buildSemanticMap } from './tokens/semanticMap.js';
+import { FOCUS_MIN_CONTRAST, solveInteractiveAccent, type FocusSolution } from './tokens/focus.js';
 import { autoCorrect, checkContrast, DEFAULT_MIN_CONTRAST, MAX_CONTRAST } from './tokens/contrast.js';
 import { resolveRef } from './tokens/refs.js';
 import { buildDarkPrimitives, DEFAULT_DARK_LIFT, MAX_DARK_LIFT } from './color/darkLift.js';
@@ -109,7 +110,8 @@ function buildReport(
   corrections: ContrastCorrection[],
   primitives: PrimitiveTokens,
   inputHash: string,
-  semanticMap: SemanticMap
+  semanticMap: SemanticMap,
+  focus: FocusSolution
 ): string {
   const lines: string[] = [];
 
@@ -155,6 +157,15 @@ function buildReport(
     lines.push('All fg/border pairings meet the configured minimum contrast ratio. No corrections needed.');
     lines.push('');
   }
+
+  lines.push(`## Focus`);
+  lines.push('');
+  lines.push(
+    `\`--interactive-accent\` is \`${focus.ref}\` (${config.accents.length >= 2 ? 'from the second accent' : 'derived from the first accent: its complement, out of the error hue'}). ` +
+      `The focus outline built from it measures ${(['light', 'dim', 'dark'] as const).map((m) => `${m} ${focus.contrast[m].toFixed(2)}:1`).join(', ')} on the card, the ground and a raised control` +
+      (focus.passes ? '.' : `: under ${FOCUS_MIN_CONTRAST}:1, the closest the ramp gives. Pick a second accent with more contrast.`)
+  );
+  lines.push('');
 
   const onAccent = primaryTextContrast(semanticMap, primitives);
   if (onAccent !== null && onAccent.contrast < config.minContrast) {
@@ -217,7 +228,11 @@ export function generateTheme(input: GeneratorConfig): GeneratorResult {
   }
   const primitivesDim = buildDimPrimitives(primitives, dimChroma);
 
-  let semanticMap = buildSemanticMap();
+  // The focus colour first: --interactive-accent is a step of the second
+  // accent's ramp, picked so the outline the base theme derives from it
+  // clears 3:1 in every mode.
+  const focus = solveInteractiveAccent(buildSemanticMap(), { light: primitives, dim: primitivesDim, dark: primitivesDark });
+  let semanticMap = focus.map;
 
   const lightResult = autoCorrect(semanticMap, primitives, 'light', config.minContrast);
   semanticMap = lightResult.correctedMap;
@@ -261,7 +276,7 @@ export function generateTheme(input: GeneratorConfig): GeneratorResult {
     css: compileCustomThemeCSS(config.themeName, createThemeTokens, darkTokens, dimTokens),
   };
 
-  const report = buildReport(config, warnings, allCorrections, primitives, inputHash, semanticMap);
+  const report = buildReport(config, warnings, allCorrections, primitives, inputHash, semanticMap, focus.solution);
 
   return {
     primitives,

@@ -87,7 +87,7 @@ export const WithLabel: Story = {
         </Icon>
         Payment received
       </Typography>
-      <Button variant="outline">
+      <Button variant="secondary">
         <Icon size="xs">
           <Calendar />
         </Icon>

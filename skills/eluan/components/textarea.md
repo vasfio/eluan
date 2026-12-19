@@ -41,7 +41,7 @@ Textarea has no `size` prop. Width fills the container; the starting height come
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--container-bg` fill, `--interactive-border-alt` border | Text colour isn't set, so it inherits from the parent. <!-- REVIEW: W5 latent drift; textarea.tsx restates Input's surface with --container-bg and no text colour. No visible difference in the default theme. Don't set color on a wrapper to compensate. --> |
-| Focus | 1px outline in `--focus-ring`, 1px offset; the border doesn't change | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset; the border doesn't change | Never remove or restyle the focus ring. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, not-allowed cursor | Set `disabled` on the Label too. |
 | Error | No error style: `aria-invalid` changes nothing visually | Set `aria-invalid={true}` for assistive tech and show a FormMessage under the field. <!-- REVIEW: unlike Input, textarea.tsx has no [aria-invalid] border; not in the fix plan. --> |
 

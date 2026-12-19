@@ -43,7 +43,7 @@ No size prop. The field is `--size-lg` tall, from Input, and follows density.
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | `--interactive-bg` surface, `--interactive-border-alt` border, icon and placeholder in `--interactive-fg-alt` | |
-| Focus | Border and 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | Border and 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Disabled | `--interactive-bg-disabled` surface, `--interactive-fg-disabled` text, not-allowed cursor | |
 | Valid (`showValidation`) | `--positive-fg` border, check icon | After the first blur; updates live as the user keeps typing. |
 | Invalid (`showValidation`) | `--destructive-fg` border, alert icon | Same timing. Visual only: the icon is `aria-hidden` and EmailInput doesn't set `aria-invalid`. |

@@ -47,8 +47,8 @@ SelectTrigger has a `variant` prop and SelectContent has a `layout` prop. Use th
 | Variant | Use for |
 | --- | --- |
 | SelectTrigger `default` | Every Select you build. |
-| SelectTrigger `calendarCaption` | Calendar's month and year pickers only. It removes the border and the focus outline. |
-| SelectTrigger `countryCode` | PhoneInput's dial-code picker only. It squares the end edge to sit against the number field. |
+| SelectTrigger `calendarCaption` | Calendar's month and year pickers only. It removes the border and the shadow; keyboard focus keeps the 1px `--interactive-border-focus` outline. |
+| SelectTrigger `countryCode` | PhoneInput's dial-code picker only. Not raised: the field's fill, border and inner shade, squared at the end so the number field continues the surface. Focus rings it as a field (border and halo). |
 | SelectContent `layout="default"` | Every Select you build: the panel is at least as wide as the trigger (min 8rem). |
 | SelectContent `layout="auto"` | A panel that shrinks to its items, as Calendar uses. |
 | SelectContent `layout="country"` | PhoneInput's country list (min 17.5rem). |
@@ -70,7 +70,7 @@ SelectTrigger has no size prop. It is `--size-lg` tall with `--font-size-sm` tex
 | --- | --- | --- |
 | Default | `--interactive-bg` fill, 1px `--interactive-border-alt` border, chevron at 50% opacity | |
 | Placeholder | SelectValue's `placeholder` text | Renders in the same colour as a chosen value. <!-- REVIEW: select.tsx sets a `::placeholder` colour on the trigger, but a `<button>` has no placeholder pseudo-element, so the rule never applies. Not in the fix plan. --> |
-| Focus | 1px outline in `--focus-ring`, 1px offset; the border also switches to `--focus-ring` | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on keyboard focus | Never remove or restyle the focus ring. |
 | Open | Panel below the trigger; the item under the pointer or keyboard fills with `--interactive-bg-hover` | Page scroll is locked while open. |
 | Selected | Check mark on the trailing edge of the selected item; the trigger shows its text | |
 | Grouped | SelectSeparator draws a 1px line in `--container-bg-alt` | Close to invisible on `--container-bg` in the default theme. Separate groups with SelectGroup and SelectLabel, not the separator alone. <!-- REVIEW: W4 in the fix plan (divider convergence); the menu separators should move to the shared Separator. --> |
@@ -99,7 +99,7 @@ SelectTrigger has no size prop. It is `--size-lg` tall with `--font-size-sm` tex
 3. Give every SelectItem a unique, non-empty `value`. Radix throws on `value=""`. To clear a controlled Select, set its `value` to `""`.
 4. Use `name` (and `required`) on `Select` when the value must submit with a native form; Radix renders a hidden `<select>` for it.
 5. Never place SelectScrollUpButton or SelectScrollDownButton yourself; SelectContent already renders both.
-6. Use only the `default` trigger variant and content layout in app code. `calendarCaption` removes the focus outline.
+6. Use only the `default` trigger variant and content layout in app code. `calendarCaption` and `countryCode` are styled for their place inside Calendar and PhoneInput.
 7. Never pass `className` or `style`; they're dropped. The trigger fills its container, so set width on a wrapper.
 8. Inside a scoped theme, give overlays a portal target: `container` on SelectContent, or `PortalContainerProvider` around the region. Otherwise the panel mounts in `document.body` with the page theme.
 

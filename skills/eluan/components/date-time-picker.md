@@ -51,7 +51,7 @@ No size prop. The trigger is a default-size Button (`--size-lg` tall) and always
 | Empty | Placeholder in `--interactive-fg-alt` next to the calendar icon | |
 | Filled | Formatted date and time in `--interactive-fg` | |
 | Hover | Trigger background fills | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Open | Popover with the calendar and time row; focus moves into the calendar | |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text; skipped by Tab | |
 | Error | No built-in error state | Put a FormMessage under the picker and reference it with `aria-describedby` on the group wrapper. <!-- REVIEW: composition drafted; the picker accepts no aria props. --> |
@@ -171,7 +171,7 @@ export function SchedulePost({ onSchedule }: { onSchedule: (when: Date) => void 
         <FormDescription id="publish-at-hint">Uses your computer's time zone.</FormDescription>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--spacing-sm)" }}>
-        <Button type="button" variant="outline" onClick={() => setPublishAt(undefined)}>
+        <Button type="button" variant="secondary" onClick={() => setPublishAt(undefined)}>
           Clear
         </Button>
         <Button type="submit" disabled={!publishAt}>

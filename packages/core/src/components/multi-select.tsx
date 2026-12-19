@@ -46,12 +46,12 @@ export interface MultiSelectProps {
 const styles = stylex.create({
   trigger: {
     alignItems: "center",
-    backgroundColor: "var(--control-bg)",
+    backgroundColor: "var(--interactive-bg-raised)",
     borderColor: "transparent",
-    borderRadius: "var(--control-radius-multiline)",
+    borderRadius: "var(--curves-control-multiline)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-shadow)",
+    boxShadow: "var(--elevation-control)",
     cursor: "default",
     display: "flex",
     fontSize: "var(--font-size-sm)",
@@ -61,11 +61,8 @@ const styles = stylex.create({
     paddingInline: "var(--spacing-lg)",
     userSelect: "none",
     width: "100%",
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -111,11 +108,8 @@ const styles = stylex.create({
       ":focus-visible": 1,
     },
     padding: 0,
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -142,7 +136,7 @@ const styles = stylex.create({
       },
     },
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "inherit",
     cursor: "pointer",
     display: "inline-flex",
@@ -150,11 +144,8 @@ const styles = stylex.create({
     justifyContent: "center",
     minWidth: "var(--size-sm)",
     padding: 0,
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",

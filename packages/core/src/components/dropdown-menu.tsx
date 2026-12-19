@@ -184,12 +184,12 @@ const styles = stylex.create({
     width: "var(--size-xxs)",
   },
   checkBoxChecked: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    borderColor: "var(--interactive-bg-selected)",
-    color: "var(--interactive-fg-selected)",
+    backgroundColor: "var(--interactive-bg-active)",
+    borderColor: "var(--interactive-bg-active)",
+    color: "var(--interactive-fg-active)",
   },
   checkIcon: {
-    color: "var(--interactive-fg-selected)",
+    color: "var(--interactive-fg-active)",
     height: "var(--spacing-md)",
     width: "var(--spacing-md)",
   },
@@ -212,8 +212,8 @@ const styles = stylex.create({
   },
   radioIndicator: {
     alignItems: "center",
-    backgroundColor: "var(--interactive-bg-selected)",
-    borderColor: "var(--interactive-bg-selected)",
+    backgroundColor: "var(--interactive-bg-active)",
+    borderColor: "var(--interactive-bg-active)",
     borderRadius: "var(--radius-radius-full)",
     borderStyle: "solid",
     borderWidth: 1,

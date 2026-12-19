@@ -3,8 +3,9 @@ import { generateTheme, computeInputHash } from './generate.js';
 import { compileCreateThemeTokens, compileResolvedTokens, compileSemanticJSON } from './compile/css.js';
 import { checkContrast } from './tokens/contrast.js';
 import { contrastGrounds } from './tokens/semanticMap.js';
+import { resolveRef } from './tokens/refs.js';
 import { hexToOklch } from './color/convert.js';
-import type { GeneratorConfig, GeneratorResult, Mode } from './types.js';
+import type { GeneratorConfig, GeneratorResult, Mode, TokenRef } from './types.js';
 
 const ORANGE_CONFIG: GeneratorConfig = {
   accents: ['#FF4A2C'],
@@ -107,6 +108,8 @@ describe('generateTheme', () => {
       'action-primary-bg', 'action-primary-fg',
       'action-secondary-fg', 'action-secondary-border',
       'action-tertiary-bg', 'action-tertiary-fg',
+      'action-ghost-fg', 'action-ghost-bg-hover',
+      'interactive-accent', 'interactive-border-focus', 'container-bg-inverse',
       'destructive-bg', 'destructive-fg',
       'positive-bg', 'positive-fg',
       'cautionary-bg', 'cautionary-fg',
@@ -209,12 +212,23 @@ describe('minContrast floor semantics', () => {
 describe('contrast corrections', () => {
   const ACCENTS = ['#2F6F5E', '#FF4A2C', '#FFD60A', '#1D4ED8', '#7C3AED'];
 
-  it('keeps Outline and Ghost text at their minimum on card and ground in every mode', () => {
-    for (const accent of ACCENTS) {
+  // Each label against what it sits on, as styles.css derives it.
+  const LABELS: Record<string, string[]> = {
+    '--action-secondary-fg': ['--backgrounds-primary', '--backgrounds-secondary', '--action-secondary-bg', '--action-secondary-bg-hover', '--action-secondary-bg-active'],
+    '--action-tertiary-fg': ['--action-tertiary-bg', '--action-tertiary-bg-hover', '--action-tertiary-bg-active'],
+    '--action-ghost-fg': ['--backgrounds-primary', '--backgrounds-secondary'],
+    '--action-ghost-fg-hover': ['--action-ghost-bg-hover'],
+    '--interactive-fg-selected': ['--interactive-bg-selected'],
+    '--container-fg-inverse': ['--container-bg-inverse'],
+    '--destructive-solid-fg': ['--destructive-solid-bg', '--destructive-solid-bg-hover', '--destructive-solid-bg-active'],
+  };
+
+  it('keeps every button label at 4.5:1 on each fill it sits on, in every mode', () => {
+    for (const accent of [...ACCENTS, '#2f3a40', '#808080']) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
       for (const [mode, map] of Object.entries(resolved(r))) {
-        for (const token of ['--action-secondary-fg', '--action-tertiary-fg']) {
-          for (const ground of ['--backgrounds-primary', '--backgrounds-secondary']) {
+        for (const [token, grounds] of Object.entries(LABELS)) {
+          for (const ground of grounds) {
             const ratio = checkContrast(map[token], map[ground]);
             expect(ratio, `${accent} ${mode} ${token} on ${ground}`).toBeGreaterThanOrEqual(4.5);
           }
@@ -223,10 +237,60 @@ describe('contrast corrections', () => {
     }
   });
 
-  it('leaves Outline and Ghost buttons neutral: ink, from the base theme', () => {
+  it('keeps the dark Secondary and Tertiary labels at 4.5:1 over their tints on every dark surface', () => {
+    // In dark the two buttons take the surface they sit on: the ground (950),
+    // a card, dialog, popover or sheet (900) and a --container-bg-alt panel
+    // (900/800), with the accent tint over it.
+    const SURFACES = ['neutral.950', 'neutral.900', 'neutral.900/800@50'];
+    const TINTS: Record<string, number[]> = { '--action-secondary-fg': [0, 6, 10], '--action-tertiary-fg': [8, 12, 16] };
+    for (const accent of [...ACCENTS, '#2f3a40', '#808080']) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      const dark = resolved(r).dark;
+      for (const [label, pcts] of Object.entries(TINTS)) {
+        for (const surface of SURFACES) {
+          for (const pct of pcts) {
+            const ref = (pct === 0 ? surface : `primary.500*${pct}+${surface}*${100 - pct}`) as TokenRef;
+            const ground = resolveRef(ref, r.primitivesDark)!;
+            expect(checkContrast(dark[label], ground), `${accent} ${label} on ${ref}`).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
+
+  it('models the Secondary and Tertiary labels as the accent mixed 45% toward the ink', () => {
+    const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#FF5100'] });
+    for (const token of ['action-secondary-fg', 'action-tertiary-fg']) {
+      expect(r.semanticMap[token], token).toMatchObject({ light: 'primary.500*55+neutral.800*45', dark: 'primary.500*55+neutral.100*45', inherit: true });
+    }
+    // In dark both buttons take the surface they sit on; the model checks the lightest a component uses (--container-bg-alt).
+    expect(r.semanticMap['action-secondary-bg'].dark).toBe('neutral.900/800@50');
+    expect(r.semanticMap['action-tertiary-bg-active'].dark).toBe('primary.500*16+neutral.900/800@50*84');
+  });
+
+  it('states an accent label only when a correction moved it, then in every mode, toward the ink', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
       for (const token of ['action-secondary-fg', 'action-tertiary-fg']) {
+        const moved = r.corrections.filter((c) => c.token === token);
+        const stated = [r.createThemeOptions.tokens, r.createThemeOptions.modes.dim, r.createThemeOptions.modes.dark].map((m) => m[`--${token}`]);
+        if (moved.length === 0) {
+          expect(stated, `${accent} ${token}`).toEqual([undefined, undefined, undefined]);
+        } else {
+          for (const value of stated) expect(value, `${accent} ${token}`).toMatch(/^#[0-9a-f]{6}$/);
+          for (const c of moved) {
+            const ink = (ref: string) => Number(ref.split('+')[1].split('*')[1]);
+            expect(ink(c.correctedRef), `${accent} ${token} ${c.mode}`).toBeGreaterThan(ink(c.originalRef));
+          }
+        }
+      }
+    }
+  });
+
+  it('leaves the Ghost button to the base theme: ink and greys', () => {
+    for (const accent of ACCENTS) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      for (const token of ['action-ghost-fg', 'action-ghost-fg-hover']) {
         expect(r.semanticMap[token].light, `${accent} ${token}`).toBe(r.semanticMap['foregrounds-primary'].light);
         expect(r.createThemeTokens[`--${token}`], `${accent} ${token}`).toBeUndefined();
       }
@@ -236,7 +300,13 @@ describe('contrast corrections', () => {
   it('needs no grey corrections at the default floor, whatever the accent', () => {
     for (const accent of ACCENTS) {
       const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
-      const greys = r.corrections.filter((c) => /^(backgrounds|foregrounds|borders|container|action-(secondary|tertiary|neutral))-/.test(c.token));
+      // Accent-derived tokens (the primary label, the Secondary and Tertiary
+      // labels) may move; nothing built from the greys alone should.
+      const greys = r.corrections.filter(
+        (c) =>
+          /^(backgrounds|foregrounds|borders|container|interactive|action-ghost|action-neutral|destructive-solid)-/.test(c.token) &&
+          c.token !== 'interactive-fg-active'
+      );
       expect(greys, accent).toEqual([]);
     }
   });
@@ -500,11 +570,12 @@ describe('the accent', () => {
     const r = generateTheme({ ...ORANGE_CONFIG, accents: ['#F59E0B'] });
     for (const map of Object.values(resolved(r))) {
       const fg = map['--action-primary-fg'];
-      for (const token of ['--action-primary-fg-active', '--action-primary-fg-selected', '--interactive-fg-active', '--interactive-fg-selected']) {
+      for (const token of ['--action-primary-fg-active', '--action-primary-fg-selected', '--interactive-fg-active']) {
         expect(map[token], token).toBe(fg);
       }
-      expect(checkContrast(fg, map['--action-primary-bg'])).toBeGreaterThanOrEqual(3);
-      expect(checkContrast(fg, map['--action-primary-bg-hover'])).toBeGreaterThanOrEqual(3);
+      for (const ground of ['--action-primary-bg', '--action-primary-bg-hover', '--action-primary-bg-active']) {
+        expect(checkContrast(fg, map[ground]), ground).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 
@@ -579,8 +650,9 @@ describe('snapshot: orange theme', () => {
     expect(result.primitives.neutral![50].hex).toMatchInlineSnapshot(`"#fbfbfa"`);
   });
 
+  // The error hue steps aside from the orange accent (27 → about 11 degrees).
   it('error.500 hex is stable', () => {
-    expect(result.primitives.error![500].hex).toMatchInlineSnapshot(`"#d73531"`);
+    expect(result.primitives.error![500].hex).toMatchInlineSnapshot(`"#d5315c"`);
   });
 });
 
@@ -652,5 +724,116 @@ describe('neutral colour and tint strength', () => {
   it('changes the input hash only when set', () => {
     expect(computeInputHash({ ...ORANGE_CONFIG, neutral: '#909876' })).not.toBe(computeInputHash(ORANGE_CONFIG));
     expect(computeInputHash({ ...ORANGE_CONFIG, neutralTint: 0.5 })).not.toBe(computeInputHash(ORANGE_CONFIG));
+  });
+});
+
+describe('the focus colour (--interactive-accent)', () => {
+  const SEEDS = ['#FF4A2C', '#FF5100', '#2F6F5E', '#FFD60A', '#1D4ED8', '#7C3AED', '#2f3a40', '#3d3a35', '#808080', '#0B1F3A', '#e8e4dc'];
+  const GROUNDS = ['--backgrounds-primary', '--backgrounds-secondary', '--interactive-bg-raised'];
+
+  it('states --interactive-accent in every mode and never the focus colour itself', () => {
+    const r = generateTheme(ORANGE_CONFIG);
+    for (const map of [r.createThemeOptions.tokens, r.createThemeOptions.modes.dim, r.createThemeOptions.modes.dark]) {
+      expect(map['--interactive-accent']).toMatch(/^#[0-9a-f]{6}$/);
+      expect(map['--interactive-border-focus']).toBeUndefined();
+    }
+    expect(r.css.theme).toContain('--interactive-accent:');
+    expect(r.css.theme).not.toContain('--interactive-border-focus:');
+    expect(r.customTheme.css).toContain('--interactive-accent:');
+  });
+
+  it('derives a second accent clearly apart in hue when none is given', () => {
+    for (const accent of SEEDS) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      const a = hexToOklch(accent);
+      const s = r.primitives.secondary![500].oklch;
+      expect(s.c, accent).toBeGreaterThanOrEqual(0.06);
+      if (a.c >= 0.04) {
+        const d = Math.abs(((s.h - a.h + 540) % 360) - 180);
+        expect(d, `${accent}: hue ${a.h.toFixed(0)} vs ${s.h.toFixed(0)}`).toBeGreaterThanOrEqual(90);
+      }
+      // and out of the error red's way
+      const e = Math.abs(((s.h - 27 + 540) % 360) - 180);
+      expect(e, accent).toBeGreaterThanOrEqual(30);
+    }
+  });
+
+  it('uses the second accent when one is given', () => {
+    const r = generateTheme(DUAL_CONFIG);
+    expect(r.semanticMap['interactive-accent'].light).toMatch(/^secondary\./);
+    expect(r.report).toContain('from the second accent');
+  });
+
+  it('clears 3:1 as a focus outline on the card, the ground and a raised control in every mode', () => {
+    for (const accents of [...SEEDS.map((a) => [a]), ['#FF4A2C', '#0F3D3E'], ['#FF4A2C', '#fff5a0']]) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents });
+      for (const [mode, map] of Object.entries(resolved(r))) {
+        for (const ground of GROUNDS) {
+          const ratio = checkContrast(map['--interactive-border-focus'], map[ground]);
+          expect(ratio, `${accents.join(',')} ${mode} focus on ${ground}`).toBeGreaterThanOrEqual(3);
+        }
+      }
+      expect(r.report, accents.join(',')).toContain('## Focus');
+    }
+  });
+
+  it('models the focus colour the way styles.css derives it from the accent', () => {
+    const r = generateTheme(ORANGE_CONFIG);
+    const accent = r.semanticMap['interactive-accent'].light;
+    expect(r.semanticMap['interactive-border-focus']).toMatchObject({
+      light: accent,
+      dim: `${accent}*85+black*15`,
+      dark: `${accent}*60+white*40`,
+      follows: 'interactive-accent',
+      minContrast: 3,
+    });
+    expect(contrastGrounds(r.semanticMap['interactive-border-focus'])).toEqual(['backgrounds-primary', 'backgrounds-secondary', 'interactive-bg-raised']);
+  });
+});
+
+describe('status colours', () => {
+  // A spread of seeds: vivid, mid, dark and greyish, near-grey, and accents
+  // sitting right on a status hue.
+  const SEEDS = [
+    '#FF4A2C', '#FF5100', '#2F6F5E', '#FFD60A', '#1D4ED8', '#7C3AED', '#16a34a', '#d97706',
+    '#2f3a40', '#3d3a35', '#1f2d3d', '#4a4458', '#2b3a2e', '#3a2f2f', '#808080', '#111111', '#0B1F3A',
+  ];
+  const STATUS = ['destructive', 'cautionary', 'positive', 'informative'] as const;
+  const hue = (hex: string) => hexToOklch(hex).h;
+  const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
+
+  it('keeps the four status text colours distinct hues in every mode, whatever the accent', () => {
+    for (const accent of SEEDS) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      for (const [mode, map] of Object.entries(resolved(r))) {
+        const fgs = STATUS.map((s) => map[`--${s}-fg`]);
+        expect(new Set(fgs).size, `${accent} ${mode} ${fgs.join(' ')}`).toBe(4);
+        for (let i = 0; i < STATUS.length; i++) {
+          expect(hexToOklch(fgs[i]).c, `${accent} ${mode} ${STATUS[i]} chroma`).toBeGreaterThanOrEqual(0.03);
+          for (let j = i + 1; j < STATUS.length; j++) {
+            expect(apart(hue(fgs[i]), hue(fgs[j])), `${accent} ${mode} ${STATUS[i]} vs ${STATUS[j]}`).toBeGreaterThanOrEqual(30);
+          }
+        }
+      }
+    }
+  });
+
+  it('keeps error and warning at least 44 degrees apart', () => {
+    for (const accent of SEEDS) {
+      const p = generateTheme({ ...ORANGE_CONFIG, accents: [accent] }).primitives;
+      expect(apart(p.error![500].oklch.h, p.warning![500].oklch.h), accent).toBeGreaterThanOrEqual(43.5);
+    }
+  });
+
+  it('still meets the text floor on its tints', () => {
+    for (const accent of SEEDS) {
+      const r = generateTheme({ ...ORANGE_CONFIG, accents: [accent] });
+      for (const [mode, map] of Object.entries(resolved(r))) {
+        for (const s of STATUS) {
+          const ground = s === 'destructive' || s === 'positive' ? `--${s}-bg-alt` : `--${s}-bg`;
+          expect(checkContrast(map[`--${s}-fg`], map[ground]), `${accent} ${mode} ${s}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
   });
 });

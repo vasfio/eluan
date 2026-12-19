@@ -11,7 +11,6 @@ import {
   FooterSocial,
   FooterSocialLink,
   FooterModernLink,
-  FooterModernSocialLink,
   FooterStagger,
 } from "./footer"
 import { Twitter, Github, Linkedin } from "lucide-react"
@@ -24,11 +23,11 @@ const meta: Meta<typeof Footer> = {
     docs: {
       description: {
         component: `
-A composable footer with link sections, social icons, copyright, and a modern dark variant with a full-bleed brand wordmark and staggered fade-in. Link items render as plain underlined text; group headings are quiet sentence-case labels.
+A composable footer with link sections, social icons, copyright, and a modern dark variant with a staggered fade-in. Link items render as plain underlined text; group headings are quiet sentence-case labels with clear room above them, including when columns wrap. Social links are small, muted icon links (16px at standard density), not buttons. No brand mark shows by default: \`FooterBrand\` and the full-bleed \`wordmark\` are opt-in.
 
 **Import**
 \`\`\`tsx
-import { Footer, FooterContent, FooterSection, FooterTitle, FooterLinks, FooterLink, FooterBottom, FooterCopyright, FooterSocial, FooterSocialLink, FooterBrand, FooterModernLink, FooterModernSocialLink, FooterStagger } from "@eluan/core"
+import { Footer, FooterContent, FooterSection, FooterTitle, FooterLinks, FooterLink, FooterBottom, FooterCopyright, FooterSocial, FooterSocialLink, FooterBrand, FooterModernLink, FooterStagger } from "@eluan/core"
 \`\`\`
 
 **Usage**
@@ -115,13 +114,13 @@ export const Default: Story = {
         </FooterCopyright>
         <FooterSocial>
           <FooterSocialLink href="#" label="Twitter">
-            <Twitter size={20} />
+            <Twitter />
           </FooterSocialLink>
           <FooterSocialLink href="#" label="GitHub">
-            <Github size={20} />
+            <Github />
           </FooterSocialLink>
           <FooterSocialLink href="#" label="LinkedIn">
-            <Linkedin size={20} />
+            <Linkedin />
           </FooterSocialLink>
         </FooterSocial>
       </FooterBottom>
@@ -130,9 +129,9 @@ export const Default: Story = {
 }
 
 export const Modern: Story = {
-  parameters: { docs: { description: { story: "Dark modern variant with a giant full-bleed brand wordmark clipped at the bottom edge, plain underlined links, and a staggered fade-in." } } },
+  parameters: { docs: { description: { story: "Dark modern variant with plain underlined links and a staggered fade-in. A full-bleed brand wordmark is available through the opt-in `wordmark` prop; it is off by default." } } },
   render: () => (
-    <Footer variant="modern" size="lg" wordmark="Eluan">
+    <Footer variant="modern" size="lg">
       <FooterStagger>
         <FooterSection>
           <FooterTitle>Product</FooterTitle>
@@ -176,15 +175,15 @@ export const Modern: Story = {
           © 2024 Eluan. All rights reserved.
         </FooterCopyright>
         <FooterSocial>
-          <FooterModernSocialLink href="#" label="Twitter">
-            <Twitter size={16} />
-          </FooterModernSocialLink>
-          <FooterModernSocialLink href="#" label="GitHub">
-            <Github size={16} />
-          </FooterModernSocialLink>
-          <FooterModernSocialLink href="#" label="LinkedIn">
-            <Linkedin size={16} />
-          </FooterModernSocialLink>
+          <FooterSocialLink href="#" label="Twitter">
+            <Twitter />
+          </FooterSocialLink>
+          <FooterSocialLink href="#" label="GitHub">
+            <Github />
+          </FooterSocialLink>
+          <FooterSocialLink href="#" label="LinkedIn">
+            <Linkedin />
+          </FooterSocialLink>
         </FooterSocial>
       </FooterBottom>
     </Footer>

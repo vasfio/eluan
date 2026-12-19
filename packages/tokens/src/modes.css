@@ -50,17 +50,19 @@
   --foregrounds-quinary: var(--color-neutral-400);
   --borders-primary: var(--color-neutral-100);
   --borders-secondary: var(--color-neutral-200);
-  /* Tooltip surface — mode-aware because the tooltip loses its border in dark
-   * mode, where the background and --container-border are the same value.
-   * Declared here rather than in themes.css: theme tokens are mode-agnostic
-   * aliases, and modes.css is imported first, so a theme-layer declaration
-   * would win the cascade over any mode override. */
-  --tooltip-bg: var(--backgrounds-primary);
+  /* The inverse container: the tooltip. Ink as the fill and the surface
+   * colour as the text in every mode, so a tooltip reads as a note laid over
+   * the page, not another panel on it. Declared here rather than in
+   * themes.css: theme tokens are mode-agnostic aliases, and modes.css is
+   * imported first, so a theme-layer declaration would win the cascade over
+   * any mode override. */
+  --container-bg-inverse: var(--foregrounds-primary);
+  --container-fg-inverse: var(--backgrounds-primary);
   /* Scrim behind Dialog and Sheet (applied at 0.8 opacity) — mode-aware for
-   * the same reason as --tooltip-bg. It must stay dark in every mode: the
-   * --container-fg it used to borrow is near-white in dark mode, which washed
-   * the page out behind a dark dialog. */
-  --overlay-bg: var(--color-neutral-950);
+   * the same reason as --container-bg-inverse. It must stay dark in every
+   * mode: the --container-fg it used to borrow is near-white in dark mode,
+   * which washed the page out behind a dark dialog. */
+  --backgrounds-overlay: var(--color-neutral-950);
   /* Elevation. Shadows are cast in the theme's own darkest neutral, so a
    * generated theme's tint carries into them; nothing here names a hue. */
   --elevation-shade: var(--foregrounds-primary);
@@ -78,16 +80,6 @@
   --elevation-well-shade: color-mix(in oklab, var(--elevation-shade) 10%, transparent);
   --elevation-well-ring: transparent;
   --elevation-field-shade: color-mix(in oklab, var(--elevation-shade) 6%, transparent);
-  /* Keyboard focus outline — mode-aware for the same reason as --tooltip-bg.
-   * The mid-ramp step that clears 3:1 (WCAG 1.4.11) on every page and panel
-   * ground while staying distinct from the near-black pressed fill
-   * (--interactive-bg-active), so focus never reads as pressed. */
-  --focus-ring: var(--foregrounds-quaternary);
-  /* Outline and Ghost button text (and Toast cancel) — mode-aware for the
-   * same reason as --tooltip-bg: dim needs a deeper step than
-   * --mono-background gives it. */
-  --action-secondary-fg: var(--foregrounds-primary);
-  --action-tertiary-fg: var(--foregrounds-primary);
   --maitai-main: var(--color-maitai-500);
   --maitai-background: var(--color-maitai-50);
   --maitai-tint: var(--color-maitai-100);
@@ -214,11 +206,9 @@
   --elevation-well-ring: transparent;
   --elevation-field-shade: color-mix(in oklab, var(--elevation-shade) 6%, transparent);
   --foregrounds-quinary: var(--color-neutral-500);
-  --tooltip-bg: var(--backgrounds-primary);
-  --overlay-bg: var(--color-neutral-950);
-  --focus-ring: var(--foregrounds-quaternary);
-  --action-secondary-fg: var(--foregrounds-primary);
-  --action-tertiary-fg: var(--foregrounds-primary);
+  --container-bg-inverse: var(--foregrounds-primary);
+  --container-fg-inverse: var(--backgrounds-primary);
+  --backgrounds-overlay: var(--color-neutral-950);
   --maitai-main: var(--color-maitai-600);
   --maitai-background: var(--color-maitai-100);
   --maitai-tint: var(--color-maitai-200);
@@ -332,19 +322,23 @@
    * both; a field's border is a step stronger again. */
   --borders-primary: color-mix(in oklab, var(--color-neutral-900), var(--color-neutral-800));
   --borders-secondary: color-mix(in oklab, var(--color-neutral-800), var(--color-neutral-700));
-  /* A tooltip is a raised surface. */
-  --tooltip-bg: var(--backgrounds-tertiary);
+  /* Inverse, as in light: a light note with dark text. */
+  --container-bg-inverse: var(--foregrounds-primary);
+  --container-fg-inverse: var(--backgrounds-primary);
   /* Near black, so the scrim dims the page rather than lifting it. */
-  --overlay-bg: color-mix(in oklab, var(--color-neutral-950) 40%, black);
+  --backgrounds-overlay: color-mix(in oklab, var(--color-neutral-950) 40%, black);
   /* Elevation. A shadow barely reads on a dark page, so depth comes from a
    * hairline in the foreground colour and a faint light on the top edge, over
-   * a deeper shadow in the ramp's darkest step. */
+   * a deeper shadow in the ramp's darkest step. All of it is kept faint: a
+   * surface should read as a thin sheet of paper laid on the page, so the
+   * edge is a whisper of light and the shadow softens out rather than
+   * outlining a slab. */
   --elevation-shade: color-mix(in oklab, var(--color-neutral-950) 30%, black);
-  --elevation-ring: color-mix(in oklab, var(--foregrounds-primary) 9%, transparent);
-  --elevation-ring-strong: color-mix(in oklab, var(--foregrounds-primary) 14%, transparent);
-  --elevation-key: color-mix(in oklab, var(--elevation-shade) 45%, transparent);
-  --elevation-ambient: color-mix(in oklab, var(--elevation-shade) 30%, transparent);
-  --elevation-highlight: color-mix(in oklab, var(--foregrounds-primary) 8%, transparent);
+  --elevation-ring: color-mix(in oklab, var(--foregrounds-primary) 5%, transparent);
+  --elevation-ring-strong: color-mix(in oklab, var(--foregrounds-primary) 9%, transparent);
+  --elevation-key: color-mix(in oklab, var(--elevation-shade) 32%, transparent);
+  --elevation-ambient: color-mix(in oklab, var(--elevation-shade) 22%, transparent);
+  --elevation-highlight: color-mix(in oklab, var(--foregrounds-primary) 4%, transparent);
   /* On a dark ground a shadow only reads if it is near black, and a well has
    * to be clearly darker than the page it is cut into. */
   --elevation-control-key: color-mix(in oklab, black 40%, transparent);
@@ -354,11 +348,6 @@
   --elevation-well-shade: color-mix(in oklab, black 45%, transparent);
   --elevation-well-ring: var(--elevation-ring);
   --elevation-field-shade: color-mix(in oklab, black 45%, transparent);
-  /* One step lighter than in light mode: --foregrounds-quaternary is too
-   * close to the white pressed fill here, quinary still clears 3:1. */
-  --focus-ring: var(--foregrounds-quinary);
-  --action-secondary-fg: var(--foregrounds-primary);
-  --action-tertiary-fg: var(--foregrounds-primary);
   --maitai-main: var(--color-maitai-500);
   --maitai-background: var(--color-maitai-950);
   --maitai-tint: var(--color-maitai-900);
@@ -468,12 +457,26 @@
  *   4  dialogs, sheets and anything over a scrim
  *
  *   control        a raised control: buttons, select triggers, the selected
- *                  segment. A ring, a contact shadow and a soft drop.
- *   control-solid  the same on a filled control, with a light on its top edge
+ *                  segment. A ring and one light drop, 0 1px 2px: the
+ *                  material look, paired with a top-to-bottom sheen
+ *                  (--elevation-control-sheen in styles.css).
+ *   control-solid  a control that draws its own edge (a filled button, or one
+ *                  with a coloured border): no ring, a light on its top edge
+ *                  and the same 0 1px 2px drop
  *   thumb          the knob of a switch or slider: small, so a tighter drop
  *   well           a sunken track: segmented control, slider, switch
  *   field          a sunken field you type into: lighter than a well, because
  *                  the field keeps its border
+ *
+ * Declared in styles.css, because they are built from the focus colour or
+ * name no colour at all: --elevation-focus (the 3px halo round a focused
+ * field), --elevation-control-sheen and --elevation-control-solid-sheen.
+ *
+ *   card-sm/md/lg  a Card raised with `elevation`. Levels 1 and 2 are tuned
+ *                  for surfaces that float and read as almost flat on a
+ *                  card, so a raised card casts its contact shadow in the
+ *                  control's firmer shade and each step lifts visibly: soft,
+ *                  still thin paper, in light and dark.
  *
  * Declared on [data-mode] so each level resolves against that scope's own
  * mode and theme, including a theme scoped to part of the page.
@@ -502,15 +505,30 @@
     0 4px 8px -4px var(--elevation-key),
     0 16px 32px -10px var(--elevation-key),
     0 40px 72px -20px color-mix(in oklab, var(--elevation-shade) 14%, transparent);
-  --elevation-control:
+  --elevation-card-sm:
     0 0 0 1px var(--elevation-ring),
     inset 0 1px 0 var(--elevation-highlight),
     0 1px 2px var(--elevation-control-key),
-    0 4px 10px var(--elevation-control-ambient);
-  --elevation-control-solid:
-    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
+    0 3px 8px -2px var(--elevation-control-ambient);
+  --elevation-card-md:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
     0 1px 2px var(--elevation-control-key),
-    0 4px 10px var(--elevation-control-ambient);
+    0 6px 14px -4px var(--elevation-control-key),
+    0 14px 28px -10px var(--elevation-key);
+  --elevation-card-lg:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 2px 4px -1px var(--elevation-control-key),
+    0 12px 24px -6px var(--elevation-control-key),
+    0 32px 56px -16px var(--elevation-key);
+  --elevation-control:
+    0 0 0 1px var(--elevation-ring),
+    inset 0 1px 0 var(--elevation-highlight),
+    0 1px 2px var(--elevation-control-key);
+  --elevation-control-solid:
+    inset 0 1px 0 color-mix(in oklab, white 18%, transparent),
+    0 1px 2px var(--elevation-control-key);
   --elevation-thumb:
     0 0 0 1px var(--elevation-ring),
     0 1px 2px var(--elevation-thumb-key),

@@ -24,7 +24,9 @@ const COLOUR = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b|\b(?:rgba?
 const HEX_ONLY = /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const COLOUR_FN = /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/;
 const LENGTH = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)(px|rem|em)\b/g;
-const PRIMITIVE = /var\(\s*(--(?:color-|spacing-space-|backgrounds-|foregrounds-)[a-z0-9-]*)/g;
+// --backgrounds-page and --backgrounds-overlay are the two backgrounds a consumer
+// reads: the page ground and the scrim.
+const PRIMITIVE = /var\(\s*(--(?:color-|spacing-space-|backgrounds-(?!page\b|overlay\b)|foregrounds-)[a-z0-9-]*)/g;
 const SCALE_TOKEN = /var\(\s*--(?:spacing|size|font-size|line-height|curves)-/;
 const STYLE_NUMBER =
   /\b(margin\w*|padding\w*|gap|rowGap|columnGap|(?:min|max)?[wW]idth|(?:min|max)?[hH]eight|top|right|bottom|left|inset\w*|fontSize|borderRadius)\s*:\s*(-?\d+(?:\.\d+)?)\b/g;

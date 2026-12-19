@@ -49,7 +49,7 @@ export const Default: Story = {
   args: { gap: "md" },
   render: (args) => (
     <Row {...args}>
-      <Button variant="outline">Cancel</Button>
+      <Button variant="secondary">Cancel</Button>
       <Button>Save</Button>
     </Row>
   ),
@@ -61,7 +61,7 @@ export const Toolbar: Story = {
     <Row justify="between" gap="lg">
       <Typography variant="heading">Projects</Typography>
       <Row gap="sm">
-        <Button variant="outline">Export</Button>
+        <Button variant="secondary">Export</Button>
         <Button>
           <Icon size="xs">
             <Plus />
@@ -80,7 +80,7 @@ export const GrowingChild: Story = {
       <Box grow>
         <Input type="search" placeholder="Search users" />
       </Box>
-      <Button variant="outline">Filters</Button>
+      <Button variant="secondary">Filters</Button>
     </Row>
   ),
 }

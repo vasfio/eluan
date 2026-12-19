@@ -111,7 +111,7 @@ export function ProjectList({ projects }: { projects: { id: string; name: string
       {projects.map((item) => (
         <Row key={item.id} justify="between">
           <Typography>{item.name}</Typography>
-          <Button variant="outline" size="sm">
+          <Button variant="secondary" size="sm">
             Edit<VisuallyHidden> {item.name}</VisuallyHidden>
           </Button>
         </Row>

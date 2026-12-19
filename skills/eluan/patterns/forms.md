@@ -36,7 +36,7 @@ Any task that collects input: sign-up and sign-in, settings, filters, checkout, 
 1. Optional form-level Banner at the top, shown only after a failed submit.
 2. Fields in one column, in the order the user thinks about them. Each field is a stack: Label, the control, then FormDescription or FormMessage. (`FormLabel` is a deprecated alias of `Label`.)
 3. Related fields grouped in a Fieldset with a FieldsetLegend.
-4. Actions last, in a row aligned to the end: secondary (`outline`) first, the one primary (`default`) last.
+4. Actions last, in a row aligned to the end: `secondary` first, the one primary (`default`) last.
 
 Spacing: stack fields with `gap: var(--spacing-lg)` (the gap Fieldset uses between its children). Inside a field, keep the label, control and message in a stack with `gap: var(--spacing-sm)`. Separate fieldsets with `--spacing-2xl`. <!-- REVIEW: no component sets the label-to-control gap; --spacing-sm and the fieldset-to-fieldset gap are drafted. -->
 

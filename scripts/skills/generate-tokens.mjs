@@ -10,8 +10,8 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
-  alias, allNames, block, blocks, colourNames, curveNames, curvesValue, densityValue, fluidRange, lookNames,
-  scaleSort, spacingNames, steps, surfaceRadiusValue, themeNames, typeAliasNames, value, context,
+  alias, allNames, block, blocks, colourNames, curveNames, curvesValue, densityValue, fluidRange,
+  scaleSort, spacingNames, steps, curvesContainerValue, themeNames, typeAliasNames, value, context,
   TOKENS,
 } from "./lib/tokens.mjs";
 
@@ -19,6 +19,8 @@ const SKILL = "skills/eluan";
 const CHECK = process.argv.includes("--check");
 
 const colourValue = (name) => {
+  // A colour-mix across lines, or a mix of the accent: say what it is made of instead.
+  if (LOOK_VALUE[name]) return LOOK_VALUE[name];
   const a = alias(name);
   const light = value(name);
   const dark = value(name, context({ mode: "dark" }));
@@ -37,43 +39,85 @@ const ELEVATION = [
   ["2", "ring, contact shadow, two soft shadows"],
   ["3", "ring and three shadows, the widest 40px"],
   ["4", "ring and three shadows, the widest 72px"],
-  ["control", "ring, contact shadow, a soft drop"],
-  ["control-solid", "light on the top edge, contact shadow, a soft drop"],
+  ["card-sm", "ring, a firm contact shadow and one soft shadow"],
+  ["card-md", "ring, a firm contact shadow and two soft shadows, the widest 28px"],
+  ["card-lg", "ring, a firm contact shadow and two soft shadows, the widest 56px"],
+  ["control", "ring and one light drop, 0 1px 2px"],
+  ["control-solid", "light on the top edge and one light drop, 0 1px 2px; no ring"],
   ["thumb", "ring, a tight contact shadow and drop"],
   ["well", "inset contact shadow; an inset ring in dark"],
   ["field", "a light inset contact shadow"],
+  ["control-sheen", "a gradient from white 6% at the top to black 4% at the bottom"],
+  ["control-solid-sheen", "a gradient from white 14% at the top to black 8% at the bottom"],
+  ["focus", "a 3px halo of `--interactive-border-focus` at 22%"],
   ["shade", "`--foregrounds-primary` / dark: `--color-neutral-950`, darkened"],
 ];
 const ELEVATION_USE = {
-  "elevation-1": "A card you raise on purpose with `elevation=\"sm\"`",
-  "elevation-2": "A card raised further, or a clickable card on hover",
+  "elevation-1": "A panel that lifts off the page by a hairline",
+  "elevation-2": "The tooltip; a surface a step above a panel",
   "elevation-3": "Menus, popovers and toasts",
   "elevation-4": "Dialogs, sheets and anything over a scrim",
+  "elevation-card-sm": "A card raised with `elevation=\"sm\"`",
+  "elevation-card-md": "A card raised with `elevation=\"md\"`; a clickable card while pressed",
+  "elevation-card-lg": "A card raised with `elevation=\"lg\"`; a clickable card on hover",
   "elevation-control": "A raised control: buttons, select triggers, the selected segment",
-  "elevation-control-solid": "A filled control: the destructive button",
-  "elevation-thumb": "The knob of a switch or slider",
+  "elevation-control-solid": "A control that draws its own edge: filled and bordered buttons",
+  "elevation-thumb": "The knob of a switch",
   "elevation-well": "A sunken track: segmented control, slider, switch",
   "elevation-field": "A sunken field you type into",
+  "elevation-control-sheen": "The top-to-bottom sheen on a raised button (not the flat tertiary tint)",
+  "elevation-control-solid-sheen": "The sheen on a filled button: primary and destructive",
+  "elevation-focus": "The soft ring around a focused field",
   "elevation-shade": "The colour every shadow is cast in; follows the theme's neutral ramp",
 };
 
-// The look's tokens in reading order: ground, flat, raised, lit, recessed, focus
+// The tokens each role reads, in reading order: ground, flat, raised, filled,
+// recessed, focus. Every one is in a schema family; the derived ones are
+// declared in styles.css, the shadows in modes.css.
 const LOOK = [
-  "shell-ground",
-  "surface-bg", "surface-border", "surface-shadow", "nav-active-bg", "item-selected-bg", "item-selected-fg",
-  "control-bg", "control-bg-hover", "control-shadow", "control-thumb-bg", "control-thumb-shadow",
-  "control-solid-sheen", "control-solid-shadow",
-  "control-well-bg", "control-well-fg", "control-well-shadow", "control-field-bg", "control-field-border", "control-field-shadow",
-  "control-focus-border", "control-focus-ring", "focus-ring",
-].filter((n) => lookNames.includes(n));
+  "backgrounds-page",
+  "interactive-bg-current", "interactive-bg-selected", "interactive-fg-selected",
+  "interactive-bg-raised", "interactive-bg-raised-hover", "elevation-control", "elevation-control-sheen",
+  "interactive-bg-thumb", "elevation-thumb",
+  "elevation-control-solid-sheen", "elevation-control-solid", "action-primary-border", "destructive-solid-border",
+  "action-secondary-fg", "action-secondary-border", "action-secondary-bg", "action-secondary-bg-hover", "action-secondary-bg-active",
+  "action-secondary-sheen", "action-secondary-shadow",
+  "action-tertiary-fg", "action-tertiary-bg-base", "action-tertiary-bg", "action-tertiary-bg-hover", "action-tertiary-bg-active",
+  "action-tertiary-border", "action-tertiary-border-hover",
+  "interactive-bg-well", "interactive-fg-well", "elevation-well",
+  "interactive-bg-field", "interactive-border-field", "elevation-field",
+  "interactive-border-focus", "elevation-focus",
+];
 const LOOK_VALUE = {
-  "control-solid-sheen": "a faint light from the top edge down",
-  "control-solid-shadow": "top-edge light, a dark lip and a glow, all in the accent",
-  "control-focus-ring": "a 3px ring of the accent at 18%",
-  "item-selected-bg": "between `--backgrounds-tertiary` and `--backgrounds-quaternary`",
-  "control-well-bg": "`--backgrounds-tertiary` / dark: the ground, darkened",
-  "control-well-fg": "`--foregrounds-secondary` / dim and dark `--interactive-fg-alt`",
-  "control-field-bg": "`--backgrounds-primary` / dark: the ground, darkened",
+  "elevation-control": "ring and one light drop, 0 1px 2px",
+  "elevation-control-sheen": "a gradient from white 6% at the top to black 4% at the bottom",
+  "elevation-control-solid-sheen": "a gradient from white 14% at the top to black 8% at the bottom",
+  "elevation-control-solid": "top-edge light and one light 0 1px 2px drop; no ring",
+  "elevation-thumb": "ring, a tight contact shadow and drop",
+  "elevation-well": "inset contact shadow; an inset ring in dark",
+  "elevation-field": "a light inset contact shadow",
+  "action-secondary-fg": "the accent mixed 45% toward `--foregrounds-primary`",
+  "action-secondary-border": "`--action-secondary-fg`: the label and the border are one colour",
+  "action-primary-border": "`--action-primary-bg` mixed 18% toward black",
+  "destructive-solid-border": "`--destructive-solid-bg` mixed 18% toward black",
+  "action-tertiary-border": "the accent at 24%",
+  "action-tertiary-border-hover": "the accent at 40%",
+  "action-secondary-bg": "`--interactive-bg-raised` / dark `transparent`: the surface it sits on",
+  "action-secondary-sheen": "`--elevation-control-sheen` / dark `none`",
+  "action-secondary-shadow": "`--elevation-control-solid` / dark `none`",
+  "action-secondary-bg-hover": "the accent at 6% over `--action-secondary-bg`",
+  "action-secondary-bg-active": "the accent at 10% over `--action-secondary-bg`",
+  "action-tertiary-bg-base": "`--interactive-bg-raised` / dark `transparent`: the surface it sits on",
+  "action-tertiary-bg": "the accent at 8% over `--action-tertiary-bg-base`",
+  "action-tertiary-bg-hover": "the accent at 12% over `--action-tertiary-bg-base`",
+  "action-tertiary-fg": "the accent mixed 45% toward `--foregrounds-primary` (starts out as `--action-secondary-fg`)",
+  "action-tertiary-bg-active": "the accent at 16% over `--action-tertiary-bg-base`",
+  "elevation-focus": "a 3px halo of `--interactive-border-focus` at 22%",
+  "interactive-border-focus": "`--interactive-accent` (else `--action-primary-bg`); dim mixes in black 15%, dark white 40%",
+  "interactive-bg-selected": "between `--backgrounds-tertiary` and `--backgrounds-quaternary`",
+  "interactive-bg-well": "`--backgrounds-tertiary` / dark: the ground, darkened",
+  "interactive-fg-well": "`--foregrounds-secondary` / dim and dark `--interactive-fg-alt`",
+  "interactive-bg-field": "`--backgrounds-primary` / dark: the ground, darkened",
 };
 const lookValue = (n) => {
   if (LOOK_VALUE[n]) return LOOK_VALUE[n];
@@ -84,29 +128,47 @@ const lookValue = (n) => {
   return light === dark || !dark ? `\`${light}\`` : `\`${light}\` / dark \`${dark}\``;
 };
 const LOOK_USE = {
-  "shell-ground": "The page behind everything: paper",
-  "surface-bg": "Flat surfaces: cards, tables, panels",
-  "surface-border": "The hairline around a flat surface",
-  "surface-shadow": "None: flat surfaces carry no shadow",
-  "nav-active-bg": "The current navigation item",
-  "item-selected-bg": "A chosen row, tree node, page or pressed toggle",
-  "item-selected-fg": "Text on a chosen row or item",
-  "control-bg": "Raised controls: buttons, select triggers, the selected segment",
-  "control-bg-hover": "A raised control on hover",
-  "control-shadow": "The soft shadow under a raised control",
-  "control-thumb-bg": "Switch and slider thumbs",
-  "control-thumb-shadow": "The shadow under a thumb",
-  "control-solid-sheen": "The primary button only",
-  "control-solid-shadow": "The primary button only",
-  "control-well-bg": "Recessed tracks: segmented control, switch, slider",
-  "control-well-fg": "Labels in a track that are not selected: tabs, segments",
-  "control-well-shadow": "The inset shadow of a track",
-  "control-field-bg": "Recessed fields: inputs, textareas, search",
-  "control-field-border": "A field's border at rest",
-  "control-field-shadow": "The inset shadow of a field",
-  "control-focus-border": "A focused field's border: the accent",
-  "control-focus-ring": "The soft ring around a focused field",
-  "focus-ring": "Keyboard focus outline on every other control; components draw it",
+  "backgrounds-page": "The page behind everything: paper",
+  "backgrounds-overlay": "Scrim behind modal overlays",
+  "interactive-bg-current": "The current navigation item",
+  "interactive-bg-selected": "A chosen row, tree node, page or pressed toggle",
+  "interactive-fg-selected": "Text on a chosen row or item",
+  "interactive-bg-raised": "Raised controls: buttons, select triggers, the selected segment",
+  "interactive-bg-raised-hover": "A raised control on hover",
+  "elevation-control": "The ring and light drop under a raised control",
+  "interactive-bg-thumb": "Switch thumbs",
+  "elevation-thumb": "The shadow under a thumb",
+  "elevation-control-solid": "The shadow under a button that draws its own edge: filled or bordered",
+  "action-secondary-fg": "Text on the secondary button",
+  "action-tertiary-fg": "Text on the tertiary button",
+  "action-secondary-border": "The secondary button's border, the same colour as its label",
+  "action-primary-border": "The 1px edge of the primary button, under its sheen",
+  "destructive-solid-border": "The 1px edge of the destructive button, under its sheen",
+  "action-tertiary-border": "The tertiary button's 1px edge",
+  "action-tertiary-border-hover": "The tertiary button's edge on hover and press",
+  "action-secondary-bg": "The secondary button at rest, and what its tints are laid over: the raised fill in light and dim; in dark, nothing, so it takes the surface it sits on",
+  "action-secondary-sheen": "The secondary button's sheen: the raised sheen in light and dim, none in dark (flat)",
+  "action-secondary-shadow": "The secondary button's drop: the solid control's in light and dim, none in dark (flat)",
+  "action-secondary-bg-hover": "The secondary button on hover",
+  "action-secondary-bg-active": "The secondary button while pressed",
+  "action-tertiary-bg-base": "What the tertiary button's tints are laid over: the raised fill in light and dim; in dark, nothing, so they lie over the surface it sits on (no component reads it)",
+  "action-tertiary-bg": "The tertiary button's fill",
+  "action-tertiary-bg-hover": "The tertiary button on hover",
+  "action-tertiary-bg-active": "The tertiary button while pressed",
+  "interactive-bg-well": "Recessed tracks: segmented control, switch, slider",
+  "interactive-fg-well": "Labels in a track that are not selected: tabs, segments",
+  "elevation-well": "The inset shadow of a track",
+  "interactive-bg-field": "Recessed fields: inputs, textareas, search",
+  "interactive-border-field": "A field's border at rest",
+  "elevation-field": "The inset shadow of a field",
+  "interactive-border-focus": "Keyboard focus: every control's outline and a focused field's border; components draw it",
+  "interactive-accent": "The theme's second accent; keyboard focus derives from it",
+  "action-ghost-fg": "The ghost button's text and icons",
+  "action-ghost-fg-hover": "The ghost button's text on hover",
+  "action-ghost-bg-hover": "The ghost button on hover",
+  "interactive-bg-inverse-hover": "An ink-filled control on hover: a completed step",
+  "container-bg-inverse": "The inverse surface: the tooltip. Ink in light and dim, near-white in dark",
+  "container-fg-inverse": "Text on the inverse surface",
 };
 
 // Motion: every token motion.css declares at :root, in source order (durations,
@@ -155,10 +217,10 @@ const GROUPS = {
         .map((n) => [n, densityValue(n)]),
     ),
   "radius.md": () => [
-    ["control-radius", "`--radius-radius-full`: a capsule in every corner style"],
-    ["control-radius-multiline", "half of `--size-lg`: the capsule's corner at one line's height"],
-    ["surface-radius", surfaceRadiusValue()],
     ...curveNames.sort((a, b) => scaleSort(a, b, "curves-")).map((n) => [n, curvesValue(n)]),
+    ["curves-container", curvesContainerValue()],
+    ["curves-control", "`--radius-radius-full`: a capsule in every corner style"],
+    ["curves-control-multiline", "half of `--size-lg`: the capsule's corner at one line's height"],
     ["radius-radius-full", value("radius-radius-full")],
   ],
   "look.md": () => LOOK.map((n) => [n, lookValue(n)]),
@@ -187,20 +249,19 @@ const SUFFIX = {
 };
 const FAMILY = {
   container: "Surfaces (cards, panels, popovers)", interactive: "Inputs and selectable items",
-  "action-primary": "Primary actions", "action-secondary": "Secondary (outline) actions",
-  "action-tertiary": "Tertiary (ghost) actions", "action-neutral": "Neutral actions (the `secondary` button)",
+  "action-primary": "Primary actions", "action-secondary": "The Secondary button (accent-tinted)",
+  "action-tertiary": "The Tertiary button (accent tint)", "action-ghost": "The Ghost button (ink, no fill until hovered)",
+  "action-neutral": "The Toast's cancel button (Sonner); no Button variant reads it",
   destructive: "Destructive status and actions",
   cautionary: "Caution status (the `caution` tone)", positive: "Positive status",
   informative: "Informative status", important: "Important status",
 };
 function defaultUse(name) {
-  if (LOOK_USE[name] && lookNames.includes(name) && name !== "focus-ring") return LOOK_USE[name];
-  if (name === "control-radius") return "Every control: buttons, inputs, selects, chips, nav items";
-  if (name === "control-radius-multiline") return "A control taller than one line: textarea, dropzone";
-  if (name === "surface-radius") return "Cards, tables, dialogs, panels";
-  if (name === "focus-ring") return "Keyboard focus outline; components draw it, don't restyle it";
-  if (name === "overlay-bg") return "Scrim behind modal overlays";
-  if (name === "tooltip-bg") return "Tooltip background";
+  if (LOOK_USE[name]) return LOOK_USE[name];
+  if (name === "curves-control") return "Every control: buttons, inputs, selects, chips, nav items";
+  if (name === "curves-control-multiline") return "A control taller than one line: textarea, dropzone";
+  if (name === "curves-container") return "Cards, tables, dialogs, panels";
+  if (name.startsWith("destructive-solid-")) return "The solid destructive button";
   if (name.startsWith("dataviz-")) return "Charts only: series colour";
   if (name.startsWith("color-neutral-")) return "Theme's neutral ramp; modes derive backgrounds and foregrounds from it";
   if (name === "font-heading") return "Headings";

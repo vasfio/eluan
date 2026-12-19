@@ -65,7 +65,7 @@ At `size="microdot"` the container is the whole badge: a filled circle. Children
 | --- | --- | --- |
 | Default | Variant colours | |
 | Hover | Only the remove button changes: 60% to full opacity | |
-| Focus | Remove button: 1px outline in `--focus-ring`, 1px offset, at full opacity | Never remove or restyle the focus ring. Don't add `tabIndex` to badges. |
+| Focus | Remove button: 1px outline in `--interactive-border-focus`, 1px offset, at full opacity | Never remove or restyle the focus ring. Don't add `tabIndex` to badges. |
 | Microdot | Filled circle with a ring | `variant="outline"` at this size has no fill and no border, so nothing shows. Use a filled variant. <!-- REVIEW: W2 #7 in the fix plan. --> |
 
 ## 7. Content guidelines

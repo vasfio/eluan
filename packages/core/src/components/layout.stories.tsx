@@ -53,7 +53,7 @@ function DashboardPage() {
           <Typography tone="muted">Your workspace this month.</Typography>
         </Stack>
         <Row gap="sm">
-          <Button variant="outline">Export</Button>
+          <Button variant="secondary">Export</Button>
           <Button>
             <Icon size="xs">
               <Plus />

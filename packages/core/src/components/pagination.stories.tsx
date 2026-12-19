@@ -1,3 +1,4 @@
+import React from "react"
 import type { Meta, StoryObj } from "@storybook/react"
 import { action } from "@storybook/addon-actions"
 import {
@@ -201,6 +202,49 @@ export const WithPageDropdown: Story = {
       description: {
         story:
           "Pagination with clickable ellipsis that opens a dropdown showing hidden page numbers. Click an ellipsis to navigate to any hidden page.",
+      },
+    },
+  },
+}
+
+const StatefulPagination = () => {
+  const pageCount = 5
+  const [page, setPage] = React.useState(1)
+
+  return (
+    <Pagination>
+      <PaginationContent>
+        <PaginationItem>
+          <PaginationPrevious
+            disabled={page === 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          />
+        </PaginationItem>
+        {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+          <PaginationItem key={n}>
+            <PaginationLink isActive={n === page} onClick={() => setPage(n)}>
+              {n}
+            </PaginationLink>
+          </PaginationItem>
+        ))}
+        <PaginationItem>
+          <PaginationNext
+            disabled={page === pageCount}
+            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+          />
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  )
+}
+
+export const WithoutLinks: Story = {
+  render: () => <StatefulPagination />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Page state held in React instead of the URL. Items without an `href` render as buttons, so they stay focusable and work from the keyboard. Previous is `disabled` on the first page and Next on the last: a not-allowed cursor and no hover.",
       },
     },
   },

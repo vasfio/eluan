@@ -73,13 +73,23 @@ const Carousel = React.forwardRef<
       setCanScrollNext(api.canScrollNext())
     }, [])
 
-    const scrollPrev = React.useCallback(() => {
-      api?.scrollPrev()
+    // Embla animates its own scroll in JS, out of reach of the motion tokens.
+    // Under reduced motion or data-motion="none" the slide duration token is
+    // 0 (motion.css), so the buttons and arrow keys jump to the slide instead.
+    const jumps = React.useCallback(() => {
+      const node = api?.rootNode()
+      if (!node || typeof getComputedStyle === "undefined") return false
+      const slide = getComputedStyle(node).getPropertyValue("--motion-slide-duration").trim()
+      return slide !== "" && parseFloat(slide) === 0
     }, [api])
 
+    const scrollPrev = React.useCallback(() => {
+      api?.scrollPrev(jumps())
+    }, [api, jumps])
+
     const scrollNext = React.useCallback(() => {
-      api?.scrollNext()
-    }, [api])
+      api?.scrollNext(jumps())
+    }, [api, jumps])
 
     const handleKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {

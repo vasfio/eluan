@@ -30,7 +30,7 @@ Checkbox is a square control for one on/off choice, built on Radix Checkbox. It 
 
 1. **Box**: the `<button role="checkbox">`. `--size-xxs` square, `--curves-xs` radius, 1px `--interactive-border-alt` border.
 2. **Indicator**: always mounted; the check fades in and grows from 90% when checked, and back out when cleared.
-3. **Check icon**: a Lucide `Check` at stroke width 3, `--spacing-md` square. White (`--interactive-fg-selected`) on the filled box when checked.
+3. **Check icon**: a Lucide `Check` at stroke width 3, `--spacing-md` square. White (`--interactive-fg-active`) on the filled box when checked.
 4. **Hidden input**: inside a `<form>`, Radix adds a hidden native checkbox so `name` and `value` submit with the form.
 5. **Label** (yours): a Label beside the box, with `htmlFor` matching the Checkbox `id`.
 
@@ -48,8 +48,8 @@ Checkbox has no `size` prop. The box is `--size-xxs` and follows density.
 | --- | --- | --- |
 | Unchecked | Transparent box, `--interactive-border-alt` border | |
 | Hover | `--interactive-bg-hover` fill | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
-| Checked | `--interactive-bg-selected` fill and border, white check | |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
+| Checked | `--interactive-bg-active` fill and border, white check | |
 | Indeterminate | `aria-checked="mixed"`. The box stays unfilled and shows the check icon in the surrounding text colour; there's no dash | Use it only for a select-all parent. <!-- REVIEW: checkbox.tsx styles only checked and unchecked, so indeterminate falls through to an outlined check. Not in the fix plan. --> |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-border-disabled` border, not-allowed cursor | Disable its Label too. |
 | Checked and disabled | Reads as empty: the fill turns pale and the white check disappears into it | Don't rely on it to show a locked-on choice. Say it in the label ("Included in your plan") or show the value as text. <!-- REVIEW: known source bug W2 #4 (checkbox.tsx :disabled overrides the checked fill). --> |

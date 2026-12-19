@@ -50,7 +50,7 @@ Set `size` on the group; every item inherits it. An item's own `size` overrides 
 | --- | --- | --- |
 | Default | Transparent items; text and icons inherit the surrounding colour | |
 | Hover | `--interactive-bg-hover` fill, `--interactive-fg` text | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Pressed | `--interactive-bg-selected` fill, `--interactive-fg-selected` text | `data-state="on"`. |
 | Disabled | `--interactive-fg-disabled` text on a transparent background, no pointer events | Set `disabled` on the group for all items or on one item. A standalone Toggle fills its disabled background with `--interactive-bg-disabled`, so the two won't match side by side. <!-- REVIEW: toggle.tsx and toggle-group.tsx style :disabled differently; not in the fix plan. Don't restyle either. --> |
 

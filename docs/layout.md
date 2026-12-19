@@ -72,8 +72,8 @@ Both scales follow the spacing density. Switch `data-spacing` (or call `setSpaci
 | `lg` | 12px | 14px | 20px |
 | `xl` | 16px | 18px | 24px |
 | `2xl` | 20px | 20px | 32px |
-| `3xl` | 24px | 32px | 80px |
-| `4xl` | 32px | 64px | 160px |
+| `3xl` | 24px | 32px | 40px |
+| `4xl` | 32px | 64px | 80px |
 
 Pick a step by role, not by pixel: the gap between a label and its control, between fields, between sections. The pixel value is the density's business.
 

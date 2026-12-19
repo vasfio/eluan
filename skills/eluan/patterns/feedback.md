@@ -55,7 +55,7 @@ import { toast } from "sonner";
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Banner variant="caution" position="top" role="status" action={<Button size="sm" variant="outline">Upgrade</Button>}>
+      <Banner variant="caution" position="top" role="status" action={<Button size="sm" variant="secondary">Upgrade</Button>}>
         Your trial ends in 3 days.
       </Banner>
       {children}

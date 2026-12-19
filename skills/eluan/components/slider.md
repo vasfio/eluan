@@ -9,7 +9,7 @@ source: packages/core/src/components/slider.tsx
 
 ## 1. Overview
 
-Slider lets the user set a number, or a range with two thumbs, by dragging along a track or using the arrow keys. It wraps Radix Slider and renders the track, the filled range and one thumb per value for you. It renders no label and no value text.
+Slider lets the user set a number, or a range with two thumbs, by dragging along a track or using the arrow keys. It wraps Radix Slider and renders the track, the filled range and one thumb per value for you. The track is a sunken well; the filled range is a raised chip that runs to the thumb, and the thumb is the chip's rounded end, marked by a grip line. With `showValue` it prints each value in a badge under its thumb and the minimum and maximum at the ends. It renders no label.
 
 ## 2. When to use
 
@@ -26,34 +26,42 @@ Slider lets the user set a number, or a range with two thumbs, by dragging along
 
 ## 3. Anatomy
 
-1. **Root**: a full-width row that holds the track and thumbs.
-2. **Track**: a thin pill in `--interactive-bg-alt`.
-3. **Range**: the filled part of the track in `--interactive-bg-selected`, from the start to the thumb (or between two thumbs).
-4. **Thumb**: one per value, `--size-xxs` square, `--interactive-bg` fill with a 1px `--interactive-bg-selected` border. Each thumb is the focusable `slider` element.
+1. **Root**: a full-width column that holds the well and, with `showValue`, the bounds row.
+2. **Well**: the track, a capsule in `--interactive-bg-well` with the `--elevation-well` inset and 3px padding: the same well as SegmentedControl's track.
+3. **Range**: a raised chip on `--interactive-bg-raised` with `--elevation-control` and `--curves-control` corners. It runs from the start of the well to the far edge of the thumb (with two thumbs, from the first thumb's near edge to the second's far edge), so it covers the thumb at every value.
+4. **Thumb**: one per value, a `--size-md` square (`--size-sm` at `size="sm"`) with capsule corners: the rounded end of the range. A short vertical grip line marks its middle. Each thumb is the focusable `slider` element.
+5. **Value badge** (`showValue`): under each thumb, the value in `--font-size-xs` tabular figures on an inverse note (`--container-bg-inverse`, `--container-fg-inverse`), moving with the thumb.
+6. **Bounds** (`showValue`): the minimum and maximum under the ends of the well, in `--font-size-xs` muted tabular figures, on the same line as the badges.
 
-Slider renders one thumb per entry in `value` (when it's an array), else per entry in `defaultValue`, else one thumb. Compose the label and the value readout yourself.
+Slider renders one thumb per entry in `value` (when it's an array), else per entry in `defaultValue`, else one thumb. Compose the label yourself; use `showValue` for the value readout, or compose your own.
 
 ## 4. Variants
 
-Slider has no variants.
+Slider has no variants. `showValue` adds the value badges and the bounds row.
 
 ## 5. Sizes
 
-Slider has no size prop. It fills its container's width; the track and thumb sizes come from `--spacing-*` and `--size-xxs`, so they follow density. Set width on a wrapper.
+| Size | Use in |
+| --- | --- |
+| `default` | Forms, settings and panels: a `--size-md` thumb in a well 6px taller, the same height as a SegmentedControl. |
+| `sm` | Dense layouts and toolbars: a `--size-sm` thumb. |
+
+It fills its container's width; the sizes come from `--size-*`, so they follow density. Set width on a wrapper.
 
 ## 6. States
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Recessed track, range in the accent, raised round thumb | The thumb is a circle in every corner style. |
-| Focus | 1px outline in `--focus-ring`, 1px offset, on the focused thumb | Never remove or restyle the focus ring. |
-| Disabled | Range turns `--interactive-fg-disabled`; thumb fills with `--interactive-bg-disabled` and its border turns `--interactive-fg-disabled` | Set `disabled`. Thumbs get `data-disabled`, not the native attribute, and leave the Tab order. |
+| Default | Sunken well, raised range chip ending in the thumb, grip line in `--interactive-border-alt` | The thumb is a capsule end in every corner style. Grab cursor. |
+| Hover | The grip line darkens to `--interactive-fg-alt` | With a mouse or trackpad only. Grabbing cursor while pressed. |
+| Focus | 2px outline in `--interactive-border-focus` around the focused thumb; its grip darkens | Never remove or restyle the focus ring. |
+| Disabled | The whole slider at 50% opacity, as a disabled Button; not-allowed cursor | Set `disabled`. Thumbs get `data-disabled`, not the native attribute, and leave the Tab order. |
 
 ## 7. Content guidelines
 
 - Put a visible label above the slider that names the setting: "Volume", "Price".
-- Show the current value as text next to the label, formatted the way users think of it: "60%", "$40 – $120", "1.5×".
-- Show the minimum and maximum as text under the ends when the scale isn't obvious.
+- Show the current value, formatted the way users think of it: "60%", "$40 – $120", "1.5×". `showValue` with `formatValue` prints it under the thumb; or show it as text next to the label.
+- Show the minimum and maximum under the ends when the scale isn't obvious. `showValue` does this.
 
 | Do | Don't |
 | --- | --- |
@@ -67,8 +75,8 @@ Slider has no size prop. It fills its container's width; the track and thumb siz
 1. Pass values as arrays, one entry per thumb: `defaultValue={[50]}`, `value={[20, 80]}`.
 2. When controlled, update `value` from `onValueChange`. Run expensive work (saving, fetching) in `onValueCommit`, which fires once the user lets go.
 3. Set `min`, `max` and `step` explicitly. They default to 0, 100 and 1.
-4. Always show a visible label and the current value as text; Slider renders neither, and screen readers get no name from it (see Accessibility).
-5. Keep `orientation="horizontal"`. Eluan's track and root styles are horizontal only. <!-- REVIEW: inferred from slider.tsx (fixed track height, full width, no vertical styles); docs list orientation as a prop. -->
+4. Always show a visible label and the current value; Slider renders no label, and screen readers get no name from it (see Accessibility). Use `showValue` (and `formatValue` for a unit) or your own text for the value.
+5. Keep `orientation="horizontal"`. Eluan's well, range and badges are laid out horizontally only.
 6. Use `name` to submit with a native form. Radix adds a hidden input per thumb and appends `[]` to the name for ranges.
 7. Never pass `className` or `style`; they're dropped. Set width on a wrapper.
 
@@ -116,9 +124,10 @@ Slider has no size prop. It fills its container's width; the track and thumb siz
 
 - Responsive: fills its container's width.
 - Pointer: clicking the track moves the nearest thumb there. Touch dragging doesn't scroll the page (`touch-action: none`).
-- Ranges: with two thumbs the range fills between them. Use `minStepsBetweenThumbs` to keep them apart.
-- Overflow and truncation: not applicable; there's no text.
-- Motion: thumb colours transition over 150ms. The thumb doesn't animate between positions. Don't add motion.
+- Ranges: with two thumbs the range chip spans both thumbs. Use `minStepsBetweenThumbs` to keep them apart.
+- Right to left: in `dir="rtl"` or `inverted`, the range runs from the right and the bounds row swaps ends.
+- Overflow and truncation: value badges don't wrap. At the very ends a badge can sit over the minimum or maximum; it has its own fill, so it stays legible.
+- Motion: the grip's colour transitions with `motion.state`. The range and the thumb don't animate between positions; they track the pointer exactly. Don't add motion.
 
 ## 12. API
 
@@ -137,6 +146,9 @@ Slider has no size prop. It fills its container's width; the track and thumb siz
 | `name` | `string` | | Submits each value through a hidden input. |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Keep horizontal; Eluan's styles don't support vertical. |
 | `inverted` | `boolean` | `false` | Reverses the direction of the track. |
+| `size` | `"default" \| "sm"` | `"default"` | Height of the track: `"sm"` for dense layouts. |
+| `showValue` | `boolean` | `false` | Shows each thumb's value in a small inverse badge under it, and the minimum and maximum at the ends of the track. Both are hidden from assistive technology: each thumb already announces its value. |
+| `formatValue` | `(value: number) => string` | locale number format | Formats the values `showValue` prints. Defaults to the locale's number format. |
 | `...props` | Radix `Slider.Root` props without `className`, `style` | | `dir`, `form`. Land on the root element, not the thumbs. |
 <!-- api:end -->
 
@@ -169,15 +181,9 @@ export function PriceFilter({ onApply }: { onApply: (range: number[]) => void })
         value={price}
         onValueChange={setPrice}
         onValueCommit={onApply}
+        showValue
+        formatValue={(value) => `$${value}`}
       />
-      <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <Typography variant="caption" tone="muted">
-          $0
-        </Typography>
-        <Typography variant="caption" tone="muted">
-          $200
-        </Typography>
-      </div>
     </div>
   );
 }

@@ -44,13 +44,11 @@
    * neutral chip. The hairline's shade used as a fill, so it reads on the card
    * and on the ground in every mode without rising to a control's step. */
   --container-bg-alt: var(--borders-primary);
-  --container-bg-inverse: var(--foregrounds-secondary);
   --container-border: var(--borders-primary);
   --container-border-alt: var(--borders-secondary);
   --container-border-inverse: var(--foregrounds-tertiary);
   --container-fg: var(--foregrounds-primary);
   --container-fg-alt: var(--foregrounds-secondary);
-  --container-fg-inverse: var(--backgrounds-primary);
   --interactive-bg: var(--backgrounds-primary);
   --interactive-bg-alt: var(--backgrounds-secondary);
   --interactive-bg-alt2: var(--borders-primary);
@@ -58,10 +56,12 @@
   --interactive-bg-hover: var(--backgrounds-tertiary);
   /* Switches, sliders, checks, progress and the chosen day take the accent
    * from the primary action, so a theme that changes one changes them all. A
-   * chosen row or item is quiet instead: --item-selected-* in styles.css. */
+   * chosen row or item is quiet instead: --interactive-bg-selected and
+   * --interactive-fg-selected in styles.css. */
   --interactive-bg-active: var(--action-primary-bg);
-  --interactive-bg-selected: var(--action-primary-bg);
   --interactive-bg-inverse: var(--foregrounds-primary);
+  /* An ink-filled control on hover: a completed step in Stepper. */
+  --interactive-bg-inverse-hover: var(--foregrounds-secondary);
   --interactive-border: var(--borders-primary);
   --interactive-border-alt: var(--borders-secondary);
   --interactive-border-disabled: var(--borders-primary);
@@ -70,7 +70,6 @@
   --interactive-fg-readonly: var(--foregrounds-secondary);
   --interactive-fg-disabled: var(--foregrounds-quinary);
   --interactive-fg-active: var(--action-primary-fg);
-  --interactive-fg-selected: var(--action-primary-fg);
   --interactive-fg-inverse: var(--backgrounds-primary);
   /* The accent as picked, with white on it, in every mode. That is about 3.3:1:
    * below the 4.5:1 text floor, kept on purpose for the look. A theme whose
@@ -86,38 +85,26 @@
   --action-primary-fg-active: var(--color-neutral-0);
   --action-primary-fg-selected: var(--color-neutral-0);
   --action-primary-fg-inverse: var(--blazeorange-foreground);
-  --action-secondary-bg-hover: var(--backgrounds-tertiary);
-  --action-secondary-bg-active: var(--backgrounds-quaternary);
-  --action-secondary-bg-selected: var(--backgrounds-quaternary);
-  --action-secondary-bg-disabled: var(--backgrounds-tertiary);
-  --action-secondary-border: var(--borders-secondary);
-  --action-secondary-border-alt: var(--foregrounds-quaternary);
-  --action-secondary-border-disabled: var(--borders-primary);
-  --action-secondary-border-inverse: var(--backgrounds-secondary);
-  --action-secondary-fg-alt: var(--foregrounds-primary);
-  --action-secondary-fg-disabled: var(--foregrounds-quinary);
-  --action-secondary-fg-active: var(--foregrounds-primary);
-  --action-secondary-fg-selected: var(--foregrounds-primary);
-  --action-secondary-fg-inverse: var(--foregrounds-primary);
-  --action-tertiary-bg: var(--backgrounds-primary);
-  --action-tertiary-bg-alt: var(--backgrounds-secondary);
-  --action-tertiary-bg-hover: var(--backgrounds-secondary);
-  --action-tertiary-bg-active: var(--backgrounds-tertiary);
-  --action-tertiary-bg-selected: var(--backgrounds-tertiary);
-  --action-tertiary-bg-disabled: var(--backgrounds-primary);
-  --action-tertiary-bg-inverse: var(--backgrounds-primary);
-  --action-tertiary-border: var(--borders-secondary);
-  --action-tertiary-border-alt: var(--borders-primary);
-  --action-tertiary-border-disabled: var(--borders-primary);
-  --action-tertiary-border-inverse: var(--backgrounds-secondary);
-  --action-tertiary-fg-alt: var(--foregrounds-primary);
-  --action-tertiary-fg-disabled: var(--foregrounds-quinary);
-  --action-tertiary-fg-active: var(--foregrounds-primary);
-  --action-tertiary-fg-selected: var(--foregrounds-primary);
-  --action-tertiary-fg-inverse: var(--backgrounds-primary);
+  /* The interactive accent: teal (Blue Chill 600) beside the blaze orange. It
+   * marks keyboard focus (--interactive-border-focus in styles.css derives
+   * from it per mode). A theme with no second accent can leave it unset in
+   * its own scope with `--interactive-accent: initial`, and focus falls back
+   * to its primary accent. */
+  --interactive-accent: var(--color-bluechill-600);
+  /* The Toast's cancel button (globals.css): a grey fill, ink on it. */
   --action-neutral-bg: var(--backgrounds-tertiary);
   --action-neutral-bg-hover: var(--backgrounds-quaternary);
   --action-neutral-fg: var(--foregrounds-primary);
+  /* The destructive button: a solid red, as prominent as the primary action,
+   * with white on it in every mode. A deep Torch Red (700, 800 and 900;
+   * oklch hue 29, L 0.54 at rest), the same red as the destructive tints,
+   * text and borders below. It is close in hue to the blaze-orange accent
+   * (hue 38, L 0.67) and is told apart by being visibly darker. White on it:
+   * 5.6:1 at rest, 7.6:1 on hover, 9.8:1 pressed. */
+  --destructive-solid-bg: var(--color-torchred-700);
+  --destructive-solid-bg-hover: var(--color-torchred-800);
+  --destructive-solid-bg-active: var(--color-torchred-900);
+  --destructive-solid-fg: var(--color-neutral-0);
   --destructive-bg: var(--torchred-background);
   --destructive-bg-alt: var(--torchred-tint);
   --destructive-bg-hover: var(--torchred-tint);

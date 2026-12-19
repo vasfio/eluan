@@ -4,6 +4,7 @@
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { SCHEMA_GROUPS } from "../../lint-tokens.mjs";
 
 export const TOKENS = "packages/tokens/src";
 
@@ -81,13 +82,20 @@ export function context({ mode = "light", spacing = "standard", curves = "sweepi
   return ctx;
 }
 
+// var(--x) and var(--x, fallback); a fallback may itself hold one level of
+// parentheses (var(--a, var(--b))). Whitespace is collapsed so a value written
+// across lines reads as one.
 function resolve(ctx, value, seen = new Set()) {
-  return value.replace(/var\((--[a-zA-Z0-9-]+)(?:,\s*([^)]+))?\)/g, (_, name, fallback) => {
-    if (seen.has(name)) return name;
-    const v = ctx.get(name);
-    if (v === undefined) return fallback ?? name;
-    return resolve(ctx, v, new Set([...seen, name]));
-  });
+  return value
+    .replace(/var\((--[a-zA-Z0-9-]+)(?:,\s*((?:[^()]|\([^()]*\))*))?\)/g, (_, name, fallback) => {
+      if (seen.has(name)) return name;
+      const v = ctx.get(name);
+      if (v === undefined) return fallback === undefined ? name : resolve(ctx, fallback, seen);
+      return resolve(ctx, v, new Set([...seen, name]));
+    })
+    .replace(/\s+/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+\)/g, ")");
 }
 
 const remToPx = (v) =>
@@ -110,32 +118,46 @@ export const steps = STEP_ORDER;
 export const scaleSort = (a, b, prefix) =>
   SCALE_ORDER.indexOf(a.slice(prefix.length)) - SCALE_ORDER.indexOf(b.slice(prefix.length));
 
-export const COLOUR_FAMILIES = [
-  "container", "interactive", "action-primary", "action-secondary", "action-tertiary", "action-neutral",
-  "destructive", "cautionary", "positive", "informative", "important",
-];
-
+// The semantic colour families, in display order: the schema's role families
+// (scripts/lint-tokens.mjs is the one list), with action split by button.
+const ACTION_ORDER = ["primary", "secondary", "tertiary", "ghost", "neutral"];
+export const COLOUR_FAMILIES = SCHEMA_GROUPS.roles.flatMap((f) =>
+  f === "action" ? ACTION_ORDER.map((a) => `action-${a}`) : [f],
+);
 export const themeNames = [...block("themes.css", '[data-theme="eluan"]').keys()].map((k) => k.slice(2));
 export const modeNames = [...block("modes.css", '[data-mode="light"]').keys()].map((k) => k.slice(2));
 export const spacingNames = [...block("spacing.css", '[data-spacing="standard"]').keys()].map((k) => k.slice(2));
 export const curveNames = [...block("curves.css", '[data-curves="slight"]').keys()]
   .map((k) => k.slice(2))
-  .filter((n) => n.startsWith("curves-"));
+  // The xxs … xl scale only: --curves-container-base/-step are the parts --curves-container is built from
+  .filter((n) => n.startsWith("curves-") && !n.startsWith("curves-container"));
 // --font-size-xs … and their line heights and tracking: the names components use
 export const typeAliasNames = [...blocks("typeset.css", ":root").keys()]
   .map((k) => k.slice(2))
   .filter((n) => /^(font-size|line-height|letter-spacing)-(?!step-)/.test(n));
-// The look: what is ground, flat, raised, lit and recessed (styles.css)
-export const lookNames = [...blocks("styles.css", ":root").keys()].map((k) => k.slice(2));
+// Tokens derived from the theme and the mode (styles.css): the page ground,
+// the raised, recessed and filled controls, the focus colour.
+export const derivedNames = [...blocks("styles.css", ":root").keys()].map((k) => k.slice(2));
 
 // Family tokens mostly live in themes.css; the few that differ by mode
-// (action-secondary-fg, action-tertiary-fg) are declared per mode in modes.css.
-const familyNames = [...themeNames, ...modeNames.filter((n) => !themeNames.includes(n))];
+// (the inverse container) are declared per mode in modes.css, and the
+// derived ones (every Button variant's accent and ink tokens but the
+// primary's) in styles.css.
+const familyNames = [
+  ...themeNames,
+  ...modeNames.filter((n) => !themeNames.includes(n)),
+  ...derivedNames.filter((n) => !themeNames.includes(n) && !modeNames.includes(n)),
+];
 
-// Semantic colour tokens in display order (families, scrim and tooltip, then dataviz).
+// Semantic colour tokens in display order (families, the page ground and the
+// scrim, then dataviz). A per-mode mix knob (-mix), and a variant's sheen or
+// shadow (-sheen, -shadow: a gradient and a box-shadow) are not colours;
+// look.md lists the last two.
 export const colourNames = () =>
-  COLOUR_FAMILIES.flatMap((f) => familyNames.filter((n) => n.startsWith(`${f}-`)))
-    .concat(modeNames.filter((n) => n === "focus-ring" || n === "overlay-bg" || n === "tooltip-bg"))
+  COLOUR_FAMILIES.flatMap((f) =>
+    familyNames.filter((n) => n.startsWith(`${f}-`) && !/-(mix|sheen|shadow)$/.test(n)),
+  )
+    .concat(familyNames.filter((n) => n === "backgrounds-page" || n === "backgrounds-overlay"))
     .concat(themeNames.filter((n) => n.startsWith("dataviz-")));
 
 export const densityValue = (name) => {
@@ -150,14 +172,14 @@ export const curvesValue = (name) => {
   const slight = value(name, context({ curves: "slight" }));
   return `${s} (sharp ${sharp}, slight ${slight})`;
 };
-// The surface radius also steps with density: a px value per corner style at standard, then compact and wide
-export const surfaceRadius = (curves = "sweeping", spacing = "standard") => {
+// --curves-container also steps with density: a px value per corner style at standard, then compact and wide
+export const curvesContainer = (curves = "sweeping", spacing = "standard") => {
   const ctx = context({ curves, spacing });
   const px = (n) => parseFloat(value(n, ctx));
-  return `${px("surface-radius-base") + Number(ctx.get("--density-step") ?? 0) * px("surface-radius-step")}px`;
+  return `${px("curves-container-base") + Number(ctx.get("--spacing-density-step") ?? 0) * px("curves-container-step")}px`;
 };
-export const surfaceRadiusValue = () =>
-  `${surfaceRadius("sweeping", "standard")} (sharp ${surfaceRadius("sharp", "standard")}, slight ${surfaceRadius("slight", "standard")}; compact ${surfaceRadius("sweeping", "compact")}, wide ${surfaceRadius("sweeping", "wide")})`;
+export const curvesContainerValue = () =>
+  `${curvesContainer("sweeping", "standard")} (sharp ${curvesContainer("sharp", "standard")}, slight ${curvesContainer("slight", "standard")}; compact ${curvesContainer("sweeping", "compact")}, wide ${curvesContainer("sweeping", "wide")})`;
 export const fluidRange = (name) => [
   value(name, context({ typeset: "small" })),
   value(name, context({ typeset: "large" })),

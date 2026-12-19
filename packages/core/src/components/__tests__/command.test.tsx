@@ -84,4 +84,26 @@ describe("Command", () => {
     expect(screen.getByText("Profile")).toBeInTheDocument();
     expect(screen.queryByText("Settings")).not.toBeInTheDocument();
   });
+
+  it("fits icons passed straight into an item", () => {
+    const { container } = render(
+      <Command>
+        <CommandList>
+          <CommandGroup>
+            <CommandItem>
+              <svg data-testid="icon" aria-hidden="true" />
+              Calendar
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </Command>
+    );
+    expect(screen.getByRole("option", { name: "Calendar" })).toContainElement(
+      screen.getByTestId("icon")
+    );
+    // cmdk items take arbitrary children, so the fit is a scoped raw rule.
+    expect(container.querySelector("style")?.textContent).toContain(
+      "[cmdk-item] > svg"
+    );
+  });
 });

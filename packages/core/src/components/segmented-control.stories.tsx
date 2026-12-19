@@ -10,6 +10,12 @@ const meta: Meta<typeof SegmentedControl> = {
     size: {
       description: "Size of the segments.",
     },
+    variant: {
+      control: "select",
+      options: ["default", "subtle"],
+      description:
+        "`default`: a sunken track with a raised chip. `subtle`: no track, and a flat neutral fill on the selected segment.",
+    },
     fullWidth: {
       description:
         "Stretch the control to fill its container, with equal-width segments.",
@@ -88,6 +94,32 @@ export const Controlled: Story = {
       </div>
     )
   },
+}
+
+export const Subtle: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`variant=\"subtle\"` drops the track (no fill, edge or shadow) and marks the selected segment with a flat neutral fill a step off the background: darker in light and dim, lighter in dark. The fill slides between segments with the same motion as the default chip. For a quiet switcher in a toolbar or a header.",
+      },
+    },
+  },
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)", alignItems: "flex-start" }}>
+      <SegmentedControl variant="subtle" defaultValue="week">
+        <SegmentedControlItem value="day">Day</SegmentedControlItem>
+        <SegmentedControlItem value="week">Week</SegmentedControlItem>
+        <SegmentedControlItem value="month">Month</SegmentedControlItem>
+        <SegmentedControlItem value="year">Year</SegmentedControlItem>
+      </SegmentedControl>
+      <SegmentedControl variant="subtle" size="sm" defaultValue="list">
+        <SegmentedControlItem value="list">List</SegmentedControlItem>
+        <SegmentedControlItem value="board">Board</SegmentedControlItem>
+        <SegmentedControlItem value="timeline">Timeline</SegmentedControlItem>
+      </SegmentedControl>
+    </div>
+  ),
 }
 
 export const Sizes: Story = {

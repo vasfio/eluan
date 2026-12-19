@@ -127,8 +127,8 @@ export function BrandPreview() {
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-lg)" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--spacing-sm)" }}>
             <Button>Primary</Button>
-            <Button variant="outline">Outline</Button>
             <Button variant="secondary">Secondary</Button>
+            <Button variant="tertiary">Tertiary</Button>
             <Button variant="ghost">Ghost</Button>
             <Badge variant="informative">Badge</Badge>
           </div>
@@ -148,7 +148,7 @@ export function BrandPreview() {
 
 function ClosablePanel({ children }: { children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = React.useState(true);
-  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Open filters</Button>;
+  if (!open) return <Button variant="secondary" onClick={() => setOpen(true)}>Open filters</Button>;
   return (
     <Card>
       <CardHeader>
@@ -170,7 +170,7 @@ function SidePanel({ children }: { children: ReactNode }) {
       <DrawerLayout>
         <main>
           <DrawerTrigger asChild>
-            <Button variant="outline">Open filters</Button>
+            <Button variant="secondary">Open filters</Button>
           </DrawerTrigger>
         </main>
         <DrawerContent side="right">

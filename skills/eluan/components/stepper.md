@@ -55,11 +55,13 @@ Each step is in one of these states, set by its index against `currentStep`:
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Upcoming | Unfilled circle with a pale border, muted number and title | |
-| Current | Unfilled circle with a dark border, full-strength number and title | `aria-current="step"`. |
-| Completed | Filled dark circle with a check, dark title | The connector after it turns dark. |
-| Hover | Clickable steps only: completed switches to `--action-primary-bg-hover`, current fills with `--interactive-bg-hover`, upcoming gets a dark border | |
-| Focus | 1px ring in `--focus-ring` around the circle, edged with `--container-bg`, drawn with `box-shadow` | Never remove or restyle the focus ring. |
+| Upcoming | Unfilled circle with a hairline `--interactive-border-alt` border, muted number and title | |
+| Current | Unfilled circle with an ink (`--interactive-bg-inverse`) border, semibold full-ink number, full-ink title | `aria-current="step"`. |
+| Completed | Solid ink circle (`--interactive-bg-inverse`) with an inverse check, full-ink title | The connector after it turns ink. |
+| Hover | Clickable steps only: completed lightens to `--interactive-bg-inverse-hover`, current fills with `--interactive-bg-hover`, upcoming gets an ink border | |
+
+Stepper is monochrome: ink and neutrals only, never the brand accent. The states read apart without colour: solid with a check, ink ring with a bold number, hairline ring with a muted number.
+| Focus | 1px outline in `--interactive-border-focus` around the circle, on keyboard focus | Never remove or restyle the focus ring. |
 | Disabled | No hover, default cursor | Steps that aren't clickable are disabled buttons: every step when there's no `onStepClick`. |
 
 Connectors are `--spacing-xxs` halved, which is 0 in compact density, so in compact the steps show as unconnected circles. Don't draw your own connectors; it's a source bug. <!-- REVIEW: W6 in the fix plan (stepper.tsx connector width and height use calc(var(--spacing-xxs) / 2)). -->
@@ -216,7 +218,7 @@ export function CheckoutWizard({ onPlaceOrder }: { onPlaceOrder: () => void }) {
 
       <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--spacing-sm)" }}>
         {current > 0 && (
-          <Button type="button" variant="outline" onClick={() => setCurrent(current - 1)}>
+          <Button type="button" variant="secondary" onClick={() => setCurrent(current - 1)}>
             Back
           </Button>
         )}

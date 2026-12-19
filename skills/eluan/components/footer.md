@@ -15,7 +15,7 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 
 - The bottom of a marketing, docs or content site: grouped links, legal links, copyright, social links.
 - A compact legal bar with a copyright line and a few links (`size="sm"`).
-- A branded closing band with a large wordmark (`variant="modern"` with `wordmark`).
+- A dark closing band (`variant="modern"`). A large brand `wordmark` is available but opt-in; no brand mark shows unless you ask for one.
 
 ### When not to use
 
@@ -27,16 +27,16 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 ## 3. Anatomy
 
 1. **Footer**: the `<footer>` landmark. Applies the variant surface and vertical padding, and centres a container up to `80rem` with `--spacing-md` side padding.
-2. **FooterContent**: a grid of columns: one column, two from 768px, four from 1024px.
-3. **FooterSection**: one column; stacks its title and links with a `--spacing-md` gap.
-4. **FooterTitle**: the column heading, an `<h3>` in `--container-fg-alt`.
+2. **FooterContent**: a grid of columns: one column, two from 768px, four from 1024px. Columns sit `--spacing-xl` apart; when they wrap, rows sit `--spacing-3xl` apart, so every section title has clear room above it.
+3. **FooterSection**: one column; stacks its title and links with a `--spacing-sm` gap, so a title sits close to its own links and well clear of whatever is above it.
+4. **FooterTitle**: the column heading, an `<h3>` in the footer's muted ink (`--container-fg-alt` on `default`, a mix of the inverse ink and the fill on `modern`).
 5. **FooterLinks**: the `<ul>` that holds a column's links.
 6. **FooterLink**: an `<li>` with an underlined `<a>` inside. `FooterModernLink` is identical.
-7. **FooterBottom**: the closing row under a top border in `--container-border-alt`; stacked on small screens, spread across one row from 768px.
-8. **FooterCopyright**: a `<p>` in `--container-fg-alt`.
+7. **FooterBottom**: the closing row under a top border in `--container-border-alt`, `--spacing-3xl` below the columns with `--spacing-xl` above its content; stacked on small screens, spread across one row from 768px.
+8. **FooterCopyright**: a `<p>` in the footer's muted ink.
 9. **FooterSocial**: a row of social links.
-10. **FooterSocialLink**: a ghost icon Button wrapping an `<a>`, named by `label`. `FooterModernSocialLink` is the round version.
-11. **FooterBrand** (optional): a large, faint, uppercase brand name above a bottom border.
+10. **FooterSocialLink**: a plain icon link (not a Button), named by `label`. The icon is sized by the link to 16px at standard density (midway between `--size-xxs` and `--size-xs`, so it follows density), in muted ink that inks in on hover. A small padded hit area is pulled back with a negative margin so icons line up with the text edge. `FooterModernSocialLink` is a deprecated alias of it.
+11. **FooterBrand** (optional, opt-in): a large, faint, uppercase brand name above a bottom border, with `--spacing-3xl` below it. Renders nothing without `text` or children.
 12. **FooterStagger** (optional): the same grid as FooterContent, fading each child in one after another.
 13. **Wordmark** (optional, `wordmark` prop): a huge brand word along the bottom edge with its lower half clipped. Decorative and hidden from assistive tech.
 
@@ -45,7 +45,7 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 | Variant | Use for |
 | --- | --- |
 | `default` | Most footers: the page surface (`--container-bg`) with a top border in `--container-border-alt`. |
-| `modern` | A dark closing band: `--container-fg` background with `--container-fg-inverse` text, usually with `wordmark` and FooterStagger. Titles, copyright and social icons are currently near-invisible on it; see Accessibility. |
+| `modern` | A dark closing band: `--container-fg` background with `--container-fg-inverse` text, usually with FooterStagger. Titles, copyright and social icons use a muted ink mixed from the inverse text and the fill, so they stay legible in every mode. |
 
 <!-- REVIEW: "Use for" text drafted from the variant styles and stories; source gives no usage guidance. -->
 
@@ -55,17 +55,17 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 
 | Size | Use in |
 | --- | --- |
-| `sm` | A compact legal bar with a copyright line and a few links (`--spacing-lg` padding). |
-| `default` | A standard multi-column footer (`--spacing-2xl`). |
-| `lg` | A spacious closing band (1.5 × `--spacing-2xl`); the Modern story pairs it with `wordmark`. |
+| `sm` | A compact legal bar with a copyright line and a few links (`--spacing-xl` padding). |
+| `default` | A standard multi-column footer (`--spacing-3xl`). |
+| `lg` | A spacious closing band (1.5 × `--spacing-3xl`); the Modern story uses it. |
 
 ## 6. States
 
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | Underlined links in the inherited text colour | |
-| Hover | Links fade to 70% opacity; social links take the ghost Button hover | |
-| Focus | Links: 1px outline in `--focus-ring`, 2px offset. Social links: Button focus outline | Never remove or restyle the focus ring. |
+| Hover | Links fade to 70% opacity; social icons go from muted to full ink | No fill on either. |
+| Focus | Links: 1px outline in `--interactive-border-focus`, 2px offset. Social links: 1px `--interactive-border-focus` outline around the hit area | Never remove or restyle the focus ring. |
 
 ## 7. Content guidelines
 
@@ -73,7 +73,7 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 - Label links with the destination's name: "Changelog", "Help center", "Cookie policy".
 - Write the copyright as "© 2026 Northwind Ltd. All rights reserved." with the current year.
 - Name each social link after the network in `label`: "GitHub", "LinkedIn".
-- Pass your own brand to FooterBrand; its default text is "ELUAN".
+- Leave the brand out unless the design calls for it. FooterBrand and `wordmark` are opt-in; pass your own brand to them.
 
 | Do | Don't |
 | --- | --- |
@@ -85,8 +85,8 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 
 1. Put FooterLink only inside FooterLinks; it renders an `<li>`. Don't put bare anchors in FooterLinks.
 2. Use FooterContent for the column grid, or FooterStagger for the same grid with a fade-in. Never nest one in the other.
-3. Give every FooterSocialLink a `label`, mark its icon `aria-hidden="true"`, and size the icon with `--size-xxs`.
-4. Pass `text` or children to FooterBrand. Without them it shows "ELUAN".
+3. Give every FooterSocialLink a `label` and pass the bare icon as its child. The link sizes and colours the icon and hides it from assistive tech; don't size it yourself, and don't wrap social links in Buttons.
+4. FooterBrand is opt-in: pass `text` or children. Without them it renders nothing.
 5. Wrap the link columns in `<nav aria-label="Footer">` so they form a named navigation landmark. <!-- REVIEW: drafted; Footer renders no nav element. -->
 6. Check the heading outline: FooterTitle is always an `<h3>` and has no `as` prop. <!-- REVIEW: source gap; the heading level can't be changed. -->
 7. Use one Footer per page and keep it outside `<main>` so it's the `contentinfo` landmark.
@@ -117,20 +117,21 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 </FooterLinks>
 ```
 
-**Do:** name social links and size icons with a token.
+**Do:** name social links and pass the bare icon; the link sizes it.
 
 ```tsx
 <FooterSocialLink href="https://github.com/northwind" label="GitHub">
-  <Github aria-hidden="true" style={{ width: "var(--size-xxs)", height: "var(--size-xxs)" }} />
+  <Github />
 </FooterSocialLink>
 ```
 
-**Don't:** leave them unnamed or size icons in pixels.
+**Don't:** leave them unnamed, or wrap them in a Button.
 
 ```tsx
 <FooterSocialLink href="https://github.com/northwind" label="">
-  <Github size={20} />
+  <Github />
 </FooterSocialLink>
+<Button asChild variant="ghost" size="icon"><a href="https://github.com/northwind"><Github /></a></Button>
 ```
 
 ## 10. Accessibility
@@ -138,9 +139,8 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 - Role: `<footer>` is the `contentinfo` landmark when it isn't nested inside `<main>`, `<article>`, `<aside>`, `<nav>` or `<section>`. FooterLinks is a list, so screen readers announce each column's link count. FooterTitle is an `<h3>`. The `wordmark` is `aria-hidden`.
 - Label: FooterLink takes its text. FooterSocialLink puts `label` on the anchor as `aria-label`.
 - Keyboard: Tab moves through the links in DOM order; Enter follows a link.
-- Focus: FooterLink shows an outline on `:focus-visible`; social links use the Button outline.
+- Focus: FooterLink and FooterSocialLink show a 1px `--interactive-border-focus` outline on `:focus-visible`.
 - Contrast: handled by the theme. Don't override colours.
-- Modern variant: FooterTitle and FooterCopyright (`--container-fg-alt`) and the social icons (ghost Button colour) sit at about 1.3:1 on the `modern` background, in both light and dark mode. Use `default` until it's fixed. <!-- REVIEW: source bug, not in the fix plan. `modern` sets the background to --container-fg but these parts keep their own dark-on-light colours. -->
 
 ## 11. Behaviour
 
@@ -167,13 +167,13 @@ Footer is a composable site footer. `Footer` renders a `<footer>` with a centred
 | --- | --- | --- | --- |
 | `label` | `string` | | Accessible name, set as `aria-label` on the link. Required. |
 | `children` | `ReactNode` | | The icon. |
-| `...props` | `AnchorHTMLAttributes<HTMLAnchorElement>` without `className`, `style` | | `href`, `target`, `rel`. Renders a ghost `icon` Button around the `<a>`; the Modern version is round. |
+| `...props` | `AnchorHTMLAttributes<HTMLAnchorElement>` without `className`, `style` | | `href`, `target`, `rel`. Renders a plain `<a>`, no Button. `FooterModernSocialLink` is a deprecated alias. |
 
 ### FooterBrand
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `text` | `string` | `"ELUAN"` | Brand text, shown uppercase, when there are no children. |
+| `text` | `string` | | Brand text, shown uppercase, when there are no children. With neither, FooterBrand renders nothing. |
 | `children` | `ReactNode` | | Replaces the text, for example with a logo. |
 | `...props` | `HTMLAttributes<HTMLDivElement>` without `className`, `style` | | |
 
@@ -219,8 +219,6 @@ import {
 } from "@eluan/core";
 import { Github, Linkedin, Rss } from "lucide-react";
 
-const iconStyle = { width: "var(--size-xxs)", height: "var(--size-xxs)" };
-
 export function SiteFooter() {
   return (
     <Footer>
@@ -264,13 +262,13 @@ export function SiteFooter() {
         <FooterCopyright>© 2026 Northwind Ltd. All rights reserved.</FooterCopyright>
         <FooterSocial>
           <FooterSocialLink href="https://github.com/northwind" label="GitHub">
-            <Github aria-hidden="true" style={iconStyle} />
+            <Github />
           </FooterSocialLink>
           <FooterSocialLink href="https://www.linkedin.com/company/northwind" label="LinkedIn">
-            <Linkedin aria-hidden="true" style={iconStyle} />
+            <Linkedin />
           </FooterSocialLink>
           <FooterSocialLink href="/blog/rss.xml" label="Blog RSS feed">
-            <Rss aria-hidden="true" style={iconStyle} />
+            <Rss />
           </FooterSocialLink>
         </FooterSocial>
       </FooterBottom>
@@ -282,7 +280,6 @@ export function SiteFooter() {
 ## 14. Related components
 
 - [Header](./header.md): the matching top bar.
-- [Button](./button.md): renders the social links (ghost, `icon` size).
 - [Separator](./separator.md): for any extra divider you add inside the footer.
 - [Card](./card.md): `CardFooter` for actions at the bottom of a card.
 - [NavigationDrawer](./navigation-drawer.md): `NavigationDrawerFooter` for the bottom of an app sidebar.

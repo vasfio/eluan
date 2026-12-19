@@ -57,7 +57,7 @@ Menubar has no size prop. Text is `--font-size-sm` and padding comes from `--spa
 | --- | --- | --- |
 | Default | Triggers and items inherit `--container-fg` on `--container-bg` | |
 | Hover | Items fill `--interactive-bg-hover` with `--interactive-fg` text | Pointing at an item focuses it. Triggers have no separate hover style until focused or open. |
-| Focus | Trigger or item fills `--interactive-bg-hover`; no outline | Never remove or restyle the focus ring. |
+| Focus | Trigger: fills `--interactive-bg-hover`, plus a 1px `--interactive-border-focus` outline, 1px offset, on keyboard focus. Item: fills `--interactive-bg-hover`; no outline | Never remove or restyle the focus ring. |
 | Open | The open menu's trigger keeps the `--interactive-bg-hover` fill; so does an open sub-trigger | |
 | Checked | A tick (checkbox) or filled dot (radio) in the leading slot | Checkbox and radio items reserve the leading slot even when unchecked. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | Arrow keys skip disabled items. |
@@ -130,7 +130,7 @@ Known issues:
 - Keyboard: Tab reaches the bar as one stop. ArrowLeft and ArrowRight move between triggers and wrap at the ends (`loop`). Enter, Space or ArrowDown opens a menu. Inside a menu, ArrowUp and ArrowDown move, Home and End jump to the ends, typing a letter jumps to a match, Enter or Space selects, ArrowRight opens a submenu or moves to the next menu, ArrowLeft closes a submenu or moves to the previous menu, and Escape closes the menu.
 - Focus: opening moves focus into the menu; Escape returns it to the trigger.
 - Pointer: a click opens a menu; while one is open, pointing at another trigger switches to it. To open on hover from rest, control `value` on `Menubar` and set it from each trigger's `onPointerEnter`, as the docs demo does.
-- Contrast: handled by the theme. Don't override colours. Focus on triggers and items is shown only by the `--interactive-bg-hover` fill, which is faint by design; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
+- Contrast: handled by the theme. Don't override colours. Triggers take the `--interactive-border-focus` outline on keyboard focus. Items inside an open menu show focus only by the `--interactive-bg-hover` fill, which is faint by design; don't patch it per component. <!-- REVIEW: same family as W1 (focus contrast); menu focus fills aren't in the fix plan's outline count. -->
 
 ## 11. Behaviour
 

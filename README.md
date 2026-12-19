@@ -150,6 +150,8 @@ Layer 2: Modes        Semantic aliases that adapt to Light / Dim / Dark
 Layer 3: Themes       Component-level tokens for built-in and custom visual identities
 ```
 
+Every token belongs to one schema family: the primitives (`--color-*` and the named palettes, `--radius-*`, `--sizing-*`, `--mono-*`, `--viewports-*`), `--backgrounds-*`, `--foregrounds-*`, `--borders-*`, `--container-*`, `--interactive-*`, `--action-*`, the status families (`--positive-*`, `--cautionary-*`, `--destructive-*`, `--informative-*`, `--important-*`), `--dataviz-*`, `--curves-*`, `--spacing-*`, `--size-*`, typography (`--font-*`, `--line-*`, `--letter-*`), motion (`--duration-*`, `--ease-*`, `--motion-*`) and `--elevation-*`. Tokens built from other tokens (the raised and recessed control fills, the accent tints of the secondary and tertiary buttons, the focus colour) are declared in `styles.css`, in those same families. `pnpm lint` runs `scripts/lint-tokens.mjs`, which fails on any other family: adding one is a schema decision.
+
 Activated via HTML data attributes:
 
 ```html
@@ -167,7 +169,7 @@ Activated via HTML data attributes:
 
 #### CSS Tokens (`@eluan/tokens/css`)
 
-The main CSS entry point. Imports all token layers (primitives, modes, themes, spacing, typeset, curves, the look) and sets base styles. Only loads the shared Paper Mono font; theme-specific fonts are loaded separately.
+The main CSS entry point. Imports all token layers (primitives, modes, themes, spacing, typeset, curves, and the derived tokens in styles.css) and sets base styles. Only loads the shared Paper Mono font; theme-specific fonts are loaded separately.
 
 ```css
 /* In your app's CSS or globals.css */
@@ -185,7 +187,7 @@ var(--radius-radius-8)             /* 13 radius values (none-full) */
 var(--sizing-size-m)               /* 9 t-shirt sizing values (none-xxxl) + 14 numeric steps (12-240) */
 var(--viewports-screen-l)          /* 9 viewport breakpoints (xxs-4xl) */
 
-/* Layer 2: Modes (adapt to data-mode; theme tokens build on these, components don't read them) */
+/* Layer 2: Modes (adapt to data-mode; theme tokens build on these; components read only --backgrounds-page and --backgrounds-overlay) */
 var(--backgrounds-primary)         /* 5 background levels: primary-quinary */
 var(--foregrounds-primary)         /* 5 foreground levels: primary-quinary */
 var(--borders-primary)             /* 2 border levels: primary (hairline), secondary (field and control border) */
@@ -195,11 +197,13 @@ var(--crimson-main)                /* Per palette: main, background, tint, foreg
 var(--color-neutral-500)           /* The theme's grey ramp, 0-950; every mode builds its surfaces, text and borders from it */
 var(--container-bg)                /* Container: bg, bg-alt, bg-inverse, border, border-alt, border-inverse, fg, fg-alt, fg-inverse */
 var(--interactive-fg)              /* Interactive: 18 state variants */
-var(--action-primary-bg)           /* Action Primary: 11 variants */
-var(--action-secondary-fg)         /* Action Secondary: 15 variants */
-var(--action-tertiary-bg)          /* Action Tertiary: 17 variants */
-var(--action-neutral-bg)           /* Action Neutral: 3 variants */
-var(--destructive-fg)              /* Destructive: 15 variants */
+var(--action-primary-bg)           /* Action Primary: 11 variants; the secondary and tertiary buttons tint from it */
+var(--interactive-accent)          /* The theme's second accent (teal in eluan); keyboard focus derives from it */
+var(--action-secondary-fg)         /* Action Secondary: the accent-tinted Secondary button */
+var(--action-tertiary-bg)          /* Action Tertiary: the accent-tint Tertiary button (its label: --action-tertiary-fg) */
+var(--action-ghost-fg)             /* Action Ghost: the Ghost button's ink and hover fill */
+var(--action-neutral-bg)           /* Action Neutral: the Toast's cancel button */
+var(--destructive-fg)              /* Destructive: 15 variants, plus --destructive-solid-* for the solid button */
 var(--cautionary-fg)               /* Cautionary: 9 variants */
 var(--informative-fg)              /* Informative: 9 variants */
 var(--positive-fg)                 /* Positive: 9 variants */
@@ -210,17 +214,17 @@ var(--dataviz-1-main)              /* Data Viz: 8 color series x 3 variants each
 var(--spacing-xxs)                 /* 9 levels: xxs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl */
 
 /* Curves (adapt to data-curves) */
-var(--surface-radius)              /* Cards, tables, dialogs, panels: what data-curves governs */
-var(--control-radius)              /* Buttons, inputs, selects: always a capsule, whatever data-curves says */
 var(--curves-sm)                   /* Small inner parts. 6 levels: xxs, xs, sm, md, lg, xl */
+var(--curves-container)            /* Cards, tables, dialogs, panels: also steps with density */
+var(--curves-control)              /* Buttons, inputs, selects: always a capsule, whatever data-curves says */
 
-/* The look (fixed; follows the theme and mode, not an axis) */
-var(--shell-ground)                /* The page: paper */
-var(--surface-bg)                  /* Flat surfaces, with --surface-border */
-var(--control-bg)                  /* Raised controls, with --control-shadow */
-var(--control-field-bg)            /* Recessed fields; --control-well-bg for tracks */
-var(--item-selected-bg)            /* A chosen row or item, with --item-selected-fg */
-var(--focus-ring)                  /* Keyboard focus outline: the accent */
+/* Derived in styles.css from the theme and mode (schema families, not an axis) */
+var(--backgrounds-page)            /* The page: paper; --backgrounds-overlay is the scrim */
+var(--container-bg)                /* Flat surfaces (cards, tables), with --container-border */
+var(--interactive-bg-raised)       /* Raised controls, with --elevation-control and --elevation-control-sheen */
+var(--interactive-bg-field)        /* Recessed fields; --interactive-bg-well for tracks */
+var(--interactive-bg-selected)     /* A chosen row or item, with --interactive-fg-selected */
+var(--interactive-border-focus)    /* Keyboard focus: the second accent, per mode; --elevation-focus is a field's halo */
 
 /* Fluid typeset (follows the viewport, or pins to data-typeset) */
 var(--font-size-step-0)            /* 10 steps: step-6 ... step-0 ... step-neg3 */
@@ -431,7 +435,7 @@ Components reference design tokens directly through CSS variables. Use plain CSS
     backgroundColor: "var(--container-bg)",
     color: "var(--container-fg)",
     padding: "var(--spacing-md)",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
   }}
 />
 ```
@@ -612,7 +616,7 @@ result.createThemeOptions // { tokens, modes: { dim, dark } }: spread into creat
 result.css.theme          // standalone CSS for every mode, scoped to [data-theme="ocean"]
 ```
 
-A generated theme is small on purpose. It states the grey ramp (`--color-neutral-0` to `--color-neutral-950`), the primary action tokens, and the status and chart colors, per mode. Step 500 of the accent ramp is the color you picked (when its OKLCH lightness is between 0.45 and 0.90), and the primary button uses it unchanged in light, dim and dark. The grey-derived tokens (`--container-*`, `--interactive-*`, the Outline, Ghost and Secondary button tokens, `--backgrounds-*`, `--foregrounds-*`) are not in the output: the base `eluan` theme builds them from the ramp. If you need every token's value for a mode, `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
+A generated theme is small on purpose. It states the grey ramp (`--color-neutral-0` to `--color-neutral-950`), the primary action tokens, `--interactive-accent` (the focus color's input, solved to clear 3:1 in every mode; derived from the accent when you give one accent), and the status and chart colors (each status on its own fixed hue, so they stay distinct whatever the accent), per mode. Step 500 of the accent ramp is the color you picked (when its OKLCH lightness is between 0.45 and 0.90), and the primary button uses it unchanged in light, dim and dark. The derived tokens (`--container-*`, `--interactive-*`, `--action-secondary-*`, `--action-tertiary-*`, `--action-ghost-*`, `--backgrounds-*`, `--foregrounds-*`) are not in the output unless a contrast correction moved one: the base `eluan` theme builds them from the ramp and the accent. If you need every token's value for a mode, `compileResolvedTokens(semanticMap, primitives, mode)` (with that mode's primitives: `result.primitives`, `primitivesDim` or `primitivesDark`) returns them.
 
 Options: `accents` (1 to 3), `neutral` (a hex or `"none"`: the color the greys are tinted toward; defaults to the first accent), `neutralTint` (strength, 0 to 1), `neutralTintRatio` (default `0.04`, used when neither of the previous two is set), `minContrast` (default `4.5`), `darkLift` (default `0.08`; brightens status and chart colors in dark, not the primary action) and `dimChroma` (default `0.8`; quiets status and chart colors in dim). See the [package README](packages/theme-generator) for the details.
 
@@ -670,16 +674,16 @@ Control the visual identity. Set via `data-theme` on the root element.
 
 `eluan` is the only built-in theme. Everything else is yours: `createTheme()` from `@eluan/core` overrides tokens on top of it, and [`@eluan/theme-generator`](packages/theme-generator) builds an accessible theme from your accent colors.
 
-A theme changes color only, never the look. There is one look and no style to choose; it comes from tokens:
+A theme changes color only, never the look. There is one look and no style to choose; it comes from schema tokens that follow the theme and the mode:
 
-- The page is a paper ground (`--shell-ground`).
-- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--surface-bg`, `--surface-border`).
-- Controls (buttons, select triggers, the selected segment) are raised capsules (`--control-bg`, `--control-shadow`).
-- The primary button is the one lit thing: the accent, with a glow. It is the accent as picked, the same color in light, dim and dark, with white text (about 3.3:1 on the built-in orange, an intentional exception to the 4.5:1 text floor).
-- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--control-field-*`, `--control-well-*`).
+- The page is a paper ground (`--backgrounds-page`).
+- Cards and tables are flat: a surface fill plus a hairline, no shadow (`--container-bg`, `--container-border`).
+- Controls (buttons, select triggers, the selected segment) are raised capsules (`--interactive-bg-raised`, `--elevation-control`: a ring and a light 0 1px 2px drop).
+- Filled buttons are lit: the primary in the accent, the destructive in a solid deep red (Torch Red 700, darker than the accent), each with a 1px edge a step darker than its fill, under a top-to-bottom sheen with one light 0 1px 2px drop (`--elevation-control-solid-sheen`, `--elevation-control-solid`). The secondary button is the accent as a border and text (one colour), the tertiary a flat accent tint with a faint accent border; in dark both take the surface they sit on (`--action-secondary-bg` and `--action-tertiary-bg-base` are transparent there), and the secondary is flat, with no sheen or drop. The primary accent is the accent as picked, the same color in light, dim and dark, with white text (about 3.3:1 on the built-in orange, an intentional exception to the 4.5:1 text floor).
+- Inputs and the tracks of switches, sliders and segmented controls are recessed (`--interactive-bg-field`, `--interactive-bg-well`, `--elevation-field`, `--elevation-well`).
 - Menus, popovers, toasts and dialogs float on elevation levels.
 
-Switches, checks, radios, sliders, progress, the chosen calendar day and the focus ring (`--focus-ring`) take the accent. A selected row, tree node, page or pressed toggle is quiet instead: `--item-selected-bg` and `--item-selected-fg`.
+Switches, checks, radios, sliders, progress and the chosen calendar day take the accent. Keyboard focus (`--interactive-border-focus`, and `--elevation-focus` around a field) takes the theme's second accent, `--interactive-accent` (teal in `eluan`), and falls back to the accent when a theme has none. A selected row, tree node, page or pressed toggle is quiet instead: `--interactive-bg-selected` and `--interactive-fg-selected`.
 
 ### Spacing Scales
 
@@ -697,13 +701,13 @@ Density changes spacing (`--spacing-*`) and sizes (`--size-*`) only. It does not
 
 Control how round surfaces are. Set via `data-curves` on the root element.
 
-| Scale | Surface radius (`--surface-radius`, standard density) | `--curves-*` range (xxs - xl) |
+| Scale | `--curves-container` (standard density) | `--curves-*` range (xxs - xl) |
 |-------|------------------------------------------------------|-------------------------------|
 | `sharp` | 6px | 1px - 8px |
 | `slight` | 12px | 1px - 14px |
 | `sweeping` (default) | 20px | 2px - 24px |
 
-`--surface-radius` is for cards, tables, dialogs and panels; it steps down in compact and up in wide. The `--curves-*` scale is for small inner parts. Controls are always capsules (`--control-radius`), whatever the curves setting.
+All three are part of the curves scale: `--curves-xxs` … `--curves-xl` for small inner parts, `--curves-container` for cards, tables, dialogs and panels (it steps down in compact and up in wide), and `--curves-control` for controls, which are always capsules whatever the curves setting.
 
 ### Typeset
 
@@ -729,10 +733,11 @@ These are the semantic token groups that each theme maps to its own color palett
 |----------|---------|---------------|
 | `container-*` | Card, panel, surface backgrounds | 9 |
 | `interactive-*` | Inputs, selects, form controls | 18 |
-| `action-primary-*` | Primary buttons, CTAs | 11 |
-| `action-secondary-*` | Secondary/outline buttons | 15 |
-| `action-tertiary-*` | Ghost/subtle actions | 17 |
-| `action-neutral-*` | Secondary (grey fill) buttons | 3 |
+| `action-primary-*` | The `default` button, CTAs | 12 |
+| `action-secondary-*` | The `secondary` button (accent border and label) | 4 |
+| `action-tertiary-*` | The `tertiary` button (accent tint, accent label) | 6 |
+| `action-ghost-*` | The `ghost` button (ink, a fill on hover) | 3 |
+| `action-neutral-*` | The Toast's cancel button | 3 |
 | `destructive-*` | Delete, remove, error | 15 |
 | `cautionary-*` | Warnings | 9 |
 | `informative-*` | Info, help | 9 |
@@ -778,7 +783,7 @@ const styles = stylex.create({
   base: {
     backgroundColor: "var(--container-bg)",
     color: "var(--container-fg)",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
     padding: "var(--spacing-md)",
   },
 })

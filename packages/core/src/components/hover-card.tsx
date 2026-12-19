@@ -33,6 +33,10 @@ const styles = stylex.create({
     borderWidth: 1,
     boxShadow: "var(--elevation-3)",
     color: "var(--container-fg)",
+    // UI text by default, as PopoverContent: the small step, normal tracking.
+    fontSize: "var(--font-size-sm)",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
     outlineStyle: "none",
     padding: "var(--spacing-md)",
     width: "16rem",

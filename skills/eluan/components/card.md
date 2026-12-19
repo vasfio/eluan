@@ -28,11 +28,11 @@ Card is a bordered surface that groups content about one thing. It renders a `<d
 
 ## 3. Anatomy
 
-1. **Card**: the container. Background `--container-bg`, `--surface-radius` corners (set by the corner style and density), and an edge and shadow from `elevation`.
-2. **CardHeader** (optional): a column holding the title and description, padded `--spacing-2xl` on all sides.
-3. **CardTitle** (optional): the card's heading text, `--font-size-xl` at weight 600. Renders a `<div>`, not a heading element (see Accessibility). On an app screen that is the size of the page title, so keep CardTitle for the figure in a stat tile and name other cards with `<Typography variant="subheading" as="h3" size="base">` in the CardHeader (see [dashboard.md](../patterns/dashboard.md)).
+1. **Card**: the container. Background `--container-bg`, `--curves-container` corners (set by the corner style and density), and an edge and shadow from `elevation`. Its text is UI text at `--font-size-base` with that step's line height and tracking, not the page's inherited body size.
+2. **CardHeader** (optional): a column holding the title and description, `--spacing-xs` apart, padded `--spacing-xl` at the top and sides and `--spacing-md` at the bottom, so the content follows closely (`--spacing-xl` when the header is the card's last part).
+3. **CardTitle** (optional): the card's heading text, `--font-size-lg` at weight 600, one step above the card's body. Renders a `<div>`, not a heading element (see Accessibility). A stat tile uses it for the figure (see [dashboard.md](../patterns/dashboard.md)); name other cards with `<Typography variant="subheading" as="h3" size="base">` in the CardHeader, as that pattern does.
 4. **CardDescription** (optional): muted supporting text under the title, `--font-size-sm`.
-5. **CardContent**: the body. Padded `--spacing-2xl` on the sides and bottom; no top padding, so it sits under the header (see Rules 3 for cards without one).
+5. **CardContent**: the body. Padded `--spacing-xl` on the sides and bottom; no top padding, so it sits under the header (see Rules 3 for cards without one).
 6. **CardFooter** (optional): a row for actions, padded like CardContent. It has no gap between children.
 
 ## 4. Variants
@@ -42,16 +42,16 @@ Card has no `variant` prop. Its look comes from `elevation` and `clickable`.
 | Elevation | Use for |
 | --- | --- |
 | `auto` (default) | Almost every card. A flat surface: the surface fill and a hairline, no shadow. |
-| `sm`, `md`, `lg` | Pinning level 1, 2 or 3, when one card must stand out from its siblings, such as the recommended option in a row. |
+| `sm`, `md`, `lg` | A soft shadow that deepens at each step (`--elevation-card-sm`, `-md`, `-lg`), visible in light and dark, when one card must stand out from its siblings, such as the recommended option in a row. |
 | `none` | An outline with a firmer border and no shadow: a drop zone, a placeholder. |
 
-The levels are the `--elevation-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so it drops its border; the default and `elevation="none"` keep theirs.
+The levels are the `--elevation-card-*` tokens; see [elevation.md](../foundations/elevation.md). A raised card's edge is the token's hairline ring, so it drops its border; the default and `elevation="none"` keep theirs.
 
-`clickable` makes the whole card respond: a deeper shadow on hover (with a mouse or trackpad), a slight press when pushed, and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
+`clickable` makes the whole card respond: the `lg` shadow on hover (with a mouse or trackpad), the `md` shadow and a slight press when pushed, and a pointer cursor. It adds no role, focus or keyboard handling (see Rules and Accessibility).
 
 ## 5. Sizes
 
-Card has no size prop. It fills the width of its parent; set width or grid placement on a wrapper you own. Inner padding is fixed at `--spacing-2xl`, which scales with density.
+Card has no size prop. It fills the width of its parent; set width or grid placement on a wrapper you own. Inner padding is fixed at `--spacing-xl`, which scales with density. Text is `--font-size-base` (title `--font-size-lg`, description `--font-size-sm`).
 
 ## 6. States
 
@@ -59,8 +59,8 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 | --- | --- | --- |
 | Default | `--container-bg` surface, edge and shadow from `elevation` | The shadows are cast in the theme's darkest neutral; dark mode adds a hairline and a light on the top edge, so depth reads in every mode. |
 | Hover | `clickable` only: deeper shadow, with a mouse or trackpad | Non-clickable cards don't react. |
-| Focus | No focus style of its own | A Card is only focusable if you add `tabIndex`; then the browser's default ring shows. Never remove or restyle the focus ring. |
-| Active | `clickable` only: shadow drops back to `md` and the card presses in to 97% | |
+| Focus | A `clickable` card given `tabIndex` shows a 1px `--interactive-border-focus` outline, 1px offset | A Card is only focusable if you add `tabIndex`. Never remove or restyle the focus ring. |
+| Active | `clickable` only: shadow settles to the `md` step and the card presses in to 97% | |
 
 ## 7. Content guidelines
 
@@ -82,9 +82,9 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 
 1. Don't nest a Card inside a Card. Divide a card with [Separator](./separator.md) or headings.
 2. Never add `box-shadow` to a card or a wrapper; choose an `elevation` instead.
-3. Don't add padding around card parts; they already pad with `--spacing-2xl`. The exception: CardContent has no top padding, so a card without a CardHeader starts flush with its top border. Start cards with a CardHeader, or give your own element inside CardContent `paddingTop: "var(--spacing-2xl)"`. <!-- REVIEW: source gap; elevation.md's own example (Card with only CardContent) hits it. -->
+3. Don't add padding around card parts; they already pad with `--spacing-xl`. The exception: CardContent has no top padding, so a card without a CardHeader starts flush with its top border. Start cards with a CardHeader, or give your own element inside CardContent `paddingTop: "var(--spacing-xl)"`. <!-- REVIEW: source gap; elevation.md's own example (Card with only CardContent) hits it. -->
 4. CardFooter has no gap. Put two or more actions in a wrapper with `display: flex` and a `--spacing-*` gap, or use one `fullWidth` Button.
-5. Use one `default` (primary) Button per card. In a row of plan cards, only the recommended card gets the primary Button; the others use `outline`.
+5. Use one `default` (primary) Button per card. In a row of plan cards, only the recommended card gets the primary Button; the others use `secondary`.
 6. Don't set `clickable` on a card that contains its own Buttons or links; nested interactive elements inside a clickable surface conflict.
 7. If the whole card must be clickable, give it `role`, `tabIndex={0}`, an `aria-label`, and handle Enter and Space in `onKeyDown`. Prefer a Button or link inside a non-clickable card. <!-- REVIEW: rules 6 and 7 are drafted. clickable adds no role, focus or key handling; the tests pair it with role="button" and aria-label only. -->
 8. Never pass `className` or `style`; they're dropped. Size and place cards with a wrapper or a grid parent.
@@ -96,7 +96,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 ```tsx
 <CardFooter>
   <div style={{ display: "flex", gap: "var(--spacing-sm)", justifyContent: "flex-end", width: "100%" }}>
-    <Button type="button" variant="outline">Cancel</Button>
+    <Button type="button" variant="secondary">Cancel</Button>
     <Button type="submit">Save changes</Button>
   </div>
 </CardFooter>
@@ -106,7 +106,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 
 ```tsx
 <CardFooter>
-  <Button variant="outline">Cancel</Button>
+  <Button variant="secondary">Cancel</Button>
   <Button>Save changes</Button>
 </CardFooter>
 ```
@@ -161,7 +161,7 @@ Card has no size prop. It fills the width of its parent; set width or grid place
 - Role: none by default (a plain `<div>`). Add `role="article"` or `role="group"` with an `aria-label` when a card is a self-contained item in a list, as the tests do. <!-- REVIEW: tests use role="article" with aria-label; when to add a role is drafted. -->
 - Label: CardTitle renders a `<div>`, so it isn't a heading and doesn't name the card. When the title belongs in the page outline, pass `role="heading"` and an `aria-level` that fits (for example `aria-level={3}` under an `h2` section). <!-- REVIEW: the docs site says CardTitle renders h3 and CardDescription a p; the source renders div for both. Fix the docs or the source. -->
 - Keyboard: Card itself isn't focusable. Its Buttons, links and inputs are reached with Tab. A `clickable` card is not reachable by keyboard unless you add `tabIndex={0}` and Enter/Space handling (Rules 7).
-- Focus: Card declares no focus style; a focusable card shows the browser's default ring. Don't add or remove one.
+- Focus: a `clickable` card that you make focusable shows the 1px `--interactive-border-focus` outline. Don't add or remove one.
 - Contrast: handled by the theme. Don't override colours.
 
 ## 11. Behaviour

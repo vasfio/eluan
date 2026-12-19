@@ -80,6 +80,63 @@ const ACCENT: ModeRefs = { light: 'primary.500', dim: 'primary.500', dark: 'prim
 const ACCENT_HOVER: ModeRefs = { light: 'primary.600', dim: 'primary.600', dark: 'primary.600' };
 const WHITE: ModeRefs = { light: 'white', dim: 'white', dark: 'white' };
 
+/** Weighted refs (percent) as one OKLAB blend: what a `color-mix()` in styles.css gives. */
+const blend = (...terms: [TokenRef, number][]): TokenRef =>
+  terms.map(([ref, weight]) => `${ref}*${weight}`).join('+') as TokenRef;
+const perMode = (f: (mode: Mode) => TokenRef): ModeRefs => ({ light: f('light'), dim: f('dim'), dark: f('dark') });
+
+/** The raised control's fill (--interactive-bg-raised): the card in light and dim, a step up in dark. */
+const RAISED: ModeRefs = { light: BG.primary.light, dim: BG.primary.dim, dark: BG.tertiary.dark };
+/**
+ * The Secondary and Tertiary labels: the accent mixed 45% toward the ink
+ * (styles.css: `color-mix(in oklab, var(--action-primary-bg), var(--foregrounds-primary) 45%)`).
+ */
+const ACCENT_LABEL = perMode((m) => blend(['primary.500', 55], [FG.primary[m], 45]));
+/**
+ * What the Secondary and Tertiary buttons are built on (styles.css:
+ * --action-secondary-bg, --action-tertiary-bg-base). In light and dim, the
+ * raised fill. In dark the base is transparent: the buttons take the surface
+ * they sit on (the ground at 950; a card, dialog, popover or sheet at 900; a
+ * --container-bg-alt panel such as a Banner, halfway from 900 to 800), and
+ * the tints are the accent over that surface. A token has one value per
+ * mode, so dark models the lightest of those surfaces, --container-bg-alt:
+ * the light label has the least contrast there, so a label that holds on the
+ * tints over it holds on every darker surface too.
+ */
+const ACTION_BASE: ModeRefs = { light: RAISED.light, dim: RAISED.dim, dark: BORDER.primary.dark };
+/** The accent at `pct`% over the base: the Secondary and Tertiary tints. */
+const accentTint = (pct: number) => perMode((m) => blend(['primary.500', pct], [ACTION_BASE[m], 100 - pct]));
+/** A chosen row: halfway between --backgrounds-tertiary and -quaternary. */
+const SELECTED: ModeRefs = {
+  light: 'neutral.100/200@50',
+  dim: blend([BG.tertiary.dim, 50], [BG.quaternary.dim, 50]),
+  dark: 'neutral.800/700@50',
+};
+/**
+ * The solid destructive button: eluan's own deep red (Torch Red 700, 800,
+ * 900), the same in every mode and not built from the theme's ramps, so a
+ * generated theme leaves it to the base theme. Restated here so its white
+ * label is checked.
+ */
+const SOLID_RED = (hex: string): ModeRefs => ({ light: hex as TokenRef, dim: hex as TokenRef, dark: hex as TokenRef });
+
+/**
+ * The focus colour the base theme derives from --interactive-accent
+ * (styles.css): the accent as set in light, 15% toward black in dim, 40%
+ * toward white in dark.
+ */
+export function focusRefs(accent: TokenRef): ModeRefs {
+  return {
+    light: accent,
+    dim: blend([accent, 85], ['black', 15]),
+    dark: blend([accent, 60], ['white', 40]),
+  };
+}
+/** The surfaces a focus outline sits on: the card, the ground, a raised control. */
+export const FOCUS_GROUNDS = ['backgrounds-primary', 'backgrounds-secondary', 'interactive-bg-raised'];
+/** The step of the second accent's ramp --interactive-accent starts from, before the focus check moves it. */
+export const INTERACTIVE_ACCENT_START: TokenRef = 'secondary.500';
+
 /**
  * White on the accent is the look, and it holds down to the 3:1 UI tier. An
  * accent too light for that gets ink instead (the corrector's fallback).
@@ -89,9 +146,12 @@ const ON_ACCENT: Checks = { minContrast: 3.0, allowBelowDefault: true };
  * Text on the accent is checked on the fill and its hover together, so every
  * state gets the same colour: a label never turns from ink to white on press.
  */
-const ON_ACCENT_GROUNDS = ['action-primary-bg', 'action-primary-bg-hover'];
+const ON_ACCENT_GROUNDS = ['action-primary-bg', 'action-primary-bg-hover', 'action-primary-bg-active'];
 
-/** A token the base theme derives from the greys: checked here, not emitted. */
+/**
+ * A token the base theme derives (from the greys, or from the greys and the
+ * accent): checked here, not emitted unless a correction moves it.
+ */
 const grey = (refs: ModeRefs, role: SemanticEntry['role'], checks: Checks = {}): SemanticEntry => ({
   ...refs,
   role,
@@ -124,7 +184,8 @@ export function buildSemanticMap(): SemanticMap {
     'container-bg':             grey(BG.primary, 'bg'),
     // A quiet fill: the hairline's shade.
     'container-bg-alt':         grey(BORDER.primary, 'bg'),
-    'container-bg-inverse':     grey(FG.secondary, 'bg'),
+    // The tooltip: ink in light and dim, near-white in dark.
+    'container-bg-inverse':     grey(FG.primary, 'bg'),
     'container-border':         grey(BORDER.primary, 'border'),
     'container-border-alt':     grey(BORDER.secondary, 'border'),
     'container-border-inverse': grey(FG.tertiary, 'border'),
@@ -138,12 +199,17 @@ export function buildSemanticMap(): SemanticMap {
     'interactive-bg-alt2':      grey(BORDER.primary, 'bg'),
     'interactive-bg-disabled':  grey(BG.tertiary, 'bg'),
     'interactive-bg-hover':     grey(BG.tertiary, 'bg'),
+    // Raised controls: buttons, select triggers, the selected segment.
+    'interactive-bg-raised':    grey(RAISED, 'bg'),
     // Switches, checks, sliders and progress take the accent from the primary
     // action; the base theme points these at it, so they follow what is
     // emitted there.
     'interactive-bg-active':    grey(ACCENT, 'bg'),
-    'interactive-bg-selected':  grey(ACCENT, 'bg'),
+    // A chosen row, tree node, page or pressed toggle: quiet, in ink.
+    'interactive-bg-selected':  grey(SELECTED, 'bg'),
     'interactive-bg-inverse':   grey(FG.primary, 'bg'),
+    // An ink-filled control on hover: a completed step in Stepper.
+    'interactive-bg-inverse-hover': grey(FG.secondary, 'bg'),
     'interactive-border':       grey(BORDER.primary, 'border'),
     'interactive-border-alt':   grey(BORDER.secondary, 'border'),
     'interactive-border-disabled': grey(BORDER.primary, 'border'),
@@ -153,11 +219,24 @@ export function buildSemanticMap(): SemanticMap {
     'interactive-fg-readonly':  grey(FG.secondary, 'fg', text('interactive-bg')),
     'interactive-fg-disabled':  grey(FG.quinary, 'fg'),
     'interactive-fg-active':    grey(WHITE, 'fg', { contrastAgainst: ON_ACCENT_GROUNDS, ...ON_ACCENT }),
-    'interactive-fg-selected':  grey(WHITE, 'fg', { contrastAgainst: ON_ACCENT_GROUNDS, ...ON_ACCENT }),
-    'interactive-fg-inverse':   grey(BG.primary, 'fg', text('interactive-bg-inverse')),
+    'interactive-fg-selected':  grey(FG.primary, 'fg', text('interactive-bg-selected')),
+    'interactive-fg-inverse':   grey(BG.primary, 'fg', text(['interactive-bg-inverse', 'interactive-bg-inverse-hover'])),
+    // The theme's second accent, an input: the focus colour is built from it.
+    // Emitted in every mode; solveInteractiveAccent picks the step of the
+    // second accent's ramp whose focus ring clears 3:1 everywhere.
+    'interactive-accent':       { light: INTERACTIVE_ACCENT_START, dim: INTERACTIVE_ACCENT_START, dark: INTERACTIVE_ACCENT_START, role: 'border' },
+    // Keyboard focus: every control's outline and a focused field's border.
+    // The 3:1 non-text tier on the card, the ground and a raised control.
+    'interactive-border-focus': {
+      ...grey(focusRefs(INTERACTIVE_ACCENT_START), 'border', { contrastAgainst: FOCUS_GROUNDS, minContrast: 3.0, allowBelowDefault: true }),
+      follows: 'interactive-accent',
+    },
 
     // ── Action Primary ─────────────────────────────────────────
-    // The accent as picked, in every mode, with white on it.
+    // The default button: the accent as picked, in every mode, with white on
+    // it, checked on the fill, its hover and its pressed fill. The button
+    // reads -bg, -bg-hover, -bg-active and -fg; the -selected, -disabled and
+    // -inverse tokens are theme outputs no component reads yet.
     'action-primary-bg':          { ...ACCENT, role: 'bg' },
     'action-primary-bg-hover':    { ...ACCENT_HOVER, role: 'bg' },
     'action-primary-bg-active':   { ...ACCENT_HOVER, role: 'bg' },
@@ -171,47 +250,49 @@ export function buildSemanticMap(): SemanticMap {
     'action-primary-fg-inverse':  { light: 'primary.700', dark: 'primary.200',  role: 'fg', contrastAgainst: 'action-primary-bg-inverse', minContrast: 4.5 },
 
     // ── Action Secondary ───────────────────────────────────────
-    // The Outline button. Neutral in the look: a raised surface with ink on it.
-    'action-secondary-bg-hover':     grey(BG.tertiary, 'bg'),
-    'action-secondary-bg-active':    grey(BG.quaternary, 'bg'),
-    'action-secondary-bg-selected':  grey(BG.quaternary, 'bg'),
-    'action-secondary-bg-disabled':  grey(BG.tertiary, 'bg'),
-    'action-secondary-border':       grey(BORDER.secondary, 'border'),
-    'action-secondary-border-alt':   grey(FG.quaternary, 'border'),
-    'action-secondary-border-disabled': grey(BORDER.primary, 'border'),
-    'action-secondary-border-inverse':  grey(BG.secondary, 'border'),
-    'action-secondary-fg':           grey(FG.primary, 'fg', text(['backgrounds-primary', 'backgrounds-secondary'])),
-    'action-secondary-fg-alt':       grey(FG.primary, 'fg'),
-    'action-secondary-fg-disabled':  grey(FG.quinary, 'fg'),
-    'action-secondary-fg-active':    grey(FG.primary, 'fg', text('action-secondary-bg-active')),
-    'action-secondary-fg-selected':  grey(FG.primary, 'fg', text('action-secondary-bg-selected')),
-    'action-secondary-fg-inverse':   grey(FG.primary, 'fg'),
+    // The Secondary button: its base (the raised fill in light and dim; in
+    // dark, the surface it sits on, modelled as the lightest one, see
+    // ACTION_BASE) with the accent label as its text and border, an accent
+    // tint over that base on hover and press. The label is also checked on
+    // the card and the ground. All derived by the base theme from the accent
+    // and the greys.
+    'action-secondary-fg':           grey(ACCENT_LABEL, 'fg', text([
+      'backgrounds-primary', 'backgrounds-secondary', 'action-secondary-bg',
+      'action-secondary-bg-hover', 'action-secondary-bg-active',
+    ])),
+    'action-secondary-border':       grey(ACCENT_LABEL, 'border', { contrastAgainst: ['backgrounds-primary', 'backgrounds-secondary'], minContrast: 3.0, allowBelowDefault: true }),
+    'action-secondary-bg':           grey(ACTION_BASE, 'bg'),
+    'action-secondary-bg-hover':     grey(accentTint(6), 'bg'),
+    'action-secondary-bg-active':    grey(accentTint(10), 'bg'),
 
     // ── Action Tertiary ────────────────────────────────────────
+    // The Tertiary button: the accent label on a flat accent tint over the
+    // same base as Secondary's (in dark, the surface behind it, modelled as
+    // the lightest one), deeper on hover and press. Its label is the
+    // same mix as Secondary's, a separate token.
+    'action-tertiary-fg':            grey(ACCENT_LABEL, 'fg', text(['action-tertiary-bg', 'action-tertiary-bg-hover', 'action-tertiary-bg-active'])),
+    'action-tertiary-bg':            grey(accentTint(8), 'bg'),
+    'action-tertiary-bg-hover':      grey(accentTint(12), 'bg'),
+    'action-tertiary-bg-active':     grey(accentTint(16), 'bg'),
+
+    // ── Action Ghost ───────────────────────────────────────────
     // The Ghost button: ink on the card or the ground, a quiet fill on hover.
-    'action-tertiary-bg':            grey(BG.primary, 'bg'),
-    'action-tertiary-bg-alt':        grey(BG.secondary, 'bg'),
-    'action-tertiary-bg-hover':      grey(BG.secondary, 'bg'),
-    'action-tertiary-bg-active':     grey(BG.tertiary, 'bg'),
-    'action-tertiary-bg-selected':   grey(BG.tertiary, 'bg'),
-    'action-tertiary-bg-disabled':   grey(BG.primary, 'bg'),
-    'action-tertiary-bg-inverse':    grey(BG.primary, 'bg'),
-    'action-tertiary-border':        grey(BORDER.secondary, 'border'),
-    'action-tertiary-border-alt':    grey(BORDER.primary, 'border'),
-    'action-tertiary-border-disabled': grey(BORDER.primary, 'border'),
-    'action-tertiary-border-inverse':  grey(BG.secondary, 'border'),
-    'action-tertiary-fg':            grey(FG.primary, 'fg', text(['action-tertiary-bg', 'action-tertiary-bg-alt'])),
-    'action-tertiary-fg-alt':        grey(FG.primary, 'fg'),
-    'action-tertiary-fg-disabled':   grey(FG.quinary, 'fg'),
-    'action-tertiary-fg-active':     grey(FG.primary, 'fg', text('action-tertiary-bg-active')),
-    'action-tertiary-fg-selected':   grey(FG.primary, 'fg', text('action-tertiary-bg-selected')),
-    'action-tertiary-fg-inverse':    grey(BG.primary, 'fg'),
+    'action-ghost-bg-hover':         grey(BG.tertiary, 'bg'),
+    'action-ghost-fg':               grey(FG.primary, 'fg', text(['backgrounds-primary', 'backgrounds-secondary'])),
+    'action-ghost-fg-hover':         grey(FG.primary, 'fg', text('action-ghost-bg-hover')),
 
     // ── Action Neutral ─────────────────────────────────────────
-    // The Secondary button: a grey fill that deepens on hover.
+    // The Toast's cancel button: a grey fill that deepens on hover.
     'action-neutral-bg':             grey(BG.tertiary, 'bg'),
     'action-neutral-bg-hover':       grey(BG.quaternary, 'bg'),
     'action-neutral-fg':             grey(FG.primary, 'fg', text(['action-neutral-bg', 'action-neutral-bg-hover'])),
+
+    // ── Destructive solid ──────────────────────────────────────
+    // The destructive button: eluan's deep red with white on it in every state.
+    'destructive-solid-bg':          grey(SOLID_RED('#d30000'), 'bg'),
+    'destructive-solid-bg-hover':    grey(SOLID_RED('#ad0000'), 'bg'),
+    'destructive-solid-bg-active':   grey(SOLID_RED('#8e0002'), 'bg'),
+    'destructive-solid-fg':          grey(WHITE, 'fg', text(['destructive-solid-bg', 'destructive-solid-bg-hover', 'destructive-solid-bg-active'])),
 
     // ── Destructive ────────────────────────────────────────────
     'destructive-bg':           { light: 'error.50',  dark: 'error.950', role: 'bg' },

@@ -264,7 +264,7 @@ const styles = stylex.create({
     width: "100%",
   },
   weekday: {
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "var(--interactive-fg-alt)",
     flexBasis: "var(--size-md)",
     flexGrow: 1,
@@ -314,33 +314,33 @@ const styles = stylex.create({
       default: "inherit",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--control-radius)",
+        "@media (hover: hover) and (pointer: fine)": "var(--curves-control)",
       },
     },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
     },
   },
   rangeStart: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    borderRadius: "var(--control-radius)",
-    color: "var(--interactive-fg-selected)",
+    backgroundColor: "var(--interactive-bg-active)",
+    borderRadius: "var(--curves-control)",
+    color: "var(--interactive-fg-active)",
   },
   rangeEnd: {
-    backgroundColor: "var(--interactive-bg-selected)",
+    backgroundColor: "var(--interactive-bg-active)",
     borderBottomLeftRadius: 0,
-    borderBottomRightRadius: "var(--control-radius)",
+    borderBottomRightRadius: "var(--curves-control)",
     borderTopLeftRadius: 0,
-    borderTopRightRadius: "var(--control-radius)",
-    color: "var(--interactive-fg-selected)",
+    borderTopRightRadius: "var(--curves-control)",
+    color: "var(--interactive-fg-active)",
   },
   selected: {
-    backgroundColor: "var(--interactive-bg-selected)",
-    borderRadius: "var(--control-radius)",
-    color: "var(--interactive-fg-selected)",
+    backgroundColor: "var(--interactive-bg-active)",
+    borderRadius: "var(--curves-control)",
+    color: "var(--interactive-fg-active)",
   },
   today: {
     fontWeight: 600,
@@ -372,8 +372,8 @@ const calendarStyles = `
   }
 }
 .eluan-calendar-day:has([aria-selected].day-range-end) {
-  border-bottom-right-radius: var(--control-radius);
-  border-top-right-radius: var(--control-radius);
+  border-bottom-right-radius: var(--curves-control);
+  border-top-right-radius: var(--curves-control);
 }
 .eluan-calendar-day:has([aria-selected].day-range-end) {
   border-bottom-left-radius: 0;
@@ -383,27 +383,27 @@ const calendarStyles = `
   background-color: var(--interactive-bg-alt2);
 }
 .eluan-calendar-day:first-child:has([aria-selected]) {
-  border-bottom-left-radius: var(--control-radius);
-  border-top-left-radius: var(--control-radius);
+  border-bottom-left-radius: var(--curves-control);
+  border-top-left-radius: var(--curves-control);
 }
 .eluan-calendar-day:last-child:has([aria-selected]) {
-  border-bottom-right-radius: var(--control-radius);
-  border-top-right-radius: var(--control-radius);
+  border-bottom-right-radius: var(--curves-control);
+  border-top-right-radius: var(--curves-control);
 }
 .eluan-calendar-day:focus-within {
   position: relative;
   z-index: 20;
 }
 [data-range-complete] .eluan-calendar-range-start {
-  border-bottom-left-radius: var(--control-radius);
+  border-bottom-left-radius: var(--curves-control);
   border-bottom-right-radius: 0;
-  border-top-left-radius: var(--control-radius);
+  border-top-left-radius: var(--curves-control);
   border-top-right-radius: 0;
 }
 @media (hover: hover) and (pointer: fine) {
   .eluan-calendar-selected > button:hover {
     background-color: var(--action-primary-bg-hover);
-    color: var(--interactive-fg-selected);
+    color: var(--interactive-fg-active);
   }
 }
 .eluan-calendar-today > button {
@@ -426,7 +426,7 @@ const calendarStyles = `
 }
 .day-outside[aria-selected] {
   background-color: var(--interactive-bg-alt2);
-  color: var(--interactive-fg-selected);
+  color: var(--interactive-fg-active);
 }
 .eluan-calendar-range-middle[aria-selected] {
   background-color: var(--interactive-bg-alt2);

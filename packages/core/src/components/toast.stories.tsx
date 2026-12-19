@@ -200,7 +200,7 @@ export const CustomDuration: Story = {
   render: () => (
     <div style={{ display: "flex", gap: "var(--spacing-sm)" }}>
       <Button
-        variant="outline"
+        variant="secondary"
         onClick={() =>
           toast("Quick toast", {
             duration: 1000,
@@ -210,7 +210,7 @@ export const CustomDuration: Story = {
         1 second
       </Button>
       <Button
-        variant="outline"
+        variant="secondary"
         onClick={() =>
           toast("Standard toast", {
             duration: 4000,
@@ -220,7 +220,7 @@ export const CustomDuration: Story = {
         4 seconds
       </Button>
       <Button
-        variant="outline"
+        variant="secondary"
         onClick={() =>
           toast("Persistent toast", {
             duration: Infinity,

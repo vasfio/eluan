@@ -40,29 +40,32 @@ export type TabsContentProps = Omit<
 const TabsIndicatorContext = React.createContext(false)
 
 const styles = stylex.create({
-  // Styled from the shared control tokens (the --control-well-* track and the
-  // --control-bg / --control-shadow cap, as SegmentedControl uses), not a
-  // private --tabs-* family: a recessed capsule track with a raised active
-  // cap. Custom themes restyle it by moving those shared tokens.
+  // Styled from the shared schema tokens (the --interactive-bg-well /
+  // --elevation-well track and the --interactive-bg-raised /
+  // --elevation-control cap, as SegmentedControl uses), not a private
+  // --tabs-* family: a recessed capsule track with a raised active cap.
+  // Custom themes restyle it by moving those shared tokens.
   list: {
     alignItems: "stretch",
-    backgroundColor: "var(--control-well-bg)",
-    borderRadius: "var(--control-radius)",
-    boxShadow: "var(--control-well-shadow)",
-    color: "var(--control-well-fg)",
+    backgroundColor: "var(--interactive-bg-well)",
+    borderRadius: "var(--curves-control)",
+    boxShadow: "var(--elevation-well)",
+    color: "var(--interactive-fg-well)",
     display: "inline-flex",
     gap: 0,
     justifyContent: "center",
-    padding: "var(--spacing-xs)",
+    // The same 3px inset as SegmentedControl's track, so the cap sits as
+    // close to the rim in both.
+    padding: "3px",
     // Holds the indicator, which is positioned against it.
     position: "relative",
   },
   // The raised cap that travels between triggers. Drawn first, so the
   // (positioned) triggers paint over it.
   indicator: {
-    backgroundColor: "var(--control-bg)",
-    borderRadius: "var(--control-radius)",
-    boxShadow: "var(--control-shadow)",
+    backgroundColor: "var(--interactive-bg-raised)",
+    borderRadius: "var(--curves-control)",
+    boxShadow: "var(--elevation-control)",
     pointerEvents: "none",
     position: "absolute",
   },
@@ -71,18 +74,27 @@ const styles = stylex.create({
     backgroundColor: "transparent",
     backgroundImage: "none",
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
-    color: "var(--control-well-fg)",
+    borderRadius: "var(--curves-control)",
+    color: "var(--interactive-fg-well)",
+    cursor: "pointer",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
     fontWeight: 500,
+    // Compact: a small control's height (as SegmentedControl's segment), so a
+    // tab list sits on the same line as sm buttons and inputs. On a coarse
+    // pointer the trigger grows to the default control height for the
+    // finger.
+    height: {
+      default: "var(--size-md)",
+      "@media (pointer: coarse)": "var(--size-lg)",
+    },
     justifyContent: "center",
-    paddingBlock: "var(--spacing-sm)",
-    paddingInline: "var(--spacing-lg)",
+    lineHeight: 1,
+    paddingInline: "var(--spacing-md)",
     position: "relative",
     whiteSpace: "nowrap",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -94,9 +106,9 @@ const styles = stylex.create({
     // The fallback until the indicator is measured (and on the server): the
     // active trigger draws its own cap.
     "[data-state=active]": {
-      backgroundColor: "var(--control-bg)",
+      backgroundColor: "var(--interactive-bg-raised)",
       backgroundImage: "none",
-      boxShadow: "var(--control-shadow)",
+      boxShadow: "var(--elevation-control)",
       color: "var(--interactive-fg)",
     },
   },
@@ -112,7 +124,7 @@ const styles = stylex.create({
   content: {
     marginTop: "var(--spacing-sm)",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",

@@ -12,8 +12,9 @@ export interface CardProps
   /**
    * How the card separates from the page. `"auto"` (the default) is the
    * look's flat surface: the surface fill and a hairline, no shadow.
-   * `"sm"`, `"md"` and `"lg"` raise it to elevation levels 1 to 3; `"none"`
-   * is an outline with a firmer border, for a drop zone or a placeholder.
+   * `"sm"`, `"md"` and `"lg"` raise it with a soft shadow that grows at each
+   * step (`--elevation-card-sm/md/lg`); `"none"` is an outline with a firmer
+   * border, for a drop zone or a placeholder.
    */
   elevation?: CardElevation
 }
@@ -24,10 +25,15 @@ export type CardSectionProps = Omit<
 >
 
 const styles = stylex.create({
+  // Card text is UI text: the scale's base step, not the page's inherited
+  // (fluid, reading-sized) body text, so a card reads the same anywhere.
   root: {
     backgroundColor: "var(--container-bg)",
+    fontSize: "var(--font-size-base)",
+    letterSpacing: "var(--letter-spacing-base)",
+    lineHeight: "var(--line-height-base)",
     borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
     borderStyle: "solid",
     borderWidth: 1,
     boxShadow: "var(--eluan-card-shadow)",
@@ -43,50 +49,71 @@ const styles = stylex.create({
   // draws it, so `clickable` can add hover and pressed shadows without
   // overriding the resting one.
   elevationAuto: {
-    "--eluan-card-shadow": "var(--surface-shadow)",
-    backgroundColor: "var(--surface-bg)",
-    borderColor: "var(--surface-border)",
+    "--eluan-card-shadow": "none",
+    backgroundColor: "var(--container-bg)",
+    borderColor: "var(--container-border)",
   },
   elevationNone: {
     "--eluan-card-shadow": "none",
   },
+  // Each raised level is its own card token (--elevation-card-*): the
+  // general levels 1 and 2 read as almost flat on a card, so a raised card
+  // casts a firmer contact shadow and each step lifts visibly.
   elevationSm: {
-    "--eluan-card-shadow": "var(--elevation-1)",
+    "--eluan-card-shadow": "var(--elevation-card-sm)",
   },
   elevationMd: {
-    "--eluan-card-shadow": "var(--elevation-2)",
+    "--eluan-card-shadow": "var(--elevation-card-md)",
   },
   elevationLg: {
-    "--eluan-card-shadow": "var(--elevation-3)",
+    "--eluan-card-shadow": "var(--elevation-card-lg)",
   },
-  // A clickable card presses (motion.press). Its shadow rises on a (gated)
-  // hover and settles while pressed; a static card never moves.
+  // A clickable card presses (motion.press). Its shadow rises to the top card
+  // level on a (gated) hover and settles to the middle one while pressed; a
+  // static card never moves.
   clickable: {
     boxShadow: {
       default: "var(--eluan-card-shadow)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--elevation-3)",
+        "@media (hover: hover) and (pointer: fine)": "var(--elevation-card-lg)",
       },
       ":active": {
-        default: "var(--elevation-2)",
-        "@media (hover: hover) and (pointer: fine)": "var(--elevation-2)",
+        default: "var(--elevation-card-md)",
+        "@media (hover: hover) and (pointer: fine)": "var(--elevation-card-md)",
       },
     },
     cursor: "pointer",
+    // A clickable card is usually given role="button" or wraps a link: when it
+    // takes keyboard focus itself, it rings like any control.
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
+  // The title is one step above the card's body text and the padding one
+  // step below the page gutter, so the heading stays in proportion to what's
+  // in the card.
   header: {
     display: "flex",
     flexDirection: "column",
-    gap: "calc(var(--spacing-xs) + var(--spacing-xxs))",
-    padding: "var(--spacing-2xl)",
+    gap: "var(--spacing-xs)",
+    paddingBlockEnd: {
+      default: "var(--spacing-md)",
+      // A card that is only a header closes on the full padding.
+      ":last-child": "var(--spacing-xl)",
+    },
+    paddingBlockStart: "var(--spacing-xl)",
+    paddingInline: "var(--spacing-xl)",
   },
   title: {
     fontFamily: "var(--font-heading)",
-    fontSize: "var(--font-size-xl)",
+    fontSize: "var(--font-size-lg)",
     fontWeight: 600,
-    letterSpacing: "var(--letter-spacing-xl)",
-    lineHeight: "var(--line-height-xl)",
+    letterSpacing: "var(--letter-spacing-lg)",
+    lineHeight: "var(--line-height-lg)",
   },
   description: {
     color: "var(--interactive-fg-alt)",
@@ -95,14 +122,14 @@ const styles = stylex.create({
     lineHeight: "var(--line-height-sm)",
   },
   content: {
-    paddingBlockEnd: "var(--spacing-2xl)",
-    paddingInline: "var(--spacing-2xl)",
+    paddingBlockEnd: "var(--spacing-xl)",
+    paddingInline: "var(--spacing-xl)",
   },
   footer: {
     alignItems: "center",
     display: "flex",
-    paddingBlockEnd: "var(--spacing-2xl)",
-    paddingInline: "var(--spacing-2xl)",
+    paddingBlockEnd: "var(--spacing-xl)",
+    paddingInline: "var(--spacing-xl)",
   },
 })
 

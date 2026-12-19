@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Slot, Slottable } from "@radix-ui/react-slot"
 import * as stylex from "@stylexjs/stylex"
-import { ChevronLeft, ChevronRight, Menu } from "lucide-react"
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
 import { useControllableState } from "../utils"
 import { Button } from "./button"
@@ -138,10 +138,20 @@ const NavigationDrawer = React.forwardRef<
 })
 NavigationDrawer.displayName = "NavigationDrawer"
 
+export interface NavigationDrawerHeaderProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style"> {
+  /**
+   * A compact mark (a logomark) shown in place of the children while the
+   * drawer is collapsed to its icon rail, centred over the item icons.
+   * Without it the collapsed header is empty.
+   */
+  collapsedMark?: React.ReactNode
+}
+
 const NavigationDrawerHeader = React.forwardRef<
   HTMLDivElement,
-  Omit<React.HTMLAttributes<HTMLDivElement>, "className" | "style">
->(({ children, ...props }, ref) => {
+  NavigationDrawerHeaderProps
+>(({ children, collapsedMark, ...props }, ref) => {
   const { collapsed } = useNavigationDrawer()
 
   return (
@@ -153,9 +163,10 @@ const NavigationDrawerHeader = React.forwardRef<
         collapsed && navigationDrawerStyles.headerCollapsed
       )}
     >
-      {/* Hide the brand/logomark when collapsed. The header keeps its fixed
-          height (no layout jump); only its contents drop out. */}
-      {!collapsed && children}
+      {/* Collapsed, the full brand gives way to the compact mark (or to
+          nothing). The header keeps its fixed height, so nothing below it
+          jumps. */}
+      {collapsed ? collapsedMark : children}
     </div>
   )
 })
@@ -206,9 +217,9 @@ const NavigationDrawerToggle = React.forwardRef<
       {...props}
     >
       {collapsed ? (
-        <ChevronRight aria-hidden="true" {...stylex.props(navigationDrawerStyles.icon)} />
+        <PanelLeftOpen aria-hidden="true" {...stylex.props(navigationDrawerStyles.icon)} />
       ) : (
-        <ChevronLeft aria-hidden="true" {...stylex.props(navigationDrawerStyles.icon)} />
+        <PanelLeftClose aria-hidden="true" {...stylex.props(navigationDrawerStyles.icon)} />
       )}
     </Button>
   )
@@ -254,7 +265,7 @@ const navigationDrawerStyles = stylex.create({
   },
   drawerExpanded: {
     // 208 / 224 / 240px across the three densities.
-    width: "calc(14rem + var(--density-step, 0) * 1rem)",
+    width: "calc(14rem + var(--spacing-density-step, 0) * 1rem)",
   },
   header: {
     alignItems: "center",
@@ -265,6 +276,8 @@ const navigationDrawerStyles = stylex.create({
     paddingInline: "calc(var(--spacing-md) * 2)",
   },
   headerCollapsed: {
+    // Centre the collapsed mark over the item icons.
+    justifyContent: "center",
     paddingInline: "var(--spacing-md)",
   },
   content: {
@@ -309,7 +322,7 @@ const navigationDrawerStyles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
       },
     },
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: {
       default: "var(--interactive-fg-alt)",
       ":hover": {
@@ -329,11 +342,8 @@ const navigationDrawerStyles = stylex.create({
     textDecorationLine: "none",
     // An outline, not a box-shadow (same 1px ring): motion.state transitions
     // box-shadow, and focus rings are instant.
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: 0,
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -342,8 +352,7 @@ const navigationDrawerStyles = stylex.create({
   // The current item is a flat capsule in the hairline colour: it reads as
   // selected without being the heaviest thing on screen.
   itemActive: {
-    backgroundColor: "var(--nav-active-bg)",
-    boxShadow: "var(--nav-active-shadow)",
+    backgroundColor: "var(--interactive-bg-current)",
     color: "var(--interactive-fg)",
     fontWeight: 500,
     // Plain values replace the item's hover colours too: the current item
@@ -371,6 +380,13 @@ const navigationDrawerStyles = stylex.create({
     whiteSpace: "nowrap",
   },
   group: {
+    // The first group draws no separator above it when collapsed: there is
+    // nothing above it to separate from. Left unset otherwise, so the
+    // separator's own fallback (block) applies.
+    "--eluan-drawer-separator": {
+      default: null,
+      ":first-child": "none",
+    },
     paddingBlock: "var(--spacing-xs)",
   },
   groupLabel: {
@@ -381,8 +397,15 @@ const navigationDrawerStyles = stylex.create({
     marginBottom: "var(--spacing-xxs)",
     paddingInline: "var(--spacing-md)",
   },
-  groupLabelCollapsed: {
-    opacity: 0,
+  // Collapsed to the icon rail, a group's heading becomes a hairline across
+  // the rail: the sections stay apart without text that wouldn't fit. The
+  // heading itself stays for screen readers.
+  groupSeparator: {
+    backgroundColor: "var(--container-border-alt)",
+    display: "var(--eluan-drawer-separator, block)",
+    height: 1,
+    marginBlock: "var(--spacing-sm)",
+    marginInline: "var(--spacing-xs)",
   },
   groupItems: {
     display: "flex",
@@ -393,7 +416,7 @@ const navigationDrawerStyles = stylex.create({
     // The shell is the ground: the drawer, the bar and the content all sit
     // straight on it, with no line between them (see styles.css).
     "--eluan-drawer-bg": "transparent",
-    backgroundColor: "var(--shell-ground)",
+    backgroundColor: "var(--backgrounds-page)",
     display: "flex",
     // Fill the parent's height so the sidebar stretches to it. Consumers give
     // the layout a bounded height (a fixed wrapper, or 100vh on the page root).
@@ -511,16 +534,19 @@ const NavigationDrawerGroup = React.forwardRef<
 
   return (
     <div ref={ref} {...props} {...stylex.props(navigationDrawerStyles.group)}>
-      {label && (
-        <h4
-          {...stylex.props(
-            navigationDrawerStyles.groupLabel,
-            collapsed && navigationDrawerStyles.groupLabelCollapsed
-          )}
-        >
-          {label}
-        </h4>
-      )}
+      {label &&
+        (collapsed ? (
+          <>
+            <h4 {...stylex.props(navigationDrawerStyles.srOnly)}>{label}</h4>
+            <div
+              aria-hidden="true"
+              data-drawer-separator=""
+              {...stylex.props(navigationDrawerStyles.groupSeparator)}
+            />
+          </>
+        ) : (
+          <h4 {...stylex.props(navigationDrawerStyles.groupLabel)}>{label}</h4>
+        ))}
       <div {...stylex.props(navigationDrawerStyles.groupItems)}>{children}</div>
     </div>
   )

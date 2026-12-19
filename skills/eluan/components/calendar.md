@@ -55,11 +55,11 @@ Calendar has no size prop. Day cells are `--size-md` tall and the grid stretches
 | --- | --- | --- |
 | Default | Day numbers in `--font-mono`, `--font-size-sm` | |
 | Hover | Day fills with `--interactive-bg-hover` and rounds to `--curves-lg` | |
-| Focus | 1px outline in `--focus-ring`, 1px offset, on the focused day | Never remove or restyle the focus ring. |
-| Selected | `--interactive-bg-selected` fill with `--interactive-fg-selected` text; hovering it uses `--action-primary-bg-hover` | |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on the focused day | Never remove or restyle the focus ring. |
+| Selected | `--interactive-bg-active` fill with `--interactive-fg-active` text; hovering it uses `--action-primary-bg-hover` | |
 | Range | Start and end days take the selected fill with rounded outer corners; days between use `--interactive-bg-alt2` with `--interactive-fg-alt` text and square corners | The start day squares its inner corner once both ends are chosen. This is deliberate; don't restyle it. |
 | Today | Bold number with a short keyline under it | The keyline offset is in `em` on purpose so it tracks density. |
-| Outside day | `--interactive-fg-disabled` text | A selected outside day (a range that crosses a month boundary) renders pale text on a pale fill and is close to invisible. In `mode="range"`, set `showOutsideDays={false}` to avoid it. <!-- REVIEW: known source bug W2 #3 in the fix plan (calendar.tsx `.day-outside[aria-selected]` pairs --interactive-bg-alt2 with --interactive-fg-selected). --> |
+| Outside day | `--interactive-fg-disabled` text | A selected outside day (a range that crosses a month boundary) renders pale text on a pale fill and is close to invisible. In `mode="range"`, set `showOutsideDays={false}` to avoid it. <!-- REVIEW: known source bug W2 #3 in the fix plan (calendar.tsx `.day-outside[aria-selected]` pairs --interactive-bg-alt2 with --interactive-fg-active). --> |
 | Disabled | Whole calendar at 50% opacity, no pointer events, `aria-disabled` on the root | Set with `disabled`. |
 
 ## 7. Content guidelines

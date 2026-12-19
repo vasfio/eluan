@@ -2,32 +2,34 @@
  * Curves
  * <html data-curves="sharp | slight | sweeping"> sets how round surfaces are.
  *
- * Two roles carry almost every corner in the system:
+ * Every corner in the system comes from the curves scale:
  *
- *   --control-radius   Buttons, inputs, selects, segmented controls, nav
- *                      items, chips, switches. Always a capsule. data-curves
- *                      does not touch it: a control is recognised by its
- *                      shape, and the shape is part of the look.
- *   --surface-radius   Cards, tables, dialogs, panels. This is what
- *                      data-curves governs. It also steps down in compact and
- *                      up in wide (--density-step, spacing.css), so a tight
- *                      layout does not carry big soft corners.
+ *   --curves-xxs … --curves-xl
+ *                        Small parts: a checkbox corner, a menu item, a focus
+ *                        outline, a tag in a table cell.
+ *   --curves-container   Cards, tables, dialogs, panels. data-curves sets it,
+ *                        and it also steps down in compact and up in wide
+ *                        (--spacing-density-step, spacing.css), so a tight
+ *                        layout does not carry big soft corners. It is built
+ *                        from --curves-container-base +
+ *                        --spacing-density-step × --curves-container-step.
+ *   --curves-control     Buttons, inputs, selects, segmented controls, nav
+ *                        items, chips, switches. Always a capsule: data-curves
+ *                        does not touch it, because a control is recognised by
+ *                        its shape.
  *
- *   surface radius, px     compact  standard  wide
- *   sharp                     4        6        8
- *   slight                   10       12       14
- *   sweeping                 16       20       24
+ *   --curves-container, px   compact  standard  wide
+ *   sharp                       4        6        8
+ *   slight                     10       12       14
+ *   sweeping                   16       20       24
  *
- * --control-radius-multiline is for a control that grows past one line (a
+ * --curves-control-multiline is for a control that grows past one line (a
  * textarea, a tall dropzone): the capsule's corner at one line's height, so it
  * sits beside single-line fields without turning into an ellipse.
- *
- * The --curves-* scale stays for the small parts inside those two roles: a
- * checkbox corner, a menu item, a focus outline, a tag in a table cell.
  * ============================================ */
 
 :root {
-  --control-radius: var(--radius-radius-full);
+  --curves-control: var(--radius-radius-full);
 }
 
 [data-curves="sharp"] {
@@ -39,8 +41,8 @@
   --curves-lg: var(--radius-radius-6);
   --curves-xl: var(--radius-radius-8);
 
-  --surface-radius-base: var(--radius-radius-6);
-  --surface-radius-step: var(--radius-radius-2);
+  --curves-container-base: var(--radius-radius-6);
+  --curves-container-step: var(--radius-radius-2);
 }
 
 [data-curves="slight"] {
@@ -51,8 +53,8 @@
   --curves-lg: var(--radius-radius-10);
   --curves-xl: var(--radius-radius-14);
 
-  --surface-radius-base: var(--radius-radius-12);
-  --surface-radius-step: var(--radius-radius-2);
+  --curves-container-base: var(--radius-radius-12);
+  --curves-container-step: var(--radius-radius-2);
 }
 
 [data-curves="sweeping"] {
@@ -63,8 +65,8 @@
   --curves-lg: var(--radius-radius-16);
   --curves-xl: var(--radius-radius-24);
 
-  --surface-radius-base: var(--radius-radius-20);
-  --surface-radius-step: var(--radius-radius-4);
+  --curves-container-base: var(--radius-radius-20);
+  --curves-container-step: var(--radius-radius-4);
 }
 
 /* Resolved on every element that sets either axis, so a subtree that changes
@@ -73,8 +75,8 @@
 :root,
 [data-curves],
 [data-spacing] {
-  --surface-radius: calc(
-    var(--surface-radius-base, 1.25rem) + var(--density-step, 0) * var(--surface-radius-step, 0.25rem)
+  --curves-container: calc(
+    var(--curves-container-base, 1.25rem) + var(--spacing-density-step, 0) * var(--curves-container-step, 0.25rem)
   );
-  --control-radius-multiline: calc(var(--size-lg, 2.25rem) / 2);
+  --curves-control-multiline: calc(var(--size-lg, 2.25rem) / 2);
 }

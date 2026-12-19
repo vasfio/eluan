@@ -4,14 +4,18 @@ import * as stylex from "@stylexjs/stylex"
 
 import { motion } from "./motion-shared"
 
+/**
+ * The hierarchy, most to least prominent: `default` (primary) > `secondary` >
+ * `tertiary` > `ghost`. `destructive` is as prominent as `default`, in red.
+ */
 export type ButtonVariant =
   | "default"
   | "destructive"
   | "caution"
   | "positive"
   | "outline"
-  | "dashed"
   | "secondary"
+  | "tertiary"
   | "ghost"
   | "mutedGhost"
   | "dangerGhost"
@@ -45,11 +49,20 @@ export interface ButtonProps
   fullWidth?: boolean
   /**
    * Has no visible effect: every button is already a capsule
-   * (`--control-radius`) in every corner style, so `"round"` and `"default"`
+   * (`--curves-control`) in every corner style, so `"round"` and `"default"`
    * render the same. Kept so existing code keeps compiling.
    */
   shape?: ButtonShape
   textAlign?: ButtonTextAlign
+  /**
+   * `default` is the primary action: a solid accent fill with a 1px edge a
+   * step darker. `secondary` is the accent as a border and text (one colour)
+   * on the raised surface; `tertiary` is a flat, soft accent tint with a
+   * faint accent border, not raised; `ghost` has no fill until hovered.
+   * `destructive` is a solid deep red with a darker edge, as prominent as
+   * `default` and visibly darker.
+   * `outline` is a deprecated alias of `secondary`.
+   */
   variant?: ButtonVariant
   size?: ButtonSize
 }
@@ -59,13 +72,25 @@ export interface ButtonProps
 // (hover: hover) and (pointer: fine) so a tap doesn't leave them stuck; where a
 // variant also has an :active colour, :active repeats the media key so it
 // still outranks the gated hover (see motion-shared.ts, rule 4).
+//
+// Material: every filled or raised variant lays a top-to-bottom sheen over its
+// fill (--elevation-control-solid-sheen on a colour, --elevation-control-sheen on the surface) and
+// casts one light 0 1px 2px drop (--elevation-control-solid, or --elevation-control
+// where the ring draws the edge). The filled ones (default, destructive) also
+// draw a 1px edge a step darker than the fill (--action-primary-border,
+// --destructive-solid-border): inside the box, since base is border-box, so
+// no height changes, and under the sheen, which paints over the border box.
+// Tertiary is the exception: a flat tint and a faint accent border, no sheen
+// and no drop, so it never reads as raised. Secondary is flat in dark too:
+// there it takes the surface it sits on (see variantSecondary). Each :active pairs its fill with a
+// text colour checked against it, so a pressed button stays legible.
 const styles = stylex.create({
   base: {
     alignItems: "center",
     borderWidth: 0,
     borderStyle: "solid",
     borderColor: "transparent",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     boxSizing: "border-box",
     display: "inline-flex",
     fontSize: "var(--font-size-sm)",
@@ -75,7 +100,7 @@ const styles = stylex.create({
     textDecorationLine: "none",
     whiteSpace: "nowrap",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -97,24 +122,32 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--action-primary-bg-active)",
       },
     },
-    backgroundImage: "var(--control-solid-sheen)",
-    boxShadow: "var(--control-solid-shadow)",
+    backgroundImage: "var(--elevation-control-solid-sheen)",
+    borderColor: "var(--action-primary-border)",
+    borderWidth: 1,
+    boxShadow: "var(--elevation-control-solid)",
     color: "var(--action-primary-fg)",
   },
+  // As prominent as the primary action: a solid deep red with white on it,
+  // a darker edge, the same sheen and drop. Darker than the orange accent,
+  // so the two never read as the same button.
   variantDestructive: {
     backgroundColor: {
-      default: "var(--destructive-bg)",
+      default: "var(--destructive-solid-bg)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--destructive-bg-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-solid-bg-hover)",
       },
       ":active": {
-        default: "var(--destructive-bg-active)",
-        "@media (hover: hover) and (pointer: fine)": "var(--destructive-bg-active)",
+        default: "var(--destructive-solid-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--destructive-solid-bg-active)",
       },
     },
+    backgroundImage: "var(--elevation-control-solid-sheen)",
+    borderColor: "var(--destructive-solid-border)",
+    borderWidth: 1,
     boxShadow: "var(--elevation-control-solid)",
-    color: "var(--destructive-fg)",
+    color: "var(--destructive-solid-fg)",
   },
   variantCaution: {
     backgroundColor: {
@@ -124,7 +157,9 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--cautionary-bg-alt)",
       },
     },
+    backgroundImage: "var(--elevation-control-sheen)",
     borderColor: "transparent",
+    boxShadow: "var(--elevation-control-solid)",
     color: "var(--cautionary-fg)",
   },
   variantPositive: {
@@ -135,34 +170,23 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--positive-bg-alt)",
       },
     },
+    backgroundImage: "var(--elevation-control-sheen)",
     borderColor: "transparent",
+    boxShadow: "var(--elevation-control-solid)",
     color: "var(--positive-fg)",
   },
-  // A raised control in the surface colour. The elevation token draws the
-  // edge, so the border keeps its width and gives up its colour.
-  variantOutline: {
+  // Secondary: the accent as its border and text (--action-secondary-border
+  // is --action-secondary-fg by default) and an accent tint on hover and
+  // press. In light and dim it is raised: the raised surface as its fill
+  // (--action-secondary-bg), with the sheen and the solid control's drop (the
+  // border draws the edge, so no ring). In dark it takes the surface it sits
+  // on and is flat: the fill is transparent, the tints are the accent over
+  // that surface, and there is no sheen and no drop. Its own tokens carry
+  // the per-mode difference (--action-secondary-bg, -sheen, -shadow). The
+  // label holds 4.5:1 or better on every surface and tint it meets.
+  variantSecondary: {
     backgroundColor: {
-      default: "var(--control-bg)",
-      ":hover": {
-        default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--control-bg-hover)",
-      },
-      ":active": {
-        default: "var(--action-secondary-bg-active)",
-        "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-active)",
-      },
-    },
-    borderColor: "transparent",
-    borderWidth: 1,
-    boxShadow: "var(--control-shadow)",
-    color: {
-      default: "var(--action-secondary-fg)",
-      ":active": "var(--action-secondary-fg-active)",
-    },
-  },
-  variantDashed: {
-    backgroundColor: {
-      default: "transparent",
+      default: "var(--action-secondary-bg)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-hover)",
@@ -172,41 +196,56 @@ const styles = stylex.create({
         "@media (hover: hover) and (pointer: fine)": "var(--action-secondary-bg-active)",
       },
     },
+    backgroundImage: "var(--action-secondary-sheen)",
     borderColor: "var(--action-secondary-border)",
-    borderStyle: "dashed",
     borderWidth: 1,
-    color: {
-      default: "var(--container-fg-alt)",
-      ":hover": {
-        default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--container-fg)",
-      },
-    },
+    boxShadow: "var(--action-secondary-shadow)",
+    color: "var(--action-secondary-fg)",
   },
-  variantSecondary: {
+  // Tertiary: quieter than secondary, and flat. A soft accent tint with a
+  // faint accent border (stronger on hover and press) and accent text; the
+  // tint deepens on hover and press. No sheen and no drop: it lies on the
+  // page rather than rising from it. It still presses (motion.press), as
+  // every button does.
+  variantTertiary: {
     backgroundColor: {
-      default: "var(--action-neutral-bg)",
+      default: "var(--action-tertiary-bg)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--action-neutral-bg-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-bg-hover)",
+      },
+      ":active": {
+        default: "var(--action-tertiary-bg-active)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-bg-active)",
       },
     },
-    boxShadow: "var(--control-shadow)",
-    color: "var(--action-neutral-fg)",
+    borderColor: {
+      default: "var(--action-tertiary-border)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-border-hover)",
+      },
+      ":active": {
+        default: "var(--action-tertiary-border-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-border-hover)",
+      },
+    },
+    borderWidth: 1,
+    color: "var(--action-tertiary-fg)",
   },
   variantGhost: {
     backgroundColor: {
       default: "transparent",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-ghost-bg-hover)",
       },
     },
     color: {
-      default: "var(--action-tertiary-fg)",
+      default: "var(--action-ghost-fg)",
       ":hover": {
         default: null,
-        "@media (hover: hover) and (pointer: fine)": "var(--action-tertiary-fg-alt)",
+        "@media (hover: hover) and (pointer: fine)": "var(--action-ghost-fg-hover)",
       },
     },
   },
@@ -269,7 +308,7 @@ const styles = stylex.create({
   // like a select trigger. The elevation token draws its edge.
   variantInput: {
     backgroundColor: {
-      default: "var(--control-bg)",
+      default: "var(--interactive-bg-raised)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
@@ -277,7 +316,7 @@ const styles = stylex.create({
     },
     borderColor: "transparent",
     borderWidth: 1,
-    boxShadow: "var(--control-shadow)",
+    boxShadow: "var(--elevation-control)",
     color: "var(--interactive-fg)",
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
@@ -294,7 +333,7 @@ const styles = stylex.create({
   },
   variantInputMuted: {
     backgroundColor: {
-      default: "var(--control-bg)",
+      default: "var(--interactive-bg-raised)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-bg-hover)",
@@ -302,7 +341,7 @@ const styles = stylex.create({
     },
     borderColor: "transparent",
     borderWidth: 1,
-    boxShadow: "var(--control-shadow)",
+    boxShadow: "var(--elevation-control)",
     color: "var(--interactive-fg-alt)",
     fontWeight: 400,
     // Field triggers (DatePicker) line their text up with Input and Select.
@@ -376,7 +415,7 @@ const styles = stylex.create({
   // Same radius as `base`: buttons are capsules already, so `shape="round"`
   // changes nothing. Kept for API stability.
   round: {
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
   },
   textLeft: {
     textAlign: "left",
@@ -400,9 +439,9 @@ const variantStyles = {
   destructive: styles.variantDestructive,
   caution: styles.variantCaution,
   positive: styles.variantPositive,
-  outline: styles.variantOutline,
-  dashed: styles.variantDashed,
+  outline: styles.variantSecondary,
   secondary: styles.variantSecondary,
+  tertiary: styles.variantTertiary,
   ghost: styles.variantGhost,
   mutedGhost: styles.variantMutedGhost,
   dangerGhost: styles.variantDangerGhost,

@@ -3,6 +3,7 @@ import * as stylex from "@stylexjs/stylex"
 import { Menu } from "lucide-react"
 
 import { Button } from "./button"
+import { motion } from "./motion-shared"
 import { Sheet, SheetContent, SheetTrigger } from "./sheet"
 
 export interface NavItem {
@@ -39,45 +40,43 @@ const Header = React.forwardRef<HTMLElement, HeaderProps>(
     const [mobileOpen, setMobileOpen] = React.useState(false)
 
     const renderNavItem = (item: NavItem, mobile = false) => {
-      // Nav links render as ghost buttons; the active item is highlighted
-      // with the filled secondary variant. Main CTAs are supplied via `actions`.
-      const variant = item.active ? "secondary" : "ghost"
-      const layoutProps = mobile
-        ? ({ fullWidth: true, align: "start" } as const)
-        : ({ size: "sm" } as const)
+      // Nav items are plain text links, never buttons: no fill, border or
+      // shadow in any state. The current page is told apart by ink colour,
+      // medium weight and a hairline underline. Main CTAs go in `actions`.
+      const itemProps = stylex.props(
+        styles.navItem,
+        motion.state,
+        mobile && styles.navItemMobile,
+        item.active && styles.navItemActive
+      )
 
       if (item.href) {
         return (
-          <Button
+          <a
             key={item.label}
-            asChild
-            variant={variant}
-            {...layoutProps}
+            href={item.href}
+            aria-current={item.active ? "page" : undefined}
+            onClick={() => mobile && setMobileOpen(false)}
+            {...itemProps}
           >
-            <a
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              onClick={() => mobile && setMobileOpen(false)}
-            >
-              {item.label}
-            </a>
-          </Button>
+            {item.label}
+          </a>
         )
       }
 
       return (
-        <Button
+        <button
           key={item.label}
           type="button"
-          variant={variant}
-          {...layoutProps}
+          aria-current={item.active ? "page" : undefined}
           onClick={() => {
             item.onClick?.()
             if (mobile) setMobileOpen(false)
           }}
+          {...itemProps}
         >
           {item.label}
-        </Button>
+        </button>
       )
     }
 
@@ -165,7 +164,57 @@ const styles = stylex.create({
   desktopNav: {
     alignItems: "center",
     display: "none",
-    gap: "var(--spacing-xs)",
+    gap: "var(--spacing-xxs)",
+  },
+  // A nav item: text on the bar, the height of a small control so it lines up
+  // with sm buttons in `actions`. Hover only moves the ink from muted to full
+  // (gated behind (hover: hover) and (pointer: fine)); colour changes with
+  // motion.state.
+  navItem: {
+    alignItems: "center",
+    appearance: "none",
+    backgroundColor: "transparent",
+    backgroundImage: "none",
+    borderRadius: "var(--curves-control)",
+    borderWidth: 0,
+    boxSizing: "border-box",
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+    },
+    cursor: "pointer",
+    display: "inline-flex",
+    fontFamily: "inherit",
+    fontSize: "var(--font-size-sm)",
+    fontWeight: 400,
+    height: "var(--size-md)",
+    paddingInline: "var(--spacing-sm)",
+    textDecorationLine: "none",
+    whiteSpace: "nowrap",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
+  },
+  navItemMobile: {
+    height: "var(--size-lg)",
+    width: "100%",
+  },
+  // The current page: full ink, medium weight and a hairline underline set
+  // well below the text. Plain values replace the hover colour too, so the
+  // current item doesn't change on hover.
+  navItemActive: {
+    color: "var(--interactive-fg)",
+    fontWeight: 500,
+    textDecorationColor: "var(--interactive-fg-alt)",
+    textDecorationLine: "underline",
+    textDecorationThickness: "1px",
+    textUnderlineOffset: "var(--spacing-xs)",
   },
   desktopActions: {
     alignItems: "center",
@@ -181,7 +230,7 @@ const styles = stylex.create({
   mobileNav: {
     display: "flex",
     flexDirection: "column",
-    gap: "var(--spacing-xs)",
+    gap: "var(--spacing-xxs)",
   },
   mobileActions: {
     borderTopColor: "var(--container-border-alt)",

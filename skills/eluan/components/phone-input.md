@@ -26,7 +26,7 @@ PhoneInput earns its place through the country picker and the character filter. 
 
 ## 3. Anatomy
 
-1. **Country trigger**: a Select trigger showing the flag and dial code, attached flush to the field.
+1. **Country trigger**: a Select trigger (`variant="countryCode"`) showing the flag and dial code. It is the start of the field, not a raised control: the field's fill, border and inner shade, with a hairline between code and number.
 2. **Country list**: the Select's list of countries, each row showing flag, name and dial code, sorted by name.
 3. **Number field**: an Input `type="tel"` with its left edge attached to the trigger.
 4. **Leading icon**: Input's phone icon. <!-- REVIEW: source bug, not in the fix plan. phone-input.tsx passes icon={null} to hide it, but input.tsx resolves `icon ?? autoIcon`, which treats null as unset, so the icon still renders. -->
@@ -43,8 +43,8 @@ No size prop. The trigger and field take their heights from Select and Input and
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Input surface with the trigger attached on the left | |
-| Focus | 1px outline in `--focus-ring` on whichever part has focus | Never remove or restyle the focus ring. |
+| Default | One field surface: the trigger and the number share the field's fill, border and inner shade, split by a hairline | |
+| Focus | The focused part rings as a field does: border in `--interactive-border-focus` and the `--elevation-focus` halo | Never remove or restyle the focus ring. |
 | Open | Country list below the trigger | Select's own surface and item styles. |
 | Disabled | Trigger and field both disabled | `disabled` reaches both parts. |
 | Error (`aria-invalid`) | `--destructive-border` border on the number field | Set it on PhoneInput; it reaches the field. Pair with a FormMessage. |

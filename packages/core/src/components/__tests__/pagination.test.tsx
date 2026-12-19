@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { describe, it, expect } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi } from "vitest";
 import {
   Pagination,
   PaginationContent,
@@ -49,5 +50,41 @@ describe("Pagination", () => {
       </Pagination>
     );
     expect(screen.getByRole("link", { name: "1" })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("Pagination items without an href", () => {
+  it("render as buttons that respond to clicks", async () => {
+    const onClick = vi.fn();
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationLink onClick={onClick}>3</PaginationLink>
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    );
+    const item = screen.getByRole("button", { name: "3" });
+    expect(item).toHaveAttribute("type", "button");
+    await userEvent.click(item);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables Previous as a button, even with an href", () => {
+    render(
+      <Pagination>
+        <PaginationContent>
+          <PaginationItem>
+            <PaginationPrevious href="#" disabled />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
+    );
+    expect(screen.getByRole("button", { name: "Go to previous page" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Go to next page" })).toHaveAttribute("href", "#");
   });
 });

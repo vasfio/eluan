@@ -33,8 +33,8 @@ Progress.displayName = ProgressPrimitive.Root.displayName
 // (--motion-slide-duration, --ease-in-out; instant under reduced motion).
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--control-well-bg)",
-    boxShadow: "var(--control-well-shadow)",
+    backgroundColor: "var(--interactive-bg-well)",
+    boxShadow: "var(--elevation-well)",
     borderRadius: "var(--radius-radius-full)",
     height: "var(--spacing-sm)",
     overflow: "hidden",

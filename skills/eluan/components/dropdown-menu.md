@@ -82,7 +82,7 @@ DropdownMenu has no size prop. Item text is `--font-size-sm` and padding comes f
 | Hover | Item row fills `--interactive-bg-hover` with `--interactive-fg` text | Pointing at an item focuses it, so hover and keyboard focus look the same. Checkbox and radio items also fill on `:hover`. |
 | Focus | Trigger: the Button's outline. Inside the menu: the highlighted row, no outline | Never remove or restyle the focus ring. |
 | Open | A sub-trigger with its submenu open keeps the `--interactive-bg-hover` fill | The trigger Button has no open styling of its own. |
-| Checked | Checkbox item: filled `--interactive-bg-selected` box with a tick. Radio item: filled ring with a centre dot | Only `checked={true}` draws the tick. `checked="indeterminate"` renders an empty box, so don't use it. |
+| Checked | Checkbox item: filled `--interactive-bg-active` box with a tick. Radio item: filled ring with a centre dot | Only `checked={true}` draws the tick. `checked="indeterminate"` renders an empty box, so don't use it. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | Arrow keys skip disabled items. |
 | Destructive | `--destructive-fg` text, kept while highlighted | |
 
@@ -380,7 +380,7 @@ export function InvoiceRow({
               <DialogDescription>The invoice and its payment history are removed. This can't be undone.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setConfirmOpen(false)}>
+              <Button type="button" variant="secondary" onClick={() => setConfirmOpen(false)}>
                 Cancel
               </Button>
               <Button type="button" variant="destructive" onClick={onDelete}>
@@ -419,7 +419,7 @@ export function ViewOptions() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="outline" size="sm">View</Button>
+        <Button type="button" variant="secondary" size="sm">View</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Show</DropdownMenuLabel>

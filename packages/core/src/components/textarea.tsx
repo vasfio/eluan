@@ -23,12 +23,12 @@ Textarea.displayName = "Textarea"
 // motion.state, matching Input.
 const styles = stylex.create({
   root: {
-    backgroundColor: "var(--control-field-bg)",
-    borderColor: "var(--control-field-border)",
-    borderRadius: "var(--control-radius-multiline)",
+    backgroundColor: "var(--interactive-bg-field)",
+    borderColor: "var(--interactive-border-field)",
+    borderRadius: "var(--curves-control-multiline)",
     borderStyle: "solid",
     borderWidth: 1,
-    boxShadow: "var(--control-field-shadow)",
+    boxShadow: "var(--elevation-field)",
     display: "flex",
     fontSize: "var(--font-size-base)",
     minHeight: 80,
@@ -39,8 +39,8 @@ const styles = stylex.create({
       color: "var(--interactive-fg-alt)",
     },
     ":focus-visible": {
-      borderColor: "var(--control-focus-border)",
-      boxShadow: "var(--control-focus-ring)",
+      borderColor: "var(--interactive-border-focus)",
+      boxShadow: "var(--elevation-focus)",
       outlineStyle: "none",
     },
     ":disabled": {

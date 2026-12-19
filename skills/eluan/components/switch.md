@@ -43,8 +43,8 @@ Switch has no `size` prop. The track is `--size-lg` by `--size-xs` and follows d
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Off | Track and border in `--interactive-border-alt`, thumb at the start | |
-| On | Track and border in `--interactive-bg-selected`, thumb at the end | |
-| Focus | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| On | Track and border in `--interactive-bg-active`, thumb at the end | |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset | Never remove or restyle the focus ring. |
 | Disabled | Track fill switches to `--interactive-bg-disabled`, not-allowed cursor; the thumb stays on its side | Disable its Label too. <!-- REVIEW: the light thumb on the pale disabled track may read poorly, like W2 #4; not in the fix plan and not checked visually. --> |
 | Loading | No built-in loading state | While a save is in flight, keep the new position, set `aria-busy` and `aria-disabled`, and ignore further toggles until it settles. Don't set `disabled`: it drops keyboard focus from the switch the user just pressed. Revert if the save fails. <!-- REVIEW: composition drafted; Switch has no loading prop. --> |
 

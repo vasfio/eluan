@@ -38,7 +38,7 @@ export const Default: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Popover with a form layout for editing dimensions, demonstrating rich interactive content.",
+        story: "Popover with a form layout for editing dimensions, demonstrating rich interactive content. The content sets UI text by default (`--font-size-sm`, its line height and normal tracking), so the heading, text and labels here need no font sizes of their own.",
       },
     },
   },
@@ -50,20 +50,20 @@ export const Default: Story = {
       <PopoverContent>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-xxs)" }}>
-            <h4 style={{ fontSize: "var(--font-size-sm)", fontWeight: 500, margin: 0 }}>
+            <h4 style={{ fontSize: "inherit", fontWeight: 500, margin: 0 }}>
               Dimensions
             </h4>
-            <p style={{ fontSize: "var(--font-size-sm)", color: "var(--container-fg-alt)", margin: 0 }}>
+            <p style={{ color: "var(--container-fg-alt)", margin: 0 }}>
               Set the dimensions for the layer.
             </p>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-sm)" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", alignItems: "center", gap: "var(--spacing-sm)" }}>
-              <label htmlFor="width" style={{ fontSize: "var(--font-size-sm)" }}>Width</label>
+              <label htmlFor="width">Width</label>
               <input id="width" defaultValue="100%" style={inputStyle} />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", alignItems: "center", gap: "var(--spacing-sm)" }}>
-              <label htmlFor="height" style={{ fontSize: "var(--font-size-sm)" }}>Height</label>
+              <label htmlFor="height">Height</label>
               <input id="height" defaultValue="25px" style={inputStyle} />
             </div>
           </div>

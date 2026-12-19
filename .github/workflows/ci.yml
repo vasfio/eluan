@@ -44,6 +44,8 @@ jobs:
       - name: Agent skill check
         run: pnpm skills:check
 
+      # pnpm lint runs the token schema lint (scripts/lint-tokens.mjs) first,
+      # then ESLint in every package
       - name: Lint
         run: pnpm lint
 

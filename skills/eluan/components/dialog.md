@@ -42,10 +42,10 @@ Dialog is a modal window built on Radix Dialog. `DialogContent` portals a centre
 
 1. **Dialog**: the root. Holds open state; renders nothing itself.
 2. **DialogTrigger**: the control that opens the dialog. Wrap a Button with `asChild`. Focus returns here on close.
-3. **DialogContent**: the panel. Renders the portal, the overlay (scrim in `--overlay-bg` at 80% opacity) and the panel (`--container-bg`, `--container-border`, `--curves-lg` corners, `--spacing-lg` padding, `--spacing-md` gap between children). Adds a close button (X icon, "Close" for screen readers) in the top-right corner, after your content in the DOM.
-4. **DialogHeader**: a column holding the title and description, `--spacing-xs` apart.
-5. **DialogTitle**: required. Renders an `h2` and names the dialog.
-6. **DialogDescription**: a `p` in `--font-size-sm` that describes the dialog to screen readers.
+3. **DialogContent**: the panel. Renders the portal, the overlay (scrim in `--backgrounds-overlay` at 80% opacity) and the panel (`--container-bg`, `--container-border`, `--curves-lg` corners, `--spacing-2xl` padding, `--spacing-lg` gap between children). Its text is UI text at `--font-size-base` with that step's line height and tracking, not the page's inherited body size. Adds a close button (a `--size-md` square with the X icon, "Close" for screen readers) in the top-right corner, its centre on the title's first line, after your content in the DOM.
+4. **DialogHeader**: a column holding the title and description, `--spacing-xs` apart. It keeps the close button's width (plus `--spacing-xs`) clear at its end, so a long title wraps before it reaches the X.
+5. **DialogTitle**: required. Renders an `h2` in `--font-size-lg` at weight 600, with that step's line height and tracking, and names the dialog.
+6. **DialogDescription**: a `p` in `--font-size-sm` with that step's line height, muted, that describes the dialog to screen readers.
 7. **Body** (optional): your own content between header and footer.
 8. **DialogFooter**: the button row.
 9. **DialogClose**: closes the dialog. Wrap the Cancel Button with `asChild`.
@@ -70,8 +70,8 @@ No size prop. The panel is the full viewport width minus `--spacing-2xl`, up to 
 | --- | --- | --- |
 | Closed | Only the trigger renders | DialogContent is unmounted. |
 | Open | Scrim over the page, panel centred | The page behind is inert: hidden from screen readers, not clickable, not scrollable. |
-| Hover (close button) | Close icon goes from 70% to full opacity | No background change. <!-- REVIEW: W3; dialog.tsx puts a [data-state=open] rule on the close button, which Radix's Close never carries, so it never applies. --> |
-| Focus (close button) | 1px outline in `--focus-ring`, 1px offset | Never remove or restyle the focus ring. |
+| Hover (close button) | `--interactive-bg-hover` fill behind the muted X | With a mouse or trackpad only. |
+| Focus (close button) | 1px outline in `--interactive-border-focus`, 1px offset, on keyboard focus | Never remove or restyle the focus ring. |
 
 The title declares no colour of its own and inherits; Sheet and Drawer titles each use a different token. It looks the same in the default theme; don't recolour titles to compensate. <!-- REVIEW: W5, three title colours for one slot across dialog, sheet and drawer. -->
 
@@ -96,7 +96,7 @@ The title declares no colour of its own and inherits; Sheet and Drawer titles ea
 2. Render a DialogDescription, or pass `aria-describedby={undefined}` to DialogContent when there's nothing to describe. Radix warns otherwise.
 3. Open the dialog from a `DialogTrigger asChild` wrapping a Button. That's what returns focus on close.
 4. When there's no DialogTrigger (a controlled dialog opened from a menu item or a keyboard shortcut), pass `onCloseAutoFocus` to DialogContent, call `event.preventDefault()`, and focus the control that opened it. <!-- REVIEW: pattern drafted from Radix behaviour; with no DialogTrigger, Radix's return-focus target is empty and focus falls to the body. -->
-5. For a destructive confirmation, put Cancel (`DialogClose asChild` around an `outline` Button) first and the `destructive` Button last in DialogFooter. When the body has no fields, Cancel then receives focus as the dialog opens.
+5. For a destructive confirmation, put Cancel (`DialogClose asChild` around a `secondary` Button) first and the `destructive` Button last in DialogFooter. When the body has no fields, Cancel then receives focus as the dialog opens.
 6. Use one `destructive` or `default` Button per dialog: the confirm action.
 7. Always include a visible Cancel or Close Button in the footer. Don't rely on the built-in X alone.
 8. Never build a modal from a `div`, and never use `window.confirm`.
@@ -118,7 +118,7 @@ The title declares no colour of its own and inherits; Sheet and Drawer titles ea
     </DialogHeader>
     <DialogFooter>
       <DialogClose asChild>
-        <Button type="button" variant="outline">Cancel</Button>
+        <Button type="button" variant="secondary">Cancel</Button>
       </DialogClose>
       <Button type="button" variant="destructive" onClick={deleteRoadmap}>Delete roadmap</Button>
     </DialogFooter>
@@ -170,7 +170,7 @@ const menuTriggerRef = React.useRef<HTMLButtonElement>(null);
 - Keyboard: Escape closes. Tab and Shift+Tab cycle through the dialog's controls and wrap at the ends. Enter and Space activate buttons.
 - Focus: on open, focus moves to the first focusable element in your content (links are skipped). The close button comes last in the DOM, so it's only focused first when your content has no controls. Focus is trapped while open and returns to DialogTrigger on close. Everything outside the dialog is hidden from assistive technology and blocked from pointer input.
 - Contrast: handled by the theme. Don't override colours.
-- The built-in close button is a `--size-xxs` icon with no padding, a small pointer target. Rule 7's footer button is the reliable way to dismiss. <!-- REVIEW: W3, dialog close button hit target. -->
+- The built-in close button is a `--size-md` square around a `--size-xxs` icon. Rule 7's footer button is still the clearer way to dismiss.
 
 ## 11. Behaviour
 
@@ -291,7 +291,7 @@ export function DeleteProjectDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button type="button" variant="outline" disabled={deleting}>
+            <Button type="button" variant="secondary" disabled={deleting}>
               Cancel
             </Button>
           </DialogClose>

@@ -196,6 +196,9 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
         multiple={maxFiles > 1}
         onChange={handleChange}
         disabled={disabled}
+        // The visible button or drop zone is the Tab stop; the native input
+        // is hidden, so it stays out of the Tab order.
+        tabIndex={-1}
         {...props}
         {...stylex.props(styles.srOnly)}
       />
@@ -395,7 +398,7 @@ const styles = stylex.create({
   },
   dropzone: {
     alignItems: "center",
-    borderRadius: "var(--surface-radius)",
+    borderRadius: "var(--curves-container)",
     borderStyle: "dashed",
     borderWidth: 2,
     cursor: "pointer",
@@ -404,6 +407,12 @@ const styles = stylex.create({
     justifyContent: "center",
     padding: "var(--spacing-xl)",
     position: "relative",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   dropzoneIdle: {
     // Hover only fills the background — border stays put.
@@ -499,9 +508,15 @@ const styles = stylex.create({
       },
     },
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     cursor: "pointer",
     padding: "var(--spacing-xs)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   removeIcon: {
     height: "var(--size-xxs)",
@@ -521,7 +536,7 @@ const styles = stylex.create({
       },
     },
     borderColor: "var(--interactive-border-alt)",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderStyle: "solid",
     borderWidth: 1,
     cursor: "pointer",
@@ -531,6 +546,12 @@ const styles = stylex.create({
     height: "var(--size-lg)",
     paddingBlock: "var(--spacing-sm)",
     paddingInline: "var(--spacing-md)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   chooseIcon: {
     height: "var(--size-xxs)",
@@ -583,6 +604,12 @@ const styles = stylex.create({
     borderRadius: "var(--radius-radius-full)",
     cursor: "pointer",
     padding: "var(--spacing-xxs)",
+    ":focus-visible": {
+      outlineColor: "var(--interactive-border-focus)",
+      outlineOffset: "1px",
+      outlineStyle: "solid",
+      outlineWidth: "1px",
+    },
   },
   removeChipIcon: {
     height: "calc(var(--spacing-sm) + var(--spacing-xxs))",

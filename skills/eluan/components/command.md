@@ -32,7 +32,7 @@ Command is a filterable, keyboard-first list built on cmdk. Typing in its input 
 3. **List** (`CommandList`): the scrolling listbox that holds everything below.
 4. **Empty** (`CommandEmpty`): text shown only when nothing matches.
 5. **Group** (`CommandGroup`): items under an optional `heading`, which renders small, in `--container-fg-alt` at weight 500. <!-- REVIEW: group-label design differs across Select, DropdownMenu, Menubar, ContextMenu, Command and SearchInput; open item under "Decide before coding" in the fix plan. Don't restyle it. -->
-6. **Item** (`CommandItem`): one row, with an optional leading icon, the label and an optional shortcut.
+6. **Item** (`CommandItem`): one row, with an optional leading icon, the label and an optional shortcut. Sized like a DropdownMenu or Select item: `--font-size-sm` on its own line height, `--spacing-xs` above and below, `--spacing-sm` at the sides and between the icon and the label. An icon passed straight in is fitted to `--size-xxs`, so it needs no size or margin of its own.
 7. **Shortcut** (`CommandShortcut`): a muted hint pushed to the end of the row, at `--font-size-xs`.
 8. **Separator** (`CommandSeparator`): the shared Separator line between groups, hidden while the user is searching.
 
@@ -57,16 +57,16 @@ No size prop.
 | Setting | Use in |
 | --- | --- |
 | `CommandInput density="default"` | Palettes and inline lists (`--size-xl` tall). |
-| `CommandInput density="compact"` | A picker inside a Popover (`--size-lg`), as MultiSelect does. |
+| `CommandInput density="compact"` | A picker inside a Popover (`--size-md`, the height of a small control, so the search row sits in scale with the rows under it), as MultiSelect does. |
 
-Inside `CommandDialog`, rows pad with `--spacing-sm` instead of `--spacing-xs` and the search icon grows from `--size-xxs` to `--size-xs`.
+Inside `CommandDialog`, rows pad with `--spacing-sm` above and below instead of `--spacing-xs` and the search icon grows from `--size-xxs` to `--size-xs`.
 
 ## 6. States
 
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | Rows in `--interactive-fg` | |
-| Highlighted | The row under the keyboard cursor or pointer fills with `--interactive-bg-selected` and its text turns `--interactive-fg-selected` | cmdk calls this "selected" (`aria-selected`, `data-selected`). Moving the pointer over a row highlights it; there is no separate hover style. The CommandShortcut keeps `--container-fg-alt` and goes dark on the dark row; don't recolour it, and keep the full action name in the row so it reads without the hint. <!-- REVIEW: known source bug W2 #6 in the fix plan (styles.shortcut is never re-coloured for [data-selected=true]). --> |
+| Highlighted | The row under the keyboard cursor or pointer fills with `--interactive-bg-hover` | cmdk calls this "selected" (`aria-selected`, `data-selected`). Moving the pointer over a row highlights it; there is no separate hover style. The CommandShortcut keeps `--container-fg-alt` and goes dark on the dark row; don't recolour it, and keep the full action name in the row so it reads without the hint. <!-- REVIEW: known source bug W2 #6 in the fix plan (styles.shortcut is never re-coloured for [data-selected=true]). --> |
 | Chosen | Weight 500 in `--interactive-fg` | Eluan's `selected` prop: the current value in a picker. It is visual only, with no ARIA state; add a Check icon as MultiSelect does. Not the same as Highlighted. |
 | Focus | Focus stays in the input; the input draws no outline | Never remove or restyle the focus ring. The caret and the highlighted row show where the user is; don't add an outline to rows. <!-- REVIEW: CommandInput sets outline-style none with no focus-visible style; not in the fix plan. --> |
 | Disabled item | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, no pointer events | Arrow keys skip it. |
@@ -202,7 +202,7 @@ Inside `CommandDialog`, rows pad with `--spacing-sm` instead of `--spacing-xs` a
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `density` | `"default" \| "compact"` | `"default"` | Input height: `--size-xl` or `--size-lg`. |
+| `density` | `"default" \| "compact"` | `"default"` | Input height: `--size-xl` or `--size-md`. |
 | `value` | `string` | | Controlled search text. |
 | `onValueChange` | `(search: string) => void` | | Called as the search text changes. |
 | `placeholder` | `string` | | Hint for what can be searched. |
@@ -303,7 +303,7 @@ export function AppCommandMenu({
 
   return (
     <>
-      <Button type="button" variant="outline" aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)}>
+      <Button type="button" variant="secondary" aria-keyshortcuts="Meta+K Control+K" onClick={() => setOpen(true)}>
         Search
         <Kbd keys="cmd+k" size="sm" variant="ghost" aria-hidden="true" />
       </Button>

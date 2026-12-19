@@ -9,7 +9,7 @@ source: packages/core/src/components/tabs.tsx
 
 ## 1. Overview
 
-Tabs show one panel at a time from a set of peer views on the same page, chosen from a row of tab triggers. It wraps Radix Tabs: a pill-shaped list on the recessed control well (`--control-well-bg`) with the active tab raised on `--control-bg`, and panels that swap in place without changing the URL.
+Tabs show one panel at a time from a set of peer views on the same page, chosen from a row of tab triggers. It wraps Radix Tabs: a pill-shaped list on the recessed control well (`--interactive-bg-well`) with the active tab raised on `--interactive-bg-raised`, and panels that swap in place without changing the URL.
 
 ## 2. When to use
 
@@ -30,8 +30,8 @@ Tabs show one panel at a time from a set of peer views on the same page, chosen 
 ## 3. Anatomy
 
 1. **Root** (`Tabs`): holds the selected value. Renders a `<div>`.
-2. **List** (`TabsList`): the row of triggers. An inline pill on `--control-well-bg` with the `--control-well-shadow` inset, `--control-radius` (capsule) corners and `--spacing-xs` padding. It sizes to its triggers; it doesn't stretch.
-3. **Trigger** (`TabsTrigger`): one tab, `--font-size-sm` at weight 500, `--control-well-fg` text. The active trigger sits on a `--control-bg` cap with `--control-shadow` and `--interactive-fg` text.
+2. **List** (`TabsList`): the row of triggers. An inline pill on `--interactive-bg-well` with the `--elevation-well` inset, `--curves-control` (capsule) corners and a 3px inset (the same as SegmentedControl's track). It sizes to its triggers; it doesn't stretch.
+3. **Trigger** (`TabsTrigger`): one tab, `--size-md` tall (a small control), `--spacing-md` inline padding, `--font-size-sm` at weight 500, `--interactive-fg-well` text. The active trigger sits on a `--interactive-bg-raised` cap with `--elevation-control` and `--interactive-fg` text.
 4. **Content** (`TabsContent`): the panel for one trigger, `--spacing-sm` below the list. Only the active panel is rendered.
 
 ## 4. Variants
@@ -40,16 +40,16 @@ Tabs has no variants. The list always draws as a pill with a raised active tab.
 
 ## 5. Sizes
 
-Tabs has no size prop. Triggers use `--font-size-sm` and `--spacing-sm` padding, so they follow the density axis.
+Tabs has no size prop. Triggers are compact: `--size-md` tall (22 / 28 / 36px across the densities) with `--spacing-md` inline padding and `--font-size-sm`, the same height as SegmentedControl's segment and a `sm` Button, so a tab list sits in line with other small controls. On a coarse pointer (touch) triggers grow to `--size-lg` for the finger. The sliding indicator is measured from the active trigger, so it always matches.
 
 ## 6. States
 
 | State | Looks like | Notes |
 | --- | --- | --- |
-| Default | Inactive trigger, `--control-well-fg` text on the list | |
+| Default | Inactive trigger, `--interactive-fg-well` text on the list | |
 | Hover | No visible change | The hover rule repeats the resting colour, so inactive tabs give no hover feedback. Don't add your own. <!-- REVIEW: W3 (fix/dead-rules): tabs.tsx trigger :hover sets the resting colour; needs a real hover treatment (design call). --> |
-| Focus | 1px outline in `--focus-ring`, 1px offset, on triggers and panels | Never remove or restyle the focus ring. |
-| Active | `--control-bg` cap, `--interactive-fg` text, `--control-shadow` | Exactly one trigger is active. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on triggers and panels | Never remove or restyle the focus ring. |
+| Active | `--interactive-bg-raised` cap, `--interactive-fg` text, `--elevation-control` | Exactly one trigger is active. |
 | Disabled | `--interactive-fg-disabled` text, no pointer events | Arrow keys skip disabled triggers. |
 
 ## 7. Content guidelines
@@ -106,9 +106,7 @@ Tabs has no size prop. Triggers use `--font-size-sm` and `--spacing-sm` padding,
 <NavigationMenu aria-label="Project">
   <NavigationMenuList>
     <NavigationMenuItem>
-      <NavigationMenuLink asChild>
-        <a href="/projects/apollo" className={navigationMenuTriggerStyle()} aria-current="page">Overview</a>
-      </NavigationMenuLink>
+      <NavigationMenuBarLink href="/projects/apollo" active>Overview</NavigationMenuBarLink>
     </NavigationMenuItem>
   </NavigationMenuList>
 </NavigationMenu>
@@ -256,7 +254,7 @@ export function ProjectDetails({
               <Typography variant="caption" tone="muted">You can restore it from the archive at any time.</Typography>
             </CardContent>
             <CardFooter>
-              <Button type="button" variant="outline" onClick={onArchive}>Archive project</Button>
+              <Button type="button" variant="secondary" onClick={onArchive}>Archive project</Button>
             </CardFooter>
           </Card>
         </TabsContent>

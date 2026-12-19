@@ -32,6 +32,12 @@ const styles = stylex.create({
     borderWidth: 1,
     boxShadow: "var(--elevation-3)",
     color: "var(--interactive-fg)",
+    // UI text by default: the small step with its own line height and normal
+    // tracking, so text and headings inside are compact without styling
+    // them, instead of inheriting the page's (fluid) body size.
+    fontSize: "var(--font-size-sm)",
+    letterSpacing: "var(--letter-spacing-sm)",
+    lineHeight: "var(--line-height-sm)",
     // Never taller than the room Radix measured between the trigger and the
     // viewport edge (collision padding already taken off); scroll beyond it.
     maxHeight: "var(--radix-popover-content-available-height)",

@@ -38,7 +38,24 @@ export type StepRef = `${ScaleName}.${ScaleStepValue}`;
  */
 export type MixRef = `${ScaleName}.${number}/${number}@${number}`;
 
-export type TokenRef = StepRef | MixRef | 'white' | 'black';
+/**
+ * Several refs mixed in OKLAB by weight (percent, summing to 100):
+ * `primary.500*55+neutral.800*45` is what
+ * `color-mix(in oklab, var(--accent), var(--ink) 45%)` gives. The base theme
+ * builds its accent-tinted button colours this way (the accent laid over a
+ * grey, or taken toward the ink), and a nested `color-mix()` flattens to one
+ * blend. A term may be any other ref: a step, a two-step mix, white or black.
+ */
+export type BlendRef = `${string}*${number}+${string}*${number}`;
+
+/**
+ * A fixed colour, as a hex, for a token the base theme takes from its own
+ * palette rather than the theme's ramps (the destructive button's red).
+ * Only modelled, for contrast checks.
+ */
+export type HexRef = `#${string}`;
+
+export type TokenRef = StepRef | MixRef | BlendRef | HexRef | 'white' | 'black';
 
 export type SemanticRole = 'bg' | 'fg' | 'border' | 'overlay' | 'decorative';
 
@@ -73,6 +90,12 @@ export type SemanticEntry = {
    * `GeneratorConfig.minContrast`.
    */
   allowBelowDefault?: boolean;
+  /**
+   * The base theme derives this token from the named one (the focus colour
+   * from `interactive-accent`). The contrast pass doesn't move it: a failure
+   * is fixed by moving the token it follows (see `solveInteractiveAccent`).
+   */
+  follows?: string;
   role: SemanticRole;
 };
 

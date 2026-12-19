@@ -6,7 +6,7 @@ name: spacing
 
 ## Overview
 
-Two density-aware scales control space and size. `--spacing-*` is for gaps, padding and margins. `--size-*` is for fixed dimensions: control heights, icon boxes, avatars. Both change with the `data-spacing` axis (`compact`, `standard`, `wide`), so a layout built on them re-densifies with one Provider setting. Density moves space and control size only: text stays the same size in all three, so a dense table stays readable. A standard control is 28, 36 or 44px tall; the surface radius steps with density too (see [radius.md](./radius.md)). See [theming.md](./theming.md).
+Two density-aware scales control space and size. `--spacing-*` is for gaps, padding and margins. `--size-*` is for fixed dimensions: control heights, icon boxes, avatars. Both change with the `data-spacing` axis (`compact`, `standard`, `wide`), so a layout built on them re-densifies with one Provider setting. Density moves space and control size only: text stays the same size in all three, so a dense table stays readable. A standard control is 28, 36 or 44px tall; `--curves-container` steps with density too (see [radius.md](./radius.md)). See [theming.md](./theming.md).
 
 Steps run `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`.
 
@@ -25,6 +25,7 @@ Steps run `xxs`, `xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`.
 <!-- tokens:start -->
 | Token | Value (default theme) | Use for |
 | --- | --- | --- |
+| `--spacing-density-step` | 0 (compact -1, wide 1) | Gap, padding, margin |
 | `--spacing-xxs` | 2px (compact 0px, wide 4px) | Gap, padding, margin |
 | `--spacing-xs` | 4px (compact 2px, wide 8px) | Gap, padding, margin |
 | `--spacing-sm` | 6px (compact 4px, wide 12px) | Gap, padding, margin |

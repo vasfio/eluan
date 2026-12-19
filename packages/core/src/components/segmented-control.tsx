@@ -10,9 +10,11 @@ import {
 } from "./sliding-indicator-shared"
 
 type SegmentedControlSize = "default" | "sm"
+export type SegmentedControlVariant = "default" | "subtle"
 
 interface SegmentedControlContextValue {
   size: SegmentedControlSize
+  variant: SegmentedControlVariant
   fullWidth: boolean
   disabled: boolean
   /** The sliding indicator is measured and drawn: segments drop their own fill. */
@@ -22,6 +24,7 @@ interface SegmentedControlContextValue {
 const SegmentedControlContext =
   React.createContext<SegmentedControlContextValue>({
     size: "default",
+    variant: "default",
     fullWidth: false,
     disabled: false,
     indicator: false,
@@ -33,6 +36,14 @@ export interface SegmentedControlProps
     "className" | "style" | "orientation" | "asChild"
   > {
   size?: SegmentedControlSize
+  /**
+   * `"default"` is a sunken track with a raised chip on the selected segment.
+   * `"subtle"` drops the track (no fill, edge or shadow) and marks the
+   * selected segment with a flat neutral fill a step off the background:
+   * darker in light and dim, lighter in dark. For a quiet switcher in a
+   * toolbar or a header, where a well would be too heavy.
+   */
+  variant?: SegmentedControlVariant
   fullWidth?: boolean
   disabled?: boolean
 }
@@ -63,9 +74,9 @@ const styles = stylex.create({
   track: {
     alignItems: "center",
     // A sunken track; the selected segment is a raised chip inside it.
-    backgroundColor: "var(--control-well-bg)",
-    borderRadius: "var(--control-radius)",
-    boxShadow: "var(--control-well-shadow)",
+    backgroundColor: "var(--interactive-bg-well)",
+    borderRadius: "var(--curves-control)",
+    boxShadow: "var(--elevation-well)",
     display: "inline-flex",
     gap: "var(--spacing-xxs)",
     padding: "3px",
@@ -76,14 +87,26 @@ const styles = stylex.create({
     display: "flex",
     width: "100%",
   },
+  // Subtle: no well. The padding stays, so switching variant doesn't move
+  // the segments.
+  trackSubtle: {
+    backgroundColor: "transparent",
+    boxShadow: "none",
+  },
   // The raised chip that travels between segments. Drawn first, so the
   // (positioned) segments paint over it.
   indicator: {
-    backgroundColor: "var(--control-bg)",
-    borderRadius: "var(--control-radius)",
-    boxShadow: "var(--control-shadow)",
+    backgroundColor: "var(--interactive-bg-raised)",
+    borderRadius: "var(--curves-control)",
+    boxShadow: "var(--elevation-control)",
     pointerEvents: "none",
     position: "absolute",
+  },
+  // Subtle: a flat fill a step off the background (--interactive-bg-selected, the
+  // look's "chosen row or pressed toggle"), no raised shadow.
+  indicatorSubtle: {
+    backgroundColor: "var(--interactive-bg-selected)",
+    boxShadow: "none",
   },
   // Segments change colour with motion.state; hover is gated behind
   // (hover: hover) and (pointer: fine). Disabled segments take no pointer
@@ -92,10 +115,10 @@ const styles = stylex.create({
     alignItems: "center",
     backgroundColor: "transparent",
     backgroundImage: "none",
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     borderWidth: 0,
     color: {
-      default: "var(--control-well-fg)",
+      default: "var(--interactive-fg-well)",
       ":hover": {
         default: null,
         "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
@@ -112,7 +135,7 @@ const styles = stylex.create({
     position: "relative",
     whiteSpace: "nowrap",
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -123,8 +146,8 @@ const styles = stylex.create({
     // The fallback until the indicator is measured (and on the server): the
     // active segment draws its own chip.
     "[data-state=active]": {
-      backgroundColor: "var(--control-bg)",
-      boxShadow: "var(--control-shadow)",
+      backgroundColor: "var(--interactive-bg-raised)",
+      boxShadow: "var(--elevation-control)",
       fontWeight: 500,
       color: "var(--interactive-fg)",
     },
@@ -136,6 +159,26 @@ const styles = stylex.create({
       boxShadow: "none",
       fontWeight: 500,
       color: "var(--interactive-fg)",
+    },
+  },
+  // The subtle fallback chip, until the indicator is measured.
+  segmentSubtle: {
+    "[data-state=active]": {
+      backgroundColor: "var(--interactive-bg-selected)",
+      boxShadow: "none",
+      fontWeight: 500,
+      color: "var(--interactive-fg-selected)",
+    },
+  },
+  // Subtle labels sit on the page, not in a well: muted ink at rest.
+  segmentSubtleLabel: {
+    color: {
+      default: "var(--interactive-fg-alt)",
+      ":hover": {
+        default: null,
+        "@media (hover: hover) and (pointer: fine)": "var(--interactive-fg)",
+      },
+      ":disabled": "var(--interactive-fg-disabled)",
     },
   },
   segmentSm: {
@@ -160,7 +203,14 @@ const SegmentedControl = React.forwardRef<
   SegmentedControlProps
 >(
   (
-    { size = "default", fullWidth = false, disabled = false, children, ...props },
+    {
+      size = "default",
+      variant = "default",
+      fullWidth = false,
+      disabled = false,
+      children,
+      ...props
+    },
     ref
   ) => {
     const listRef = React.useRef<HTMLDivElement>(null)
@@ -168,8 +218,8 @@ const SegmentedControl = React.forwardRef<
     const indicator = slider !== null
 
     const context = React.useMemo<SegmentedControlContextValue>(
-      () => ({ size, fullWidth, disabled, indicator }),
-      [size, fullWidth, disabled, indicator]
+      () => ({ size, variant, fullWidth, disabled, indicator }),
+      [size, variant, fullWidth, disabled, indicator]
     )
 
     return (
@@ -181,13 +231,22 @@ const SegmentedControl = React.forwardRef<
         <SegmentedControlContext.Provider value={context}>
           <TabsPrimitive.List
             ref={listRef}
-            {...stylex.props(styles.track, fullWidth && styles.trackFullWidth)}
+            data-variant={variant}
+            {...stylex.props(
+              styles.track,
+              fullWidth && styles.trackFullWidth,
+              variant === "subtle" && styles.trackSubtle
+            )}
           >
             {slider && (
               <span
                 aria-hidden="true"
                 data-segmented-control-indicator=""
-                {...stylex.props(styles.indicator, indicatorMotion(slider.direction))}
+                {...stylex.props(
+                  styles.indicator,
+                  variant === "subtle" && styles.indicatorSubtle,
+                  indicatorMotion(slider.direction)
+                )}
                 {...indicatorAttributes(slider)}
               />
             )}
@@ -214,6 +273,8 @@ const SegmentedControlItem = React.forwardRef<
       {...stylex.props(
         styles.segment,
         motion.state,
+        context.variant === "subtle" && styles.segmentSubtleLabel,
+        context.variant === "subtle" && styles.segmentSubtle,
         context.indicator && styles.segmentOnIndicator,
         sizeStyles[context.size],
         context.fullWidth && styles.segmentFullWidth

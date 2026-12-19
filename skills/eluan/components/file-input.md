@@ -61,7 +61,7 @@ FileInput has no size prop. The Choose button is `--size-lg` tall; the dropzone 
 | Default | Choose button, or dashed dropzone | |
 | Hover | Choose button, dropzone and remove buttons fill with `--interactive-bg-hover`; the dropzone border doesn't change | |
 | Drag over | Dropzone fills with `--interactive-bg-hover`, the upload icon turns `--action-primary-bg`, and the text switches to `dragActiveText` | Hover and drag-over share one surface on purpose. |
-| Focus | The browser's own focus ring on the Choose button, the dropzone and the remove buttons | Never remove or restyle the focus ring. These controls deliberately keep the browser default, which currently meets contrast where the system outline doesn't; don't add a focus style. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset, on the Choose button, the dropzone and the remove buttons | Never remove or restyle the focus ring. |
 | Selected | Chips (default) or rows (dropzone) for each file in `value` | |
 | Error | A `role="alert"` line: `File "name" exceeds maximum size of 5 MB` | The only built-in check is `maxSize`. The message is fixed English text. |
 | Disabled | Default: the Choose button at 50% opacity. Dropzone: `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, not-allowed cursor, ignores drops, out of the Tab order | Preview remove buttons stay active while disabled. <!-- REVIEW: removeButton and removeChipButton don't receive `disabled`; not in the fix plan. --> |
@@ -138,8 +138,8 @@ FileInput has no size prop. The Choose button is `--size-lg` tall; the dropzone 
 
 - Role: the default variant renders a native `button` ("Choose file") beside a visually hidden native file input. The dropzone is a `<div role="button">` named by `dragInactiveText`, with `aria-disabled` when disabled. Remove buttons are named "Remove {file name}". Errors use `role="alert"` and are announced when they appear.
 - Label: a visible label above the field, tied by `htmlFor` to the hidden input's `id`. The Choose button keeps its own name.
-- Keyboard: Enter or Space on the Choose button or the dropzone opens the file picker. Tab then reaches each remove button. The visually hidden native input also takes a Tab stop, with no visible focus. <!-- REVIEW: the srOnly input isn't removed from the tab order; not in the fix plan. -->
-- Focus: the Choose button, the dropzone and the remove buttons show the browser's default focus ring. Don't add or change focus styles on them.
+- Keyboard: Enter or Space on the Choose button or the dropzone opens the file picker. Tab then reaches each remove button. The visually hidden native input is out of the Tab order (`tabIndex={-1}`); the Choose button or the dropzone is the Tab stop.
+- Focus: the Choose button, the dropzone and the remove buttons show the 1px `--interactive-border-focus` outline. Don't add or change focus styles on them.
 - Contrast: handled by the theme. Don't override colours.
 
 ## 11. Behaviour

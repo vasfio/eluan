@@ -108,7 +108,7 @@ export function validateAccents(inputs: string[]): ValidationResult {
     if (classification === 'low-chroma') {
       warnings.push({
         value: hex,
-        message: `"${hex}" is near-achromatic (chroma ${oklch.c.toFixed(4)}). Scale will have minimal color. System hues will use a fixed fallback hue.`,
+        message: `"${hex}" is near-achromatic (chroma ${oklch.c.toFixed(4)}). Scale will have minimal color. Status colours keep their own fixed hues.`,
       });
     }
     if (classification === 'extreme-lightness') {

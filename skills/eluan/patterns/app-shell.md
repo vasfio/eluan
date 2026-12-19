@@ -177,7 +177,7 @@ export function RegionError({ message, onRetry }: { message: string; onRetry: ()
       variant="destructive"
       position="inline"
       role="alert"
-      action={<Button type="button" size="sm" variant="outline" onClick={onRetry}>Try again</Button>}
+      action={<Button type="button" size="sm" variant="secondary" onClick={onRetry}>Try again</Button>}
     >
       {message}
     </Banner>

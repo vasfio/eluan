@@ -135,7 +135,7 @@ function Overview() {
             <SegmentedControlItem value="month">Month</SegmentedControlItem>
             <SegmentedControlItem value="year">Year</SegmentedControlItem>
           </SegmentedControl>
-          <Button variant="outline">Export</Button>
+          <Button variant="secondary">Export</Button>
           <Button>
             <Plus />
             Add transaction
@@ -231,7 +231,7 @@ function Overview() {
                 <Label htmlFor="example-alerts">Alert me at 90%</Label>
                 <Switch id="example-alerts" defaultChecked />
               </Row>
-              <Button variant="secondary">
+              <Button variant="tertiary">
                 <CreditCard />
                 Manage budgets
               </Button>

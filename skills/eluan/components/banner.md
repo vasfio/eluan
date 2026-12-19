@@ -28,7 +28,7 @@ Banner is a full-width message strip. It renders a `<div>` holding an optional l
 
 ## 3. Anatomy
 
-1. **Container**: the `<div>`; carries the variant colours. Square corners in every position; every variant except `default` has a 1px border.
+1. **Container**: the `<div>`; carries the variant colours. Square corners and no border in any variant or position: the banner runs edge to edge across the top of the viewport (or of its region), so its tinted fill alone separates it from the page.
 2. **Icon** (optional): the `icon` prop, before the message. It inherits the variant's text colour.
 3. **Message**: the children. Takes the remaining width and wraps.
 4. **Action** (optional): the `action` prop, after the message. Usually a small Button.
@@ -93,6 +93,7 @@ Banner has no size prop. Text is `--font-size-sm` at weight 500, with `--spacing
 6. Don't use a Banner for a transient confirmation (use [Toast](./toast.md)), and never show one event in both.
 7. Size icons with `--size-xxs` and mark them `aria-hidden="true"`; don't use Lucide's numeric `size` prop.
 8. Never pass `className` or `style`; they're dropped. Put width and margins on a wrapper.
+9. Don't add a border or a rounded box around a Banner. It is a full-width strip, not a card; if you need a boxed message inside content, that's a different component.
 
 ## 9. Dos and don'ts
 
@@ -121,7 +122,7 @@ toast.error("We couldn't create the project.");
   variant="caution"
   position="top"
   role="status"
-  action={<Button size="sm" variant="outline" asChild><a href="/billing">Upgrade</a></Button>}
+  action={<Button size="sm" variant="secondary" asChild><a href="/billing">Upgrade</a></Button>}
 >
   Your trial ends in 3 days.
 </Banner>
@@ -226,7 +227,7 @@ export function TrialNotice({ daysLeft }: { daysLeft: number }) {
       dismissible
       onDismiss={() => setOpen(false)}
       action={
-        <Button asChild size="sm" variant="outline">
+        <Button asChild size="sm" variant="secondary">
           <a href="/billing">Upgrade</a>
         </Button>
       }

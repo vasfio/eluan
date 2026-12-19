@@ -32,11 +32,8 @@ const styles = stylex.create({
     borderWidth: 1,
     display: "inline-flex",
     fontWeight: 500,
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",
@@ -83,7 +80,7 @@ const styles = stylex.create({
     color: "var(--important-fg)",
   },
   sizeDefault: {
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     fontSize: "var(--font-size-xs)",
     gap: "var(--spacing-xs)",
     letterSpacing: "var(--letter-spacing-xs)",
@@ -102,7 +99,7 @@ const styles = stylex.create({
   removeButton: {
     backgroundColor: "transparent",
     borderWidth: 0,
-    borderRadius: "var(--control-radius)",
+    borderRadius: "var(--curves-control)",
     color: "inherit",
     cursor: "pointer",
     marginLeft: "var(--spacing-xxs)",
@@ -118,11 +115,8 @@ const styles = stylex.create({
       ":focus-visible": 1,
     },
     padding: 0,
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
-      outlineColor: "var(--focus-ring)",
+      outlineColor: "var(--interactive-border-focus)",
       outlineOffset: "1px",
       outlineStyle: "solid",
       outlineWidth: "1px",

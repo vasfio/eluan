@@ -335,9 +335,6 @@ const styles = stylex.create({
     color: "var(--container-fg-inverse)",
     cursor: "pointer",
     padding: "var(--spacing-xxs)",
-    ":focus": {
-      outlineStyle: "none",
-    },
     ":focus-visible": {
       outlineColor: "var(--container-fg-inverse)",
       outlineOffset: 0,

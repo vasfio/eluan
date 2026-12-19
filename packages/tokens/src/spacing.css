@@ -17,13 +17,13 @@
  *   gap between cards     --spacing-2xl   16 / 20 / 32
  *   page padding          --spacing-3xl   24 / 32 / 40
  *
- * --density-step (-1, 0, 1) lets other axes react to density without knowing
- * its name: curves.css uses it to step the surface radius down in compact and
- * up in wide.
+ * --spacing-density-step (-1, 0, 1) lets other axes react to density
+ * without knowing its name: curves.css uses it to step --curves-container
+ * down in compact and up in wide.
  * ============================================ */
 
 [data-spacing="compact"] {
-  --density-step: -1;
+  --spacing-density-step: -1;
 
   --spacing-xxs: var(--spacing-space-0);
   --spacing-xs: var(--spacing-space-2);
@@ -47,7 +47,7 @@
 }
 
 [data-spacing="standard"] {
-  --density-step: 0;
+  --spacing-density-step: 0;
 
   --spacing-xxs: var(--spacing-space-2);
   --spacing-xs: var(--spacing-space-4);
@@ -71,7 +71,7 @@
 }
 
 [data-spacing="wide"] {
-  --density-step: 1;
+  --spacing-density-step: 1;
 
   --spacing-xxs: var(--spacing-space-4);
   --spacing-xs: var(--spacing-space-8);

@@ -44,7 +44,7 @@ InputOTP has no size prop. Slots are fixed at `--size-lg` by `--size-xl` and fol
 | State | Looks like | Notes |
 | --- | --- | --- |
 | Default | Each slot: `--interactive-bg` fill, 1px `--interactive-border-alt` border | |
-| Focus | 1px outline in `--focus-ring`, 1px offset; the border switches to `--focus-ring`; the slot's digit is selected | Never remove or restyle the focus ring. |
+| Focus | 1px outline in `--interactive-border-focus`, 1px offset; the border switches to `--interactive-border-focus`; the slot's digit is selected | Never remove or restyle the focus ring. |
 | Filled | The slot fills with `--interactive-bg-alt` | |
 | Masked | Dots instead of digits | Set `mask`. |
 | Disabled | `--interactive-bg-disabled` fill, `--interactive-fg-disabled` text, not-allowed cursor | `disabled` disables every slot. |

@@ -55,6 +55,8 @@ describe("eluan check", () => {
     const css = `
       .chart { height: calc(var(--size-4xl) * 2.5); }
       .ok { width: calc(100% - var(--spacing-xl)); border: 1px solid var(--container-border); }
+      .page { background: var(--backgrounds-page); }
+      .scrim { background: var(--backgrounds-overlay); }
       .bad {
         color: var(--color-mono-500);
         padding: 12px;

@@ -80,8 +80,8 @@ const styles = stylex.create({
       },
     },
     "[data-state=selected]": {
-      backgroundColor: "var(--item-selected-bg)",
-      color: "var(--item-selected-fg)",
+      backgroundColor: "var(--interactive-bg-selected)",
+      color: "var(--interactive-fg-selected)",
     },
   },
   // Headings label the columns; a step smaller and shorter than the rows, so

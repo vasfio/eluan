@@ -16,7 +16,7 @@ Components read theme tokens (`packages/tokens/src/themes.css`) only. Never the 
 - Interactive: `var(--interactive-bg)`, `var(--interactive-bg-hover)`, `var(--interactive-fg)`, `var(--interactive-fg-alt)`, `var(--interactive-bg-active)`, `var(--interactive-fg-active)`
 - Actions: `var(--action-primary-bg)`, `var(--action-primary-fg)`, `var(--action-primary-bg-hover)`; `--action-secondary-*` (outline), `--action-tertiary-*` (ghost), `--action-neutral-*` (grey fill)
 - Semantic: `var(--positive-bg/fg)`, `var(--destructive-bg/fg)`, `var(--cautionary-bg/fg)`, `var(--informative-bg/fg)`
-- Mode-aware: `var(--focus-ring)`, `var(--overlay-bg)`, `var(--tooltip-bg)`
+- Mode-aware: `var(--interactive-border-focus)`, `var(--backgrounds-overlay)`, `var(--container-bg-inverse)`
 - No theme token fits? Add one to `themes.css` and the generator's `packages/theme-generator/src/tokens/semanticMap.ts` rather than reaching into the mode layer
 
 ## Component patterns
@@ -31,7 +31,7 @@ Components read theme tokens (`packages/tokens/src/themes.css`) only. Never the 
 - No hardcoded hex/rgb colours or raw pixel values — reference tokens as `var(--...)` string values in StyleX
 - Font weight: use `fontWeight: 400`/`500`, avoid heavy weights except headings
 - Headings use `fontFamily: "var(--font-heading)"`
-- Focus rings: a `":focus-visible"` block with `outlineColor: "var(--focus-ring)"`, `outlineWidth: "1px"`, `outlineStyle: "solid"`, `outlineOffset: "1px"`
+- Focus rings: a `":focus-visible"` block with `outlineColor: "var(--interactive-border-focus)"`, `outlineWidth: "1px"`, `outlineStyle: "solid"`, `outlineOffset: "1px"`
 - Borders: `borderColor: "var(--container-border)"` or `"var(--interactive-border)"` (with `borderWidth`/`borderStyle`)
 - Transitions: prefer a scoped `transitionProperty` list; use `"all"` sparingly
 
