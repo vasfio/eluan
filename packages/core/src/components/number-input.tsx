@@ -118,8 +118,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         newValue = newValue.replace(/-/g, "")
       }
 
-      // Allow typing negative sign and decimal point
-      if (!/^-?\d*\.?\d*$/.test(newValue)) {
+      // Allow typing negative sign and decimal point. The fraction digits sit
+      // behind the literal dot, so a long run of digits can only match one way.
+      if (!/^-?\d*(?:\.\d*)?$/.test(newValue)) {
         return
       }
 

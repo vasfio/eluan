@@ -9,7 +9,18 @@ export interface EmailInputProps
   showValidation?: boolean
 }
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Accepts what /^[^\s@]+@[^\s@]+\.[^\s@]+$/ accepts: no whitespace, one "@"
+// with text before it, and a dot inside the domain that is neither its first
+// nor its last character. Written as index checks because that pattern
+// backtracks on long near-misses such as "a@a.a.a.a…@".
+function isEmail(value: string): boolean {
+  if (/\s/.test(value)) return false
+  const at = value.indexOf("@")
+  if (at < 1 || at !== value.lastIndexOf("@")) return false
+  const domain = value.slice(at + 1)
+  const dot = domain.indexOf(".", 1)
+  return dot !== -1 && dot < domain.length - 1
+}
 
 const styles = stylex.create({
   icon: {
@@ -35,7 +46,7 @@ const EmailInput = React.forwardRef<HTMLInputElement, EmailInputProps>(
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const value = e.target.value
       if (value) {
-        const valid = emailRegex.test(value)
+        const valid = isEmail(value)
         setIsValid(valid)
         onValidationChange?.(valid)
       } else {
